@@ -10,5 +10,8 @@
   "subtitles.cataclysmx.steam": "Steam hisses",
   "subtitles.cataclysmx.creak": "Structure groans",
   "key.cataclysmx.settings": "Open CATACLYSM settings",
-  "key.categories.cataclysmx": "CATACLYSM"
+  "key.categories.cataclysmx": "CATACLYSM",
+  "item.cataclysmx.strike_designator": "Strike Designator",
+  "subtitles.cataclysmx.strike_incoming": "Incoming strike whistles",
+  "subtitles.cataclysmx.strike_beep": "Designator beeps"
 }

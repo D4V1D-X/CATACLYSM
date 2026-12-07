@@ -103,7 +103,7 @@ public final class FxAtlas {
             int cx = (i % 8) * CELL, cy = (i / 8) * CELL;
             float[] rgba = new float[CELL * CELL * 2]; // [lum, alpha]
             if (i < FIRE) smoke(rgba, CELL, 1000 + i * 77, false);
-            else if (i < GLOW) smoke(rgba, CELL, 2000 + i * 91, true);
+            else if (i < GLOW) firePuff(rgba, CELL, 2000 + i * 91);
             else if (i == GLOW) radial(rgba, CELL, 0);
             else if (i == GLOW_HOT) radial(rgba, CELL, 1);
             else if (i < SPARK) flame(rgba, CELL, 3000 + i * 13);
@@ -183,6 +183,44 @@ public final class FxAtlas {
                 float e = smoothstep(0f, 1f, Math.max(0f, Math.min(1f, (1f - r) / 0.35f))) * edge(u, v);
                 float a = (float) Math.pow(Math.min(1f, dens * 1.25f * e), 1.1);
                 float lum = fire ? 0.55f + dens * 0.5f + (fine - 0.5f) * 0.5f : 0.9f + 0.2f * (det - 0.5f);
+                la[(y * s + x) * 2] = Math.max(0f, Math.min(1f, lum));
+                la[(y * s + x) * 2 + 1] = a;
+            }
+        }
+    }
+
+    /**
+     * Fireball billow: many small gaussian lobes. Luminance is high on each lobe's crown and low in the crevices
+     * between lobes, so the shader's per-texel fire ramp paints yellow-white crowns and deep red-brown folds.
+     */
+    private static void firePuff(float[] la, int s, int seed) {
+        int lobes = 14;
+        float[] lx = new float[lobes], ly = new float[lobes], lr = new float[lobes];
+        for (int k = 0; k < lobes; k++) {
+            float ang = Noise.hash01(seed, k, 2, 0) * 6.2831855f;
+            float d = Noise.hash01(seed, k, 3, 0) * 0.5f;
+            lx[k] = (float) Math.cos(ang) * d;
+            ly[k] = (float) Math.sin(ang) * d;
+            lr[k] = 0.12f + Noise.hash01(seed, k, 4, 0) * 0.18f;
+        }
+        for (int y = 0; y < s; y++) {
+            for (int x = 0; x < s; x++) {
+                float u = (x + 0.5f) / s * 2f - 1f, v = (y + 0.5f) / s * 2f - 1f;
+                float lob = 0f, cauli = 0f;
+                for (int k = 0; k < lobes; k++) {
+                    float dx = u - lx[k], dy = v - ly[k];
+                    float gk = (float) Math.exp(-(dx * dx + dy * dy) / (lr[k] * lr[k]) * 2.0f);
+                    lob += gk;
+                    cauli = Math.max(cauli, gk);
+                }
+                float wx = Noise.fbm2(u * 2f + seed, v * 2f, 4, seed) - 0.5f;
+                float wy = Noise.fbm2(u * 2f, v * 2f + seed, 4, seed + 5) - 0.5f;
+                float det = Noise.fbm2((u + wx * 0.8f) * 5f, (v + wy * 0.8f) * 5f, 6, seed + 9);
+                float dens = Math.max(0f, Math.min(1f, Math.min(lob, 1.8f) * 0.75f + (det - 0.5f) * 0.9f - 0.05f));
+                float r = (float) Math.sqrt(u * u + v * v);
+                float e = smoothstep(0f, 1f, Math.max(0f, Math.min(1f, (1f - r) / 0.3f))) * edge(u, v);
+                float a = Math.min(1f, dens * 1.6f * e);
+                float lum = 0.15f + 0.95f * (float) Math.pow(cauli, 0.8) * (0.65f + 0.7f * (det - 0.5f));
                 la[(y * s + x) * 2] = Math.max(0f, Math.min(1f, lum));
                 la[(y * s + x) * 2 + 1] = a;
             }

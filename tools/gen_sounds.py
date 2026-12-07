@@ -230,7 +230,34 @@ def creak(seed):
     return x * 0.7 + groan * 0.5 + crack * 0.8
 
 
+def strike_incoming():
+    # falling-round whistle: pitch sweeps down while it gets louder, ending in a rush of air
+    d = 2.0
+    tt = t(d)
+    f = 1900 * np.exp(-tt / 1.6) + 420
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 5.5 * tt) * 0.15)
+    air = bp(noise(d), 800, 5000)
+    air /= np.max(np.abs(air)) + 1e-9
+    loud = (tt / d) ** 2.2
+    x = (tone * 0.8 + air * 0.35) * (0.08 + loud)
+    n = int(SR * 0.03)
+    x[-n:] *= np.linspace(1, 0, n)
+    return x
+
+
+def strike_beep():
+    d = 0.12
+    tt = t(d)
+    x = np.sin(2 * np.pi * 1320 * tt) * np.minimum(1, tt / 0.004) * np.exp(-tt / 0.06)
+    return x
+
+
 if __name__ == '__main__':
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == 'strike':
+        write('strike/incoming1', strike_incoming())
+        write('strike/beep1', strike_beep())
+        sys.exit(0)
     for i in range(1, 4):
         write(f'explosion/near{i}', explosion_near(i))
     for i in range(1, 3):
@@ -249,3 +276,5 @@ if __name__ == '__main__':
     write('steam/hiss1', steam())
     for i in range(1, 3):
         write(f'structure/creak{i}', creak(i))
+    write('strike/incoming1', strike_incoming())
+    write('strike/beep1', strike_beep())

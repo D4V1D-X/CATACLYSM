@@ -32,7 +32,11 @@ import net.minecraft.world.phys.Vec3;
 public final class SelfTest {
     public static final boolean ENABLED = Boolean.getBoolean("cataclysmx.selftest");
 
-    private record Shot(int at, int dx, int dy, int dz, float power, boolean fire) {
+    /** kind 0 = direct explosion, 1 = TNT cluster (27 TNT + one primed), 2 = Strike Designator strike */
+    private record Shot(int at, int dx, int dy, int dz, float power, boolean fire, int kind) {
+        Shot(int at, int dx, int dy, int dz, float power, boolean fire) {
+            this(at, dx, dy, dz, power, fire, 0);
+        }
     }
 
     private static final Shot[] SHOTS = {
@@ -41,7 +45,10 @@ public final class SelfTest {
             new Shot(340, -14, 1, -12, 3f, true), // fiery blast in the trees
             new Shot(480, 10, 0, -14, 4f, false), // in the pond
             new Shot(640, -11, 4, 8, 9f, false),  // big blast under the bridge
+            new Shot(860, -22, 1, 24, 16f, false, 1), // 27 grouped TNT merge into one blast
+            new Shot(1080, 22, 0, 22, 16f, false, 2), // designated strike
     };
+    private static boolean prepared5, prepared6;
 
     private static MinecraftServer server;
     private static ServerLevel level;
@@ -177,7 +184,7 @@ public final class SelfTest {
 
     private static void lookAt(ServerPlayer sp, Shot s) {
         Vec3 target = shotPos(s);
-        Vec3 eye = target.add(-6, 11 + s.power, 22 + s.power * 1.6);
+        Vec3 eye = target.add(-4, 4 + s.power * 0.65, 10 + s.power * 1.9);
         double dx = target.x - eye.x, dy = target.y - eye.y, dz = target.z - eye.z;
         double horiz = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90f;
@@ -199,10 +206,30 @@ public final class SelfTest {
             if (!dedicated && t == s.at - 30) {
                 for (ServerPlayer p : l.players()) lookAt(p, s);
             }
+            if (s.kind == 1 && !prepared5 && t >= s.at - 60) {
+                prepared5 = true;
+                BlockPos c = origin.offset(s.dx, s.dy, s.dz);
+                for (int x = -1; x <= 1; x++)
+                    for (int y = 0; y <= 2; y++)
+                        for (int z = -1; z <= 1; z++)
+                            l.setBlock(c.offset(x, y, z), Blocks.TNT.defaultBlockState(), Block.UPDATE_ALL);
+                net.minecraft.world.entity.item.PrimedTnt lit = new net.minecraft.world.entity.item.PrimedTnt(l, c.getX() + 2.5, c.getY(), c.getZ() + 0.5, null);
+                lit.setFuse(60);
+                l.addFreshEntity(lit);
+                log("placed 27 TNT + 1 primed TNT for the cluster test");
+            }
+            if (s.kind == 2 && !prepared6 && t >= s.at - 100) {
+                prepared6 = true;
+                ServerPlayer owner = l.players().isEmpty() ? null : l.players().get(0);
+                com.d4v1dx.cataclysm.strike.StrikeManager.scheduleInternal(l, origin.offset(s.dx, s.dy - 1, s.dz), s.power, 100, owner);
+                log("strike scheduled");
+            }
             if (t >= s.at) {
-                Vec3 p = shotPos(s);
-                log("detonating shot {} power {} at {}", nextShot, s.power, p);
-                l.explode(null, p.x, p.y, p.z, s.power, s.fire, Level.ExplosionInteraction.TNT);
+                if (s.kind == 0) {
+                    Vec3 p = shotPos(s);
+                    log("detonating shot {} power {} at {}", nextShot, s.power, p);
+                    l.explode(null, p.x, p.y, p.z, s.power, s.fire, Level.ExplosionInteraction.TNT);
+                }
                 nextShot++;
             }
         }
@@ -237,8 +264,11 @@ public final class SelfTest {
         for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) if (l.getBlockState(origin.offset(x, 0, z)).isAir()) houseAir++;
         log("stats: explosions={} destroyed={} cracked={} environment={} damagedTracked={} queued={} fires={} houseFloorHoles={} materials={}",
                 explosions, destroyed, cracked, envBlocks, damagedNow, queued, fires, houseAir, materialsOk);
+        log("cluster: merged {} TNT into power {}; strikes pending {}", com.d4v1dx.cataclysm.destruction.TntClustering.lastMerge,
+                com.d4v1dx.cataclysm.destruction.TntClustering.lastPower, com.d4v1dx.cataclysm.strike.StrikeManager.active());
+        boolean clusterOk = com.d4v1dx.cataclysm.destruction.TntClustering.lastMerge >= 25 && com.d4v1dx.cataclysm.destruction.TntClustering.lastPower > 12f;
         boolean pass = explosions == SHOTS.length && destroyed > 150 && cracked > 20 && envBlocks > 5
-                && houseAir > 8 && materialsOk && queued == 0;
+                && houseAir > 8 && materialsOk && queued == 0 && clusterOk && com.d4v1dx.cataclysm.strike.StrikeManager.active() == 0;
         if (pass) {
             log("CATACLYSM SELFTEST PASS");
             CataclysmMod.LOGGER.info("CATACLYSM SELFTEST PASS");

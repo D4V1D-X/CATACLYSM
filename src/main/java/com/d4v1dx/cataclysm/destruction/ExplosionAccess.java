@@ -19,6 +19,7 @@ public final class ExplosionAccess {
     private static final Field FIRE = find(boolean.class);
     private static final Field CALCULATOR = find(ExplosionDamageCalculator.class);
     private static final Field INTERACTION = find(Explosion.BlockInteraction.class);
+    private static final Field SOURCE = find(net.minecraft.world.entity.Entity.class);
 
     private ExplosionAccess() {
     }
@@ -44,6 +45,25 @@ public final class ExplosionAccess {
             return RADIUS != null ? RADIUS.getFloat(e) : 4.0f;
         } catch (IllegalAccessException ex) {
             return 4.0f;
+        }
+    }
+
+    /** Changes the blast power before the explosion is computed (used by TNT clustering). */
+    public static void setRadius(Explosion e, float radius) {
+        try {
+            if (RADIUS != null) RADIUS.setFloat(e, radius);
+        } catch (IllegalAccessException ex) {
+            CataclysmMod.LOGGER.warn("Cannot change explosion radius", ex);
+        }
+    }
+
+    /** The entity that exploded (primed TNT, creeper, crystal...), or null. */
+    public static net.minecraft.world.entity.Entity source(Explosion e) {
+        try {
+            Object o = SOURCE != null ? SOURCE.get(e) : null;
+            return o instanceof net.minecraft.world.entity.Entity en ? en : null;
+        } catch (IllegalAccessException ex) {
+            return null;
         }
     }
 

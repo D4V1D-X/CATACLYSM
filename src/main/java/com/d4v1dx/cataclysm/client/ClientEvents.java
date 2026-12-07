@@ -40,6 +40,7 @@ public final class ClientEvents {
         if (mc.level == null) return;
         ClientSelfTest.tick();
         if (mc.isPaused()) return;
+        StrikeHud.tick();
         FxEngine.INSTANCE.tick();
     }
 
@@ -83,6 +84,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onGui(RenderGuiEvent.Post event) {
         ScreenEffects.onGui(event);
+        StrikeHud.render(event);
     }
 
     @SubscribeEvent
@@ -93,6 +95,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         FxEngine.INSTANCE.clear();
+        StrikeHud.clear();
     }
 
     /** Collapsing blocks (and any falling block) throw up dust where they land. */

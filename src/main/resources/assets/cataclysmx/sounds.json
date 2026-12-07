@@ -204,5 +204,22 @@
         "attenuation_distance": 24
       }
     ]
+  },
+  "strike.incoming": {
+    "subtitle": "subtitles.cataclysmx.strike_incoming",
+    "sounds": [
+      {
+        "name": "cataclysmx:strike/incoming1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "strike.beep": {
+    "subtitle": "subtitles.cataclysmx.strike_beep",
+    "sounds": [
+      {
+        "name": "cataclysmx:strike/beep1"
+      }
+    ]
   }
 }

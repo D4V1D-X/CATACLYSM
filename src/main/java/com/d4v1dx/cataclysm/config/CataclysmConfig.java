@@ -95,6 +95,15 @@ public final class CataclysmConfig {
         public final DoubleValue bonusKnockback;
         // network
         public final IntValue effectRange;
+        // tnt clustering
+        public final BooleanValue tntClustering;
+        public final IntValue tntClusterRadius;
+        public final DoubleValue tntClusterExponent;
+        public final DoubleValue tntClusterMaxPower;
+        // strike designator
+        public final IntValue strikeCountdownSeconds;
+        public final IntValue strikeMaxActive;
+        public final IntValue strikeRange;
 
         Common(ForgeConfigSpec.Builder b) {
             b.comment("World destruction. These settings are used by the server (or by your single-player world).").push("destruction");
@@ -137,6 +146,19 @@ public final class CataclysmConfig {
 
             b.push("entities");
             bonusKnockback = b.comment("Extra knockback added on top of vanilla explosion knockback (0 = vanilla).").defineInRange("bonusKnockback", 0.6, 0.0, 5.0);
+            b.pop();
+
+            b.comment("Grouped TNT merges into one bigger explosion instead of many small ones.").push("tnt");
+            tntClustering = b.define("tntClustering", true);
+            tntClusterRadius = b.comment("TNT within this distance of a detonating TNT (or touching TNT connected to it) joins the blast.").defineInRange("tntClusterRadius", 4, 1, 12);
+            tntClusterExponent = b.comment("Power = 4 x (number of TNT) ^ exponent. 0.33 is physically realistic (cube root of energy), higher is more dramatic.").defineInRange("tntClusterExponent", 0.42, 0.2, 1.0);
+            tntClusterMaxPower = b.defineInRange("tntClusterMaxPower", 64.0, 4.0, 128.0);
+            b.pop();
+
+            b.comment("Strike Designator item.").push("strike");
+            strikeCountdownSeconds = b.defineInRange("strikeCountdownSeconds", 5, 1, 60);
+            strikeMaxActive = b.comment("Maximum strikes one player can have incoming at once.").defineInRange("strikeMaxActive", 4, 1, 32);
+            strikeRange = b.comment("How far you can designate a target by right-clicking the air.").defineInRange("strikeRange", 256, 16, 512);
             b.pop();
 
             b.push("network");

@@ -12,6 +12,22 @@ Mod id: `cataclysmx` (the shorter `cataclysm` belongs to L_Ender's Cataclysm, so
 * Put `cataclysm-<version>.jar` into your `mods` folder. It needs Minecraft **1.20.1** and Forge **47.x**, and has no other dependencies.
 * Install it on the **server and every client** to get the full experience. Vanilla clients can still join a server running CATACLYSM; they get the destruction but vanilla visuals.
 
+## Strike Designator
+Find it in the **Tools & Utilities** or **Combat** creative tab (`/give @s cataclysmx:strike_designator`).
+* **Right-click a block** to call a strike on it, or **aim at anything up to 256 blocks away and right-click the air**.
+* A **countdown** appears in the top-right corner, with beeps that speed up. About two seconds out you hear the incoming whistle, and the glowing round streaks down out of the sky.
+* **Sneak + right-click** cycles the yield: TNT (4), Heavy (8), Bomb (16, the default), Massive (32), Cataclysmic (64).
+* The countdown length, the strike limit per player and the range are configurable.
+
+## Grouped TNT
+TNT packed together goes off as **one big charge** instead of a crackle of small pops. When primed TNT detonates, every TNT block connected to it and every primed TNT nearby is consumed, and the blast power becomes `4 × N^0.42`:
+
+| TNT in the group | 8 | 27 | 64 | 125 | 500 |
+|---|---|---|---|---|---|
+| Blast power | 9.6 | 15.9 | 23.2 | 30.4 | 54 (cap 64) |
+
+You can change the exponent, the radius and the maximum power in the config. Use 0.33 for the physically realistic cube-root law.
+
 ## Features
 
 ### 1. Destruction simulation (server-authoritative)
@@ -24,7 +40,7 @@ Mod id: `cataclysmx` (the shorter `cataclysm` belongs to L_Ender's Cataclysm, so
 * **Hard limits** on blocks per blast and block changes per tick keep enormous modded blasts from freezing the server.
 
 ### 2. Cinematic explosion visuals (client)
-A blinding flash that depends on whether you were looking at the blast, layered fireball puffs on a black-body colour ramp that cool into smoke, sparks as velocity-stretched streaks, rising embers, and a condensation shell. Blasts of power ≥ 5.5 add a rising fire/smoke column, and blasts of power ≥ 9 add a rolling mushroom cap. Fireballs light up nearby smoke and debris. **Real terrain lighting:** invisible light blocks fade from level 15 to 0 around the blast. They are tracked in saved data, so none are left behind.
+A dense fireball of lumpy billows whose crowns burn yellow-white while the folds between them glow deep red-brown (coloured per pixel by a fire shader). Pockets of black soot churn through it as it rolls upward and slowly cools. Incandescent fragments trace long arcs with glowing trails that cool to smoke, dark clods of earth are flung up in jets, and a beige dust skirt rolls out along the ground. A blinding flash that depends on whether you were looking at the blast, layered fireball puffs on a black-body colour ramp that cool into smoke, sparks as velocity-stretched streaks, rising embers, and a condensation shell. Blasts of power ≥ 5.5 add a rising fire/smoke column, and blasts of power ≥ 9 add a rolling mushroom cap. Fireballs light up nearby smoke and debris. **Real terrain lighting:** invisible light blocks fade from level 15 to 0 around the blast. They are tracked in saved data, so none are left behind.
 
 The look changes with power and surroundings: open air, enclosed or underground (more dust, less rising smoke), underwater or next to water (spray column, steam, muted fireball), the Nether (reddish smoke), and burning fuel (darker smoke, more embers).
 

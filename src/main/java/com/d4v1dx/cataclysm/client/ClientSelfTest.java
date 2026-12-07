@@ -16,7 +16,7 @@ import java.util.List;
  */
 public final class ClientSelfTest {
     private static final int[] OFFSETS = {1, 4, 9, 18, 35, 70, 140};
-    private static final int EXPECTED = 5;
+    private static final int EXPECTED = 7;
 
     private record Shot(long tick, String name) {
     }
@@ -37,6 +37,13 @@ public final class ClientSelfTest {
         for (int off : OFFSETS) SHOTS.add(new Shot(ticks + off, String.format("blast%d_t%03d.png", explosions, off)));
         CataclysmMod.LOGGER.info("[cataclysmx selftest] client received explosion {} power {} with {} debris entries",
                 explosions, pkt.power, pkt.count);
+    }
+
+    public static void onStrike() {
+        if (!SelfTest.ENABLED || done) return;
+        SHOTS.add(new Shot(ticks + 40, "strike_hud_countdown.png"));
+        SHOTS.add(new Shot(ticks + 92, "strike_round_incoming.png"));
+        SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
     }
 
     public static void tick() {

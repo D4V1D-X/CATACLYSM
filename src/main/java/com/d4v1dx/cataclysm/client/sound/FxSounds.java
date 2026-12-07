@@ -102,6 +102,16 @@ public final class FxSounds {
         play(ModSounds.FIRE_CRACKLE.get(), x, y, z, vol, 0.85f + RANDOM.nextFloat() * 0.3f, 0);
     }
 
+    public static void strikeBeep(float pitch) {
+        if (!FxSettings.sound) return;
+        playGlobal(ModSounds.STRIKE_BEEP.get(), 0.7f, pitch, 0);
+    }
+
+    public static void strikeIncoming(double x, double y, double z, float power) {
+        if (!FxSettings.sound) return;
+        play(ModSounds.STRIKE_INCOMING.get(), x, y + 12, z, 6f, 1.05f - Math.min(0.35f, power / 200f), 0);
+    }
+
     public static void steam(double x, double y, double z) {
         if (!FxSettings.sound || impactBudget <= 0) return;
         impactBudget--;

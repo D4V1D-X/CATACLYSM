@@ -38,6 +38,7 @@ public final class ServerEvents {
         LightFlashManager.tick(level);
         FireManager.tick(level);
         BlockDamageManager.get(level).tick(level);
+        com.d4v1dx.cataclysm.strike.StrikeManager.tick(level);
         SelfTest.tick(level);
     }
 
@@ -94,6 +95,7 @@ public final class ServerEvents {
         DestructionScheduler.clear();
         StructuralAnalyzer.clear();
         FireManager.clear();
+        com.d4v1dx.cataclysm.strike.StrikeManager.clear();
     }
 
     /** Config reload listener lives on the mod bus. */

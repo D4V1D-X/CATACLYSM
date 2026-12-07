@@ -13,6 +13,7 @@ out vec4 vertexColor;
 out float additive;
 out float vertexDistance;
 out float erosion;
+out float fireMode;
 
 void main() {
     vec4 viewPos = ModelViewMat * vec4(Position, 1.0);
@@ -21,5 +22,7 @@ void main() {
     texCoord0 = UV0;
     vertexColor = Color;
     additive = clamp(float(UV2.x) / 255.0, 0.0, 1.0);
-    erosion = clamp(float(UV2.y) / 255.0, 0.0, 1.0);
+    int e = UV2.y;
+    fireMode = e >= 128 ? 1.0 : 0.0;
+    erosion = clamp(float(e >= 128 ? e - 128 : e) / 127.0, 0.0, 1.0);
 }

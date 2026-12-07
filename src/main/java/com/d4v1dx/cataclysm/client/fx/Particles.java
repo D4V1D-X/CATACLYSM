@@ -19,9 +19,10 @@ import java.util.stream.IntStream;
  * draw call (see fx_particle.fsh).
  */
 public final class Particles {
-    public static final byte SMOKE = 0, FIRE = 1, FLAME = 2, SPARK = 3, EMBER = 4, DUST = 5, GLOW = 6, STEAM = 7, DROPLET = 8, RING = 9, SHELL = 10;
+    public static final byte SMOKE = 0, FIRE = 1, FLAME = 2, SPARK = 3, EMBER = 4, DUST = 5, GLOW = 6, STEAM = 7, DROPLET = 8, RING = 9, SHELL = 10,
+            FRAGMENT = 11, TRAIL = 12;
 
-    public static final int F_COLLIDE = 1, F_CONVERT = 2, F_LIT = 4, F_SOUL = 8, F_GLOWLIT = 16;
+    public static final int F_COLLIDE = 1, F_CONVERT = 2, F_LIT = 4, F_SOUL = 8, F_GLOWLIT = 16, F_TRAIL = 32, F_DARK = 64;
 
     public static final int MAX = 40000;
 
@@ -114,6 +115,12 @@ public final class Particles {
             case DROPLET -> {
                 drag[i] = 0.01f; buoy[i] = 0f; turb[i] = 0f; grav[i] = 0.045f; windK[i] = 0f; flags[i] = F_COLLIDE | F_LIT;
             }
+            case FRAGMENT -> {
+                drag[i] = 0.008f; buoy[i] = 0f; turb[i] = 0f; grav[i] = 0.03f; windK[i] = 0f; flags[i] = F_COLLIDE | F_TRAIL;
+            }
+            case TRAIL -> {
+                drag[i] = 0.06f; buoy[i] = 0.0015f; turb[i] = 0.004f; grav[i] = 0f; windK[i] = 0.02f; flags[i] = F_LIT;
+            }
             default -> { // GLOW, RING, SHELL
                 drag[i] = 0f; buoy[i] = 0f; turb[i] = 0f; grav[i] = 0f; windK[i] = 0f; flags[i] = 0;
             }
@@ -151,9 +158,11 @@ public final class Particles {
         float sky = FxEngine.skyBrightness;
         int tickMod = (int) time;
         double simD2 = FxSettings.simDistance * FxSettings.simDistance * 4.0;
-        for (int i = 0; i < n; i++) {
+        int cnt = n;
+        for (int i = 0; i < cnt; i++) {
             if (dead[i]) continue;
             int f = flags[i];
+            if ((f & F_TRAIL) != 0) emitTrail(i);
             if ((f & F_COLLIDE) != 0 && ((i + tickMod) & 1) == 0) {
                 double dx = x[i] - camX, dy = y[i] - camY, dz = z[i] - camZ;
                 if (dx * dx + dy * dy + dz * dz < simD2) collide(level, i, m);
@@ -192,6 +201,27 @@ public final class Particles {
                 color(j, shade * 1.08f, shade, shade * 0.92f, 0.6f);
                 buoy[j] = 0.006f;
             }
+        }
+    }
+
+    /**
+     * Glowing fragments and thrown clods leave a streak behind them: each tick a stretched segment is laid along the
+     * path just travelled. Hot fragments leave incandescent streaks that cool into thin smoke, clods leave dark dust.
+     */
+    private void emitTrail(int i) {
+        double dx = x[i] - ox[i], dy = y[i] - oy[i], dz = z[i] - oz[i];
+        float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 0.05f) return;
+        boolean dark = (flags[i] & F_DARK) != 0;
+        int j = spawn(TRAIL, ox[i] + dx * 0.5, oy[i] + dy * 0.5, oz[i] + dz * 0.5, (float) dx * 0.02f, (float) dy * 0.02f, (float) dz * 0.02f,
+                dark ? 26 + rand.f() * 24 : 16 + rand.f() * 14, dark ? s0[i] * 2.2f : s0[i] * 0.9f, len * 1.2f, FxAtlas.SOFT, 0.5f);
+        if (j < 0) return;
+        if (dark) {
+            color(j, r[i], g[i], b[i], 0.55f);
+            flags[j] |= F_DARK;
+        } else {
+            heat[j] = heat[i] * (1f - age[i] / life[i] * 0.6f);
+            a[j] = 0.85f;
         }
     }
 
@@ -428,7 +458,7 @@ public final class Particles {
             int spr = sprite[i];
             float size, cr = r[i], cg = g[i], cb = b[i], ca = a[i], add;
             float roll = rot[i] + rotV[i] * partial;
-            boolean lit = false;
+            boolean lit = false, fire = false;
             float erosion = 0f, litWorld = 1f, litShadow = 1f, glowR = 0f, glowG = 0f, glowB = 0f;
             switch (k) {
                 case SMOKE, DUST, STEAM -> {
@@ -461,25 +491,40 @@ public final class Particles {
                 case FIRE -> {
                     float grow = 1f - (float) Math.pow(1f - t, 1.8f);
                     size = s0[i] + (s1[i] - s0[i]) * grow;
-                    float temp = heat[i] * (1f - t * 0.95f);
+                    float temp = heat[i] * (1f - t * 0.9f);
                     boolean soul = (flags[i] & F_SOUL) != 0;
-                    float boost = 1.0f + 0.5f * Math.max(0f, temp - 0.6f);
-                    cr = (soul ? soulRamp(temp, 0) : ramp(temp, 0)) * boost;
-                    cg = (soul ? soulRamp(temp, 1) : ramp(temp, 1)) * boost;
-                    cb = (soul ? soulRamp(temp, 2) : ramp(temp, 2)) * boost;
-                    ca *= Math.min(1f, t / 0.05f) * (1f - (float) Math.pow(t, 1.6f));
-                    add = 0.45f + 0.55f * Math.min(1f, temp * 1.3f);
-                    erosion = 0.5f * smooth(0.4f, 1f, t);
+                    if (soul) {
+                        cr = soulRamp(temp, 0);
+                        cg = soulRamp(temp, 1);
+                        cb = soulRamp(temp, 2);
+                        add = 0.8f;
+                    } else {
+                        // per-texel fire colouring in the shader: red = temperature, green = brightness
+                        cr = temp;
+                        cg = 1f - t * 0.45f;
+                        cb = 0f;
+                        fire = true;
+                        add = 0.12f + 0.5f * Math.min(1f, temp);
+                    }
+                    ca *= Math.min(1f, t / 0.04f) * (1f - (float) Math.pow(t, 2.2f));
+                    erosion = 0.45f * smooth(0.45f, 1f, t);
                 }
                 case FLAME -> {
                     size = s0[i] * (1f + t * 0.35f) * (1f - t * t * 0.55f);
                     float temp = heat[i] * (1f - t * 0.85f);
                     boolean soul = (flags[i] & F_SOUL) != 0;
-                    cr = soul ? soulRamp(temp, 0) : ramp(temp, 0);
-                    cg = soul ? soulRamp(temp, 1) : ramp(temp, 1);
-                    cb = soul ? soulRamp(temp, 2) : ramp(temp, 2);
+                    if (soul) {
+                        cr = soulRamp(temp, 0);
+                        cg = soulRamp(temp, 1);
+                        cb = soulRamp(temp, 2);
+                    } else {
+                        cr = temp;
+                        cg = 1f;
+                        cb = 0f;
+                        fire = true;
+                    }
                     ca *= Math.min(1f, t / 0.1f) * (1f - t * t);
-                    add = 0.9f;
+                    add = 0.8f;
                 }
                 case SPARK, EMBER -> {
                     float temp = heat[i] * (1f - t);
@@ -490,6 +535,43 @@ public final class Particles {
                     if (k == EMBER) ca *= 0.6f + 0.4f * (float) Math.sin(age[i] * 0.9f + i);
                     size = s0[i];
                     add = 1f;
+                }
+                case FRAGMENT -> {
+                    size = s0[i];
+                    if ((flags[i] & F_DARK) != 0) {
+                        float li = light[i];
+                        cr *= li;
+                        cg *= li;
+                        cb *= li;
+                        add = 0f;
+                    } else {
+                        float temp = heat[i] * (1f - t * 0.5f);
+                        cr = ramp(0.5f + temp * 0.5f, 0) * 1.4f;
+                        cg = ramp(0.5f + temp * 0.5f, 1) * 1.4f;
+                        cb = ramp(0.5f + temp * 0.5f, 2) * 1.4f;
+                        add = 1f;
+                    }
+                    ca *= 1f - t * t;
+                }
+                case TRAIL -> {
+                    size = s0[i] * (1f + t * 2.5f);
+                    if ((flags[i] & F_DARK) != 0) {
+                        float li = light[i];
+                        cr *= li;
+                        cg *= li;
+                        cb *= li;
+                        ca *= (float) Math.pow(1f - t, 1.3f);
+                        add = 0f;
+                    } else {
+                        float temp = heat[i] * (float) Math.pow(1f - t, 1.6f);
+                        float hot = Math.min(1f, temp * 1.6f);
+                        float li = light[i] * 0.6f;
+                        cr = ramp(0.4f + temp * 0.6f, 0) * 1.25f * hot + li * (1f - hot);
+                        cg = ramp(0.4f + temp * 0.6f, 1) * 1.25f * hot + li * (1f - hot);
+                        cb = ramp(0.4f + temp * 0.6f, 2) * 1.25f * hot + li * 1.05f * (1f - hot);
+                        ca *= (1f - t) * (0.45f + 0.55f * hot);
+                        add = hot;
+                    }
                 }
                 case GLOW -> {
                     size = s0[i] + (s1[i] - s0[i]) * (1f - (1f - t) * (1f - t));
@@ -523,14 +605,15 @@ public final class Particles {
             if (ca <= 0.003f || size <= 0.001f) continue;
             float u0 = FxAtlas.U0[spr], v0 = FxAtlas.V0[spr], u1 = FxAtlas.U1[spr], v1 = FxAtlas.V1[spr];
             int addI = (int) (Math.max(0f, Math.min(1f, add)) * 255f);
-            int eroI = (int) (Math.max(0f, Math.min(1f, erosion)) * 255f);
+            int eroI = (int) (Math.max(0f, Math.min(1f, erosion)) * 127f) | (fire ? 128 : 0);
             float h = size * 0.5f;
             if (k == RING) {
                 // horizontal ground ring
                 quad(buf, px - h, py, pz - h, px - h, py, pz + h, px + h, py, pz + h, px + h, py, pz - h, u0, v0, u1, v1, cr, cg, cb, ca, addI, 0);
-            } else if (k == SPARK) {
+            } else if (k == SPARK || k == TRAIL) {
                 // velocity-aligned streak
-                float dvx = (float) (x[i] - ox[i]), dvy = (float) (y[i] - oy[i]), dvz = (float) (z[i] - oz[i]);
+                float dvx = k == TRAIL ? vx[i] : (float) (x[i] - ox[i]), dvy = k == TRAIL ? vy[i] : (float) (y[i] - oy[i]),
+                        dvz = k == TRAIL ? vz[i] : (float) (z[i] - oz[i]);
                 float sp = (float) Math.sqrt(dvx * dvx + dvy * dvy + dvz * dvz);
                 if (sp < 1e-4f) {
                     dvx = 0;
@@ -541,17 +624,22 @@ public final class Particles {
                 dvx /= sp;
                 dvy /= sp;
                 dvz /= sp;
-                float len = size * (1.5f + sp * 7f);
+                float len = k == TRAIL ? s1[i] : size * (1.5f + sp * 7f);
                 // side = dir x toCamera
                 float cx = dvy * pz - dvz * py, cy = dvz * px - dvx * pz, cz = dvx * py - dvy * px;
                 float cl = (float) Math.sqrt(cx * cx + cy * cy + cz * cz) + 1e-5f;
-                float w = size * 0.35f / cl;
+                float w = (k == TRAIL ? size * 0.5f : size * 0.35f) / cl;
                 cx *= w;
                 cy *= w;
                 cz *= w;
+                if (k == TRAIL) { // centred segment
+                    px += dvx * len * 0.5f;
+                    py += dvy * len * 0.5f;
+                    pz += dvz * len * 0.5f;
+                }
                 float hx = px - dvx * len, hy = py - dvy * len, hz = pz - dvz * len; // tail
                 quad(buf, hx - cx, hy - cy, hz - cz, hx + cx, hy + cy, hz + cz, px + cx, py + cy, pz + cz, px - cx, py - cy, pz - cz,
-                        u0, v0, u1, v1, cr, cg, cb, ca, addI, 0);
+                        u0, v0, u1, v1, cr, cg, cb, ca, addI, eroI);
             } else {
                 float cos = (float) Math.cos(roll) * h, sin = (float) Math.sin(roll) * h;
                 if (k == FLAME) {

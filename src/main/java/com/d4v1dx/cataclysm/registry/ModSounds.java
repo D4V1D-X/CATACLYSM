@@ -24,6 +24,8 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> FIRE_CRACKLE = reg("fire.crackle");
     public static final RegistryObject<SoundEvent> STEAM_HISS = reg("steam.hiss");
     public static final RegistryObject<SoundEvent> STRUCTURE_CREAK = reg("structure.creak");
+    public static final RegistryObject<SoundEvent> STRIKE_INCOMING = reg("strike.incoming");
+    public static final RegistryObject<SoundEvent> STRIKE_BEEP = reg("strike.beep");
 
     private ModSounds() {
     }
