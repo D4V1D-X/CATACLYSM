@@ -209,16 +209,16 @@ public final class ExplosionEffect {
             for (int i = 0; i < nEj; i++) {
                 double[] at = craterPoint();
                 float ang = rand.f() * 6.2831855f;
-                float out = (0.06f + rand.f() * 0.28f) * (float) Math.sqrt(scale);
-                float up = (0.35f + rand.f() * 0.6f) * (float) Math.sqrt(scale);
+                float out = (0.04f + rand.f() * 0.18f) * (float) Math.sqrt(scale);
+                float up = (0.16f + rand.f() * 0.32f) * (float) Math.sqrt(scale);
                 int k = p.spawn(Particles.DUST, at[0], at[1] + 0.3, at[2], (float) Math.cos(ang) * out, up, (float) Math.sin(ang) * out,
-                        (70 + rand.f() * 80) * FxSettings.lingering, 0.5f + rand.f() * 0.5f, (2.2f + rand.f() * 2.2f) * (float) Math.pow(scale, 0.6f),
+                        (70 + rand.f() * 80) * FxSettings.lingering, 0.8f + rand.f() * 0.6f, (3.0f + rand.f() * 2.5f) * (float) Math.pow(scale, 0.6f),
                         FxAtlas.DUST + rand.nextInt(FxAtlas.DUST_COUNT), 0.85f);
                 if (k >= 0) {
                     float v = 0.75f + rand.f() * 0.2f;
                     p.color(k, dustR * v, dustG * v, dustB * v, 0.7f);
-                    p.grav[k] = 0.02f;   // heavy material arcs back down
-                    p.drag[k] = 0.035f;
+                    p.grav[k] = 0.012f;  // heavy material arcs back down
+                    p.drag[k] = 0.07f;
                     p.buoy[k] = 0f;
                     p.aux[k] = (float) groundY;
                 }
