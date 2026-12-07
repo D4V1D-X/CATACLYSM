@@ -121,7 +121,7 @@ public final class FireEffects {
         } * FxSettings.smokeDensity * q;
         if (rand.chance(smokeRate)) {
             int j = p.spawn(Particles.SMOKE, x + rand.s() * 0.3, y + 0.8, z + rand.s() * 0.3, rand.s() * 0.01f, 0.04f + rand.f() * 0.03f,
-                    rand.s() * 0.01f, 80 + rand.f() * 100, 0.5f, 2.4f + rand.f() * 1.5f, FxAtlas.SMOKE + rand.nextInt(FxAtlas.SMOKE_COUNT), 0.25f);
+                    rand.s() * 0.01f, 90 + rand.f() * 110, 1.0f, 4.0f + rand.f() * 2.5f, FxAtlas.SMOKE + rand.nextInt(FxAtlas.SMOKE_COUNT), 0.25f);
             if (j >= 0) {
                 float c = switch (fuel) {
                     case FUEL_LEAVES -> 0.55f;
@@ -129,7 +129,7 @@ public final class FireEffects {
                     case FUEL_WOOD -> 0.28f;
                     default -> 0.22f;
                 } + rand.f() * 0.08f;
-                p.color(j, c, c * 0.97f, c * 0.94f, 0.55f);
+                p.color(j, c, c * 0.97f, c * 0.94f, 0.38f);
                 p.buoy[j] = 0.006f;
             }
         }
