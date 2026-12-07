@@ -197,7 +197,7 @@ public final class Particles {
                     90 + rand.f() * 120 * FxSettings.lingering, convS[c] * 0.8f, convS[c] * 2.2f, FxAtlas.SMOKE + rand.nextInt(FxAtlas.SMOKE_COUNT), 0.6f);
             if (j >= 0) {
                 // fireball remnants: dark grey-brown smoke, lit at render time
-                float shade = 0.16f + d;
+                float shade = 0.24f + d;
                 color(j, shade * 1.08f, shade, shade * 0.92f, 0.6f);
                 buoy[j] = 0.006f;
             }
@@ -214,7 +214,7 @@ public final class Particles {
         if (len < 0.05f) return;
         boolean dark = (flags[i] & F_DARK) != 0;
         int j = spawn(TRAIL, ox[i] + dx * 0.5, oy[i] + dy * 0.5, oz[i] + dz * 0.5, (float) dx * 0.02f, (float) dy * 0.02f, (float) dz * 0.02f,
-                dark ? 26 + rand.f() * 24 : 16 + rand.f() * 14, dark ? s0[i] * 2.2f : s0[i] * 0.9f, len * 1.2f, FxAtlas.SOFT, 0.5f);
+                dark ? 26 + rand.f() * 24 : 12 + rand.f() * 10, dark ? s0[i] * 2.2f : s0[i] * 0.45f, len * 1.15f, FxAtlas.SOFT, 0.5f);
         if (j < 0) return;
         if (dark) {
             color(j, r[i], g[i], b[i], 0.55f);
@@ -563,13 +563,14 @@ public final class Particles {
                         ca *= (float) Math.pow(1f - t, 1.3f);
                         add = 0f;
                     } else {
-                        float temp = heat[i] * (float) Math.pow(1f - t, 1.6f);
-                        float hot = Math.min(1f, temp * 1.6f);
-                        float li = light[i] * 0.6f;
-                        cr = ramp(0.4f + temp * 0.6f, 0) * 1.25f * hot + li * (1f - hot);
-                        cg = ramp(0.4f + temp * 0.6f, 1) * 1.25f * hot + li * (1f - hot);
-                        cb = ramp(0.4f + temp * 0.6f, 2) * 1.25f * hot + li * 1.05f * (1f - hot);
-                        ca *= (1f - t) * (0.45f + 0.55f * hot);
+                        float temp = heat[i] * (float) Math.pow(1f - t, 2.2f);
+                        float hot = Math.min(1f, temp * 1.4f);
+                        float li = light[i] * 0.55f;
+                        float rt = 0.3f + temp * 0.45f; // orange, never white
+                        cr = ramp(rt, 0) * 1.2f * hot + li * (1f - hot);
+                        cg = ramp(rt, 1) * 1.2f * hot + li * (1f - hot);
+                        cb = ramp(rt, 2) * 1.2f * hot + li * 1.05f * (1f - hot);
+                        ca *= (1f - t) * (0.3f + 0.6f * hot);
                         add = hot;
                     }
                 }

@@ -170,7 +170,7 @@ public final class ExplosionEffect {
                 p.drag[k] = 0.11f;
             }
         }
-        if (!water) for (int i = 0; i < (int) (14 * scale * q) + 2; i++) spawnSoot(0.5f);
+        if (!water) for (int i = 0; i < (int) (9 * scale * q) + 2; i++) spawnSoot(0.5f);
 
         // --- billowing smoke
         int nSmoke = (int) (40 * Math.pow(scale, 1.2) * q * sdens * (water ? 0.4f : 1f)) + 6;
@@ -181,11 +181,14 @@ public final class ExplosionEffect {
         for (int i = 0; i < nFrag; i++) {
             float az = rand.f() * 6.2831855f;
             float el = (float) Math.toRadians(25 + rand.f() * 60);
-            float sp = (0.9f + rand.f() * 1.0f) * (float) Math.pow(scale, 0.35);
+            float sp = (0.55f + rand.f() * 0.75f) * (float) Math.pow(scale, 0.35);
             float hx = (float) (Math.cos(az) * Math.cos(el)), hy = (float) Math.sin(el), hz = (float) (Math.sin(az) * Math.cos(el));
             int k = p.spawn(Particles.FRAGMENT, x + hx * power * 0.2, y + 0.5 + hy * power * 0.2, z + hz * power * 0.2,
-                    hx * sp, hy * sp, hz * sp, 40 + rand.f() * 45, 0.16f + rand.f() * 0.1f, 0f, FxAtlas.EMBER, 0.9f);
-            if (k >= 0) p.heat[k] = 0.85f + rand.f() * 0.15f;
+                    hx * sp, hy * sp, hz * sp, 30 + rand.f() * 40, 0.13f + rand.f() * 0.08f, 0f, FxAtlas.EMBER, 0.9f);
+            if (k >= 0) {
+                p.heat[k] = 0.85f + rand.f() * 0.15f;
+                p.grav[k] = 0.038f;
+            }
         }
         if (interacts && nearGround && !water && pkt.destroyedTotal > 0) {
             int nJets = (int) ((8 + 10 * Math.pow(scale, 0.8)) * q);
@@ -318,12 +321,11 @@ public final class ExplosionEffect {
         float r0 = (0.3f + rand.f() * 0.7f) * power * spread;
         float sp = power * 0.06f * (0.3f + rand.f() * 0.7f);
         int k = p.spawn(Particles.SMOKE, x + u[0] * r0, y + 0.6 + u[1] * r0 * 0.8f, z + u[2] * r0, u[0] * sp, u[1] * sp * 0.5f + 0.05f * (float) Math.sqrt(scale), u[2] * sp,
-                (60 + rand.f() * 60) * FxSettings.lingering, power * 0.25f, power * 0.75f, FxAtlas.SMOKE + rand.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
+                (35 + rand.f() * 35) * FxSettings.lingering, power * 0.3f, power * 0.8f, FxAtlas.SMOKE + rand.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
         if (k < 0) return;
-        float c = 0.05f + rand.f() * 0.05f;
-        p.color(k, c * 1.1f, c, c * 0.9f, 0.85f);
+        float c = 0.09f + rand.f() * 0.06f;
+        p.color(k, c * 1.35f, c * 0.95f, c * 0.7f, 0.55f);
         p.buoy[k] = 0.01f;
-        if (rand.chance(0.6f)) p.flags[k] &= ~Particles.F_GLOWLIT;
     }
 
     /** kind 0: main billow thrown out with the fireball, 1: slower inner cloud */
@@ -338,7 +340,7 @@ public final class ExplosionEffect {
                 (140 + rand.f() * 140) * FxSettings.lingering, power * 0.32f * (0.8f + rand.f() * 0.4f),
                 power * 1.1f * (0.8f + rand.f() * 0.5f), FxAtlas.SMOKE + rand.nextInt(FxAtlas.SMOKE_COUNT), 0.95f);
         if (k < 0) return;
-        setSmokeColor(p, k, burning || fire ? 0.35f : 0f);
+        setSmokeColor(p, k, burning || fire ? 0.25f : 0f);
         p.a[k] = 0.62f;
         p.buoy[k] = 0.0045f * (enclosed ? 0.4f : 1f);
     }
