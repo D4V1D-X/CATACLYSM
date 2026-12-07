@@ -79,12 +79,12 @@ public final class FpsRenderer {
             float[] sp = rig.skinPos[rig.muzzleMesh];
             int v = rig.muzzleVert;
             float x = sp[v * 3], y = sp[v * 3 + 1], z = sp[v * 3 + 2] + 0.05f;
-            float s = 0.17f * (0.75f + flash * 0.5f);
+            float s = 0.045f * (0.75f + flash * 0.5f);
             VertexConsumer vc = buffers.getBuffer(RenderType.eyes(FLASH));
             float a = Math.min(1f, flash * 1.4f);
             // two crossed quads around the muzzle so the flash reads from the camera's angle
             flashQuad(vc, m, nm, x, y, z, s, a, true);
-            flashQuad(vc, m, nm, x, y, z + s * 0.6f, s * 1.3f, a * 0.7f, false);
+            flashQuad(vc, m, nm, x, y, z + s * 0.8f, s * 1.5f, a * 0.8f, false);
         }
         ps.popPose();
     }
@@ -104,7 +104,7 @@ public final class FpsRenderer {
     }
 
     private static void v(VertexConsumer vc, Matrix4f m, Matrix3f nm, float x, float y, float z, float u, float vv, float a) {
-        vc.vertex(m, x, y, z).color(1f, 1f, 1f, a).uv(u, vv).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(nm, 0, 0, 1).endVertex();
+        vc.vertex(m, x, y, z).color(a, a, a, a).uv(u, vv).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(nm, 0, 0, 1).endVertex();
     }
 
     /** Triangles are written as degenerate quads (the entity render types draw quads). */
