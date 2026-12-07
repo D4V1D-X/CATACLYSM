@@ -69,7 +69,7 @@ public final class CraterSolver {
 
         final int iseed = (int) (seed ^ (seed >>> 32));
         final float energyScale = power * intensity;
-        final float fringe = Math.max(0.55f, energyScale * 0.24f);
+        final float fringe = Math.max(0.9f, energyScale * 0.35f); // width of the crack band beyond the crater
         final float step = power > 40 ? 0.6f : (power > 14 ? 0.45f : 0.3f);
         final float airCost = 0.75f * step;
         final int rays = Math.max(400, Math.min(9000, (int) (power * power * 55)));
@@ -96,13 +96,14 @@ public final class CraterSolver {
             // directional lobes: smooth noise over the sphere of directions
             float lobe = Noise.fbm3(dx * lobeFreq + 17.3f, dy * lobeFreq + 5.1f, dz * lobeFreq - 9.7f, 3, iseed);
             float energy = energyScale * (1f + irregular * 0.95f * (lobe - 0.5f));
-            energy *= 0.8f + 0.4f * Noise.hash01(i, 21, 7, iseed);
+            energy *= 0.7f + 0.6f * Noise.hash01(i, 21, 7, iseed); // same spread as vanilla
             if (dy < 0) energy *= 1f - 0.22f * (-dy); // ground absorbs: bowl-shaped craters
 
             double x = c.x, y = c.y, z = c.z;
             long lastKey = Long.MIN_VALUE;
             float traveled = 0f;
-            boolean pressurePhase = false;
+            int phase = 0; // 0 = destroy (vanilla rules), 1 = crack band, 2 = overpressure
+            float crackEnergy = 0f;
             float pressureAtten = 1f;
             float pressureStart = 0f;
 
@@ -121,34 +122,43 @@ public final class CraterSolver {
                     states.put(key, state);
                 }
 
-                if (!pressurePhase) {
+                if (phase < 2) {
                     float cost = stepCost.get(key);
                     if (cost < 0f) {
                         cost = computeCost(level, explosion, calc, m.set(bx, by, bz), state, resistanceMul, damage, key);
                         stepCost.put(key, cost);
                     }
-                    float before = energy;
-                    energy -= cost;
-                    if (cost > 0f) { // non-air
-                        if (energy > 0f) {
-                            if (energy > fringe && calc.shouldBlockExplode(explosion, level, m.set(bx, by, bz), state, energy)) {
+                    if (phase == 0) {
+                        float before = energy;
+                        energy -= cost;
+                        if (cost > 0f) {
+                            if (energy > 0f && calc.shouldBlockExplode(explosion, level, m.set(bx, by, bz), state, energy)) {
                                 float frac = Math.min(1f, energy / energyScale);
-                                float prev = result.destroy.get(key);
-                                if (frac > prev) result.destroy.put(key, frac);
-                            } else {
-                                float amt = 0.3f + 0.55f * Math.min(1f, energy / fringe);
+                                if (frac > result.destroy.get(key)) result.destroy.put(key, Math.max(frac, 1e-3f));
+                            } else if (energy <= 0f) {
+                                // this block absorbed the end of the ray: crack it by how close it came to breaking
+                                float amt = 0.3f + 0.6f * Math.min(1f, before / Math.max(cost * 3f, 1e-3f));
                                 if (amt > result.crack.get(key)) result.crack.put(key, amt);
                             }
-                        } else if (newCell && before > 0.12f) {
-                            float amt = 0.1f + 0.3f * Math.min(1f, before / fringe);
-                            if (amt > result.crack.get(key)) result.crack.put(key, amt);
                         }
+                        if (energy <= 0f) {
+                            phase = 1;
+                            crackEnergy = fringe + energy;
+                            if (crackEnergy <= 0f) phase = 2;
+                        }
+                    } else {
+                        // crack band: the dying blast front still fractures a layer or two of material
+                        if (cost > 0f && newCell && !result.destroy.containsKey(key)) {
+                            float amt = 0.12f + 0.5f * Math.max(0f, crackEnergy / fringe);
+                            if (amt > result.crack.get(key)) result.crack.put(key, amt);
+                            crackEnergy -= cost * 3f;
+                        }
+                        if (crackEnergy <= 0f) phase = 2;
                     }
-                    if (energy <= 0f) {
+                    if (phase == 2) {
                         if (pressureRange <= 0f || traveled >= pressureRange) break;
-                        pressurePhase = true;
                         pressureStart = traveled;
-                        // the block that stopped the destruction ray also stops the pressure wave unless it is brittle/soft
+                        // the block that stopped the blast also stops the pressure wave unless it is brittle/soft
                         if (cost > 0f && !passesPressure(state)) break;
                     }
                 } else if (newCell) {
@@ -180,11 +190,22 @@ public final class CraterSolver {
                 y += dy * step;
                 z += dz * step;
                 traveled += step;
-                if (!pressurePhase) {
+                if (phase == 0) {
                     energy -= airCost;
                     if (energy <= 0f) {
+                        phase = 1;
+                        crackEnergy = fringe + energy;
+                        if (crackEnergy <= 0f) {
+                            if (pressureRange <= 0f || traveled >= pressureRange) break;
+                            phase = 2;
+                            pressureStart = traveled;
+                        }
+                    }
+                } else if (phase == 1) {
+                    crackEnergy -= airCost;
+                    if (crackEnergy <= 0f) {
                         if (pressureRange <= 0f || traveled >= pressureRange) break;
-                        pressurePhase = true;
+                        phase = 2;
                         pressureStart = traveled;
                     }
                 } else if (traveled > pressureRange * 1.5f) {

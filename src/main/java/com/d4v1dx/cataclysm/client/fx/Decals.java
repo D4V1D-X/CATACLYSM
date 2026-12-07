@@ -10,62 +10,71 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Scorch marks painted onto every exposed face of the crater. Fresh marks glow like cooling embers, then fade to soot.
- * Marks are validated against the world so they disappear when the block under them changes.
+ * Scorch marks painted onto the exposed surfaces of the crater as soft, overlapping, randomly rotated soot blobs
+ * (never block-aligned squares). Fresh marks glow like cooling embers, then fade to soot. Each mark remembers the
+ * block face it sits on and disappears when that block changes.
  */
 public final class Decals {
     public static final int MAX = 9000;
     private static final Direction[] DIRS = Direction.values();
+    // in-plane tangent axes per face (DOWN, UP, NORTH, SOUTH, WEST, EAST)
+    private static final float[][] T1 = {{1, 0, 0}, {1, 0, 0}, {1, 0, 0}, {1, 0, 0}, {0, 0, 1}, {0, 0, 1}};
+    private static final float[][] T2 = {{0, 0, 1}, {0, 0, 1}, {0, 1, 0}, {0, 1, 0}, {0, 1, 0}, {0, 1, 0}};
 
     int n;
     final int[] bx = new int[MAX], by = new int[MAX], bz = new int[MAX];
-    final byte[] face = new byte[MAX], rot = new byte[MAX], spr = new byte[MAX];
+    final float[] cx = new float[MAX], cy = new float[MAX], cz = new float[MAX]; // centre relative to the block origin
+    final float[] size = new float[MAX], angle = new float[MAX];
+    final byte[] face = new byte[MAX], spr = new byte[MAX];
     final float[] alpha = new float[MAX], hot = new float[MAX];
     final long[] born = new long[MAX];
     final int[] ttl = new int[MAX];
+    private final FastRand rand = new FastRand(0x5C0C4L);
 
     public void clear() {
         n = 0;
     }
 
-    public void scorch(ClientLevel level, double cx, double cy, double cz, float power, int seed, boolean fire) {
+    public void scorch(ClientLevel level, double ex, double ey, double ez, float power, int seed, boolean fire, float craterRadius) {
         if (!FxSettings.decals) return;
-        int R = (int) Math.min(18, power * 1.25f + 1.5f);
+        float R = Math.min(18f, Math.max(1.5f, craterRadius + 1.6f));
+        int ir = (int) Math.ceil(R);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos nb = new BlockPos.MutableBlockPos();
-        int ox = (int) Math.floor(cx), oy = (int) Math.floor(cy), oz = (int) Math.floor(cz);
+        int ox = (int) Math.floor(ex), oy = (int) Math.floor(ey), oz = (int) Math.floor(ez);
         long now = level.getGameTime();
-        for (int x = -R; x <= R; x++) {
-            for (int y = -R; y <= R; y++) {
-                for (int z = -R; z <= R; z++) {
+        for (int x = -ir; x <= ir; x++) {
+            for (int y = -ir; y <= ir; y++) {
+                for (int z = -ir; z <= ir; z++) {
                     double d = Math.sqrt(x * x + y * y + z * z);
                     if (d > R) continue;
                     m.set(ox + x, oy + y, oz + z);
                     BlockState s = level.getBlockState(m);
                     if (s.isAir() || !s.isSolidRender(level, m)) continue;
                     for (int f = 0; f < 6; f++) {
-                        Direction dir = DIRS[f];
-                        nb.setWithOffset(m, dir);
+                        nb.setWithOffset(m, DIRS[f]);
                         BlockState ns = level.getBlockState(nb);
                         if (!ns.isAir() && ns.isSolidRender(level, nb)) continue;
                         float fall = (float) (1.0 - d / R);
-                        float noise = Noise.value3((ox + x) * 0.6f, (oy + y) * 0.6f, (oz + z) * 0.6f, seed);
-                        float p = (float) Math.pow(fall, 0.6) * (0.55f + 0.6f * noise);
-                        if (p < 0.18f) continue;
-                        add(m.getX(), m.getY(), m.getZ(), f, Math.min(0.95f, p * 1.05f),
-                                fire ? Math.min(1f, fall * 1.6f) : fall * fall, now, seed + x * 31 + y * 7 + z);
+                        float noise = Noise.value3((ox + x) * 0.45f, (oy + y) * 0.45f, (oz + z) * 0.45f, seed);
+                        float p = (float) Math.pow(fall, 0.7) * (0.45f + 0.75f * noise);
+                        if (p < 0.2f || !rand.chance(f == 1 ? 0.7f : 0.85f)) continue;
+                        boolean top = f == 1;
+                        float sz = top ? 1.3f + rand.f() * 1.1f : 0.9f + rand.f() * 0.6f;
+                        float jx = top ? rand.s() * 0.35f : 0f, jz = top ? rand.s() * 0.35f : 0f;
+                        add(m.getX(), m.getY(), m.getZ(), f, jx, jz, sz, Math.min(0.85f, p * 0.9f),
+                                fire ? Math.min(1f, fall * 1.6f) : fall * fall * 0.7f, now, seed);
                     }
                 }
             }
         }
     }
 
-    private void add(int x, int y, int z, int f, float a, float h, long now, int seed) {
+    private void add(int x, int y, int z, int f, float jx, float jz, float sz, float a, float h, long now, int seed) {
         int i;
         if (n < MAX) {
             i = n++;
         } else {
-            // overwrite the oldest
             i = 0;
             for (int k = 1; k < n; k += 7) if (born[k] < born[i]) i = k;
         }
@@ -73,8 +82,14 @@ public final class Decals {
         by[i] = y;
         bz[i] = z;
         face[i] = (byte) f;
-        rot[i] = (byte) (Noise.hash(x, y, z, seed) & 3);
-        spr[i] = (byte) (FxAtlas.SCORCH + ((Noise.hash(z, x, y, seed) >>> 3) & 3));
+        Direction d = DIRS[f];
+        // face centre (relative to block origin), pushed out along the normal
+        cx[i] = 0.5f + d.getStepX() * 0.504f + jx;
+        cy[i] = 0.5f + d.getStepY() * 0.504f;
+        cz[i] = 0.5f + d.getStepZ() * 0.504f + jz;
+        size[i] = sz;
+        angle[i] = rand.f() * 6.2831855f;
+        spr[i] = (byte) (FxAtlas.SCORCH + rand.nextInt(FxAtlas.SCORCH_COUNT));
         alpha[i] = a;
         hot[i] = h;
         born[i] = now;
@@ -104,8 +119,12 @@ public final class Decals {
                 bx[i] = bx[j];
                 by[i] = by[j];
                 bz[i] = bz[j];
+                cx[i] = cx[j];
+                cy[i] = cy[j];
+                cz[i] = cz[j];
+                size[i] = size[j];
+                angle[i] = angle[j];
                 face[i] = face[j];
-                rot[i] = rot[j];
                 spr[i] = spr[j];
                 alpha[i] = alpha[j];
                 hot[i] = hot[j];
@@ -121,11 +140,9 @@ public final class Decals {
     public int render(BufferBuilder buf, double camX, double camY, double camZ, long gameTime, float partial, float maxDist) {
         int quads = 0;
         float maxD2 = maxDist * maxDist;
-        final float off = 0.004f;
         for (int i = 0; i < n; i++) {
-            float x0 = (float) (bx[i] - camX), y0 = (float) (by[i] - camY), z0 = (float) (bz[i] - camZ);
-            float dx = x0 + 0.5f, dy = y0 + 0.5f, dz = z0 + 0.5f;
-            if (dx * dx + dy * dy + dz * dz > maxD2) continue;
+            float px = (float) (bx[i] - camX) + cx[i], py = (float) (by[i] - camY) + cy[i], pz = (float) (bz[i] - camZ) + cz[i];
+            if (px * px + py * py + pz * pz > maxD2) continue;
             float ageT = (gameTime - born[i] + partial);
             float fadeOut = Math.min(1f, (ttl[i] - ageT) / 600f);
             float fadeIn = Math.min(1f, ageT / 6f);
@@ -137,38 +154,17 @@ public final class Decals {
             int add = (int) (Math.min(1f, heat * 1.4f) * 200f);
             int s = spr[i];
             float u0 = FxAtlas.U0[s], v0 = FxAtlas.V0[s], u1 = FxAtlas.U1[s], v1 = FxAtlas.V1[s];
-            // corner positions of the face, slightly pushed out along the normal
-            float[][] c = faceCorners(face[i], x0, y0, z0, off);
-            int ro = rot[i];
-            float[] us = {u0, u0, u1, u1}, vs = {v1, v0, v0, v1};
-            for (int k = 0; k < 4; k++) {
-                int q = (k + ro) & 3;
-                buf.vertex(c[k][0], c[k][1], c[k][2]).uv(us[q], vs[q]).color(r, g, b, a).uv2(add, 0).endVertex();
-            }
+            int f = face[i];
+            float h = size[i] * 0.5f, cs = (float) Math.cos(angle[i]) * h, sn = (float) Math.sin(angle[i]) * h;
+            float[] t1 = T1[f], t2 = T2[f];
+            float ax = t1[0] * cs + t2[0] * sn, ay = t1[1] * cs + t2[1] * sn, az = t1[2] * cs + t2[2] * sn;
+            float bx2 = -t1[0] * sn + t2[0] * cs, by2 = -t1[1] * sn + t2[1] * cs, bz2 = -t1[2] * sn + t2[2] * cs;
+            buf.vertex(px - ax - bx2, py - ay - by2, pz - az - bz2).uv(u0, v1).color(r, g, b, a).uv2(add, 0).endVertex();
+            buf.vertex(px - ax + bx2, py - ay + by2, pz - az + bz2).uv(u0, v0).color(r, g, b, a).uv2(add, 0).endVertex();
+            buf.vertex(px + ax + bx2, py + ay + by2, pz + az + bz2).uv(u1, v0).color(r, g, b, a).uv2(add, 0).endVertex();
+            buf.vertex(px + ax - bx2, py + ay - by2, pz + az - bz2).uv(u1, v1).color(r, g, b, a).uv2(add, 0).endVertex();
             quads++;
         }
         return quads;
-    }
-
-    private final float[][] corners = new float[4][3];
-
-    private float[][] faceCorners(int f, float x, float y, float z, float off) {
-        float[][] c = corners;
-        switch (f) {
-            case 0 -> set(c, x, y - off, z, x + 1, y - off, z, x + 1, y - off, z + 1, x, y - off, z + 1); // down
-            case 1 -> set(c, x, y + 1 + off, z, x, y + 1 + off, z + 1, x + 1, y + 1 + off, z + 1, x + 1, y + 1 + off, z); // up
-            case 2 -> set(c, x, y, z - off, x, y + 1, z - off, x + 1, y + 1, z - off, x + 1, y, z - off); // north
-            case 3 -> set(c, x, y, z + 1 + off, x + 1, y, z + 1 + off, x + 1, y + 1, z + 1 + off, x, y + 1, z + 1 + off); // south
-            case 4 -> set(c, x - off, y, z, x - off, y, z + 1, x - off, y + 1, z + 1, x - off, y + 1, z); // west
-            default -> set(c, x + 1 + off, y, z, x + 1 + off, y + 1, z, x + 1 + off, y + 1, z + 1, x + 1 + off, y, z + 1); // east
-        }
-        return c;
-    }
-
-    private static void set(float[][] c, float a0, float a1, float a2, float b0, float b1, float b2, float c0, float c1, float c2, float d0, float d1, float d2) {
-        c[0][0] = a0; c[0][1] = a1; c[0][2] = a2;
-        c[1][0] = b0; c[1][1] = b1; c[1][2] = b2;
-        c[2][0] = c0; c[2][1] = c1; c[2][2] = c2;
-        c[3][0] = d0; c[3][1] = d1; c[3][2] = d2;
     }
 }

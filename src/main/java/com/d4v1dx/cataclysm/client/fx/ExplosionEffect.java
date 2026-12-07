@@ -41,6 +41,7 @@ public final class ExplosionEffect {
     private int debrisBudget;
     private float debrisChance;
     private boolean decalsDone;
+    private float craterRadius;
     int age;
 
     public ExplosionEffect(FxEngine engine, ClientLevel level, ExplosionFxPacket pkt, Vec3 cam, Vector3f look) {
@@ -53,7 +54,13 @@ public final class ExplosionEffect {
         this.power = Math.max(0.5f, pkt.power);
         this.scale = this.power / 4f;
         this.fire = pkt.has(ExplosionFxPacket.FLAG_FIRE);
-        this.water = pkt.has(ExplosionFxPacket.FLAG_WATER) || level.getFluidState(BlockPos.containing(x, y, z)).is(FluidTags.WATER);
+        boolean wet = pkt.has(ExplosionFxPacket.FLAG_WATER);
+        for (int dyy = 0; dyy <= 2 && !wet; dyy++) {
+            for (int dxx = -1; dxx <= 1 && !wet; dxx++)
+                for (int dzz = -1; dzz <= 1 && !wet; dzz++)
+                    wet = level.getFluidState(BlockPos.containing(x + dxx, y - dyy, z + dzz)).is(FluidTags.WATER);
+        }
+        this.water = wet;
         this.burning = pkt.has(ExplosionFxPacket.FLAG_BURNING);
         this.enclosed = pkt.has(ExplosionFxPacket.FLAG_ENCLOSED);
         this.interacts = pkt.has(ExplosionFxPacket.FLAG_INTERACTS);
@@ -97,7 +104,12 @@ public final class ExplosionEffect {
         int destroyEntries = 0;
         int shattered = 0;
         for (int i = 0; i < n; i++) {
-            if (pkt.kinds[i] == ExplosionFxPacket.KIND_DESTROY) destroyEntries++;
+            if (pkt.kinds[i] == ExplosionFxPacket.KIND_DESTROY) {
+                destroyEntries++;
+                long key = pkt.positions[i];
+                double ddx = BlockPos.getX(key) + 0.5 - x, ddy = BlockPos.getY(key) + 0.5 - y, ddz = BlockPos.getZ(key) + 0.5 - z;
+                craterRadius = Math.max(craterRadius, (float) Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz));
+            }
             else if (pkt.kinds[i] == ExplosionFxPacket.KIND_SHATTER) shattered++;
         }
         float avgFrags = 3.6f * FxSettings.debrisQuantity;
@@ -335,7 +347,7 @@ public final class ExplosionEffect {
         if (!decalsDone && age >= maxDelay + 4) {
             decalsDone = true;
             if (interacts && pkt.destroyedTotal > 0 && !water) {
-                engine.decals.scorch(level, x, y, z, power, pkt.seed, fire || burning);
+                engine.decals.scorch(level, x, y, z, power, pkt.seed, fire || burning, craterRadius);
             }
         }
 
