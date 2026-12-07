@@ -149,52 +149,42 @@ public final class FxAtlas {
         return smoothstep(1.0f, 0.9f, Math.max(Math.abs(u), Math.abs(v)));
     }
 
-    /** Cauliflower-like puff: gaussian lobes + fbm, shaded by its own density gradient. */
+    /**
+     * Smoke puff: overlapping gaussian lobes give the billowy mass, domain-warped fractal noise gives fluffy, irregular
+     * edges and internal density variation (which the erosion shader eats into as the puff ages). Smoke is stored
+     * unshaded - it is lit at runtime from the real sun direction. Fire puffs keep a turbulent internal brightness.
+     */
     private static void smoke(float[] la, int s, int seed, boolean fire) {
-        float[] dens = new float[s * s];
-        int lobes = 7 + (int) (Noise.hash01(seed, 1, 0, 0) * 6);
+        int lobes = 9;
         float[] lx = new float[lobes], ly = new float[lobes], lr = new float[lobes];
         for (int k = 0; k < lobes; k++) {
             float ang = Noise.hash01(seed, k, 2, 0) * 6.2831855f;
             float d = Noise.hash01(seed, k, 3, 0) * 0.42f;
             lx[k] = (float) Math.cos(ang) * d;
             ly[k] = (float) Math.sin(ang) * d;
-            lr[k] = 0.2f + Noise.hash01(seed, k, 4, 0) * 0.24f;
+            lr[k] = 0.18f + Noise.hash01(seed, k, 4, 0) * 0.18f;
         }
         for (int y = 0; y < s; y++) {
             for (int x = 0; x < s; x++) {
                 float u = (x + 0.5f) / s * 2f - 1f, v = (y + 0.5f) / s * 2f - 1f;
-                float d = 0f;
+                float lob = 0f;
                 for (int k = 0; k < lobes; k++) {
                     float dx = u - lx[k], dy = v - ly[k];
-                    d += (float) Math.exp(-(dx * dx + dy * dy) / (lr[k] * lr[k]) * 2.0f);
+                    lob += (float) Math.exp(-(dx * dx + dy * dy) / (lr[k] * lr[k]) * 2.0f);
                 }
-                float warp = Noise.fbm2(u * 2.2f + seed, v * 2.2f, 4, seed);
-                float n = Noise.fbm2(u * (fire ? 5.5f : 4f) + warp * 1.3f, v * (fire ? 5.5f : 4f) - warp, 5, seed + 7);
-                float f = d * 0.7f + (n - 0.5f) * (fire ? 1.3f : 1.0f) + (warp - 0.5f) * 0.35f;
+                float wx = Noise.fbm2(u * 2f + seed, v * 2f, 4, seed) - 0.5f;
+                float wy = Noise.fbm2(u * 2f, v * 2f + seed, 4, seed + 5) - 0.5f;
+                float det = Noise.fbm2((u + wx * 0.9f) * 4.5f, (v + wy * 0.9f) * 4.5f, 6, seed + 9);
+                float fine = Noise.fbm2(u * 11f + wx * 2f, v * 11f + wy * 2f, 4, seed + 21);
+                float dens = Math.min(lob, 1.8f) * 0.66f + (det - 0.5f) * 1.2f + (fine - 0.5f) * 0.15f - 0.06f;
+                if (fire) dens += (fine - 0.5f) * 0.4f;
+                dens = Math.max(0f, Math.min(1f, dens));
                 float r = (float) Math.sqrt(u * u + v * v);
-                float e = smoothstep(1.0f, 0.68f, r) * edge(u, v);
-                dens[y * s + x] = Math.max(0f, Math.min(1f, (f - 0.24f) * 1.7f)) * e;
-            }
-        }
-        for (int y = 0; y < s; y++) {
-            for (int x = 0; x < s; x++) {
-                float d = dens[y * s + x];
-                float gx = (sample(dens, s, x + 4, y) - sample(dens, s, x - 4, y)) * 0.5f;
-                float gy = (sample(dens, s, x, y + 4) - sample(dens, s, x, y - 4)) * 0.5f;
-                float v = (y + 0.5f) / s * 2f - 1f;
-                float lum;
-                if (fire) {
-                    float detail = Noise.fbm2(x * 0.09f, y * 0.09f, 3, seed + 3);
-                    lum = 0.55f + d * 0.55f + (detail - 0.5f) * 0.45f;
-                } else {
-                    // lit from above-left, self-shadowed underneath
-                    lum = 0.68f + gy * 1.5f - gx * 0.45f - v * 0.14f;
-                    lum += (Noise.fbm2(x * 0.11f, y * 0.11f, 3, seed + 5) - 0.5f) * 0.18f;
-                    lum = 0.4f + 0.6f * Math.max(0f, Math.min(1.1f, lum));
-                }
-                la[(y * s + x) * 2] = lum;
-                la[(y * s + x) * 2 + 1] = (float) Math.pow(d, fire ? 0.8 : 0.95);
+                float e = smoothstep(0f, 1f, Math.max(0f, Math.min(1f, (1f - r) / 0.35f))) * edge(u, v);
+                float a = (float) Math.pow(Math.min(1f, dens * 1.25f * e), 1.1);
+                float lum = fire ? 0.55f + dens * 0.5f + (fine - 0.5f) * 0.5f : 0.9f + 0.2f * (det - 0.5f);
+                la[(y * s + x) * 2] = Math.max(0f, Math.min(1f, lum));
+                la[(y * s + x) * 2 + 1] = a;
             }
         }
     }

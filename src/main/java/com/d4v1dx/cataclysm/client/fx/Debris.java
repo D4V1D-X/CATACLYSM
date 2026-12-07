@@ -45,7 +45,7 @@ public final class Debris {
 
     public int limit() {
         float q = FxSettings.debrisQuantity;
-        int base = FxSettings.physicsQuality >= 2 ? 3600 : 2000;
+        int base = FxSettings.physicsQuality >= 2 ? 5000 : 2600;
         return Math.min(MAX, (int) (base * Math.max(0.25f, q)));
     }
 
@@ -58,7 +58,7 @@ public final class Debris {
                            float power, float energy, boolean fire, int countOverride) {
         if (state.isAir() || !state.getFluidState().isEmpty() && state.getCollisionShape(level, pos).isEmpty()) return;
         MaterialProfile mat = MaterialRegistry.get(state);
-        int count = countOverride >= 0 ? countOverride : Math.round(mat.fragmentsPerBlock * FxSettings.debrisQuantity * (0.6f + rand.f() * 0.8f));
+        int count = countOverride >= 0 ? countOverride : Math.round(mat.fragmentsPerBlock * 1.5f * FxSettings.debrisQuantity * (0.6f + rand.f() * 0.8f));
         if (count <= 0) return;
         Minecraft mc = Minecraft.getInstance();
         TextureAtlasSprite sprite = mc.getBlockRenderer().getBlockModelShaper().getParticleIcon(state);
@@ -80,7 +80,7 @@ public final class Debris {
             x[i] = ox[i] = px;
             y[i] = oy[i] = py;
             z[i] = oz[i] = pz;
-            float s = mat.fragmentSize * (0.6f + rand.f() * 0.8f);
+            float s = mat.fragmentSize * (0.35f + rand.f() * rand.f() * 0.9f); // mostly small, a few big pieces
             byte shp = (byte) mat.shape.ordinal();
             shape[i] = shp;
             switch (mat.shape) {

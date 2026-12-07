@@ -258,6 +258,7 @@ public final class FxEngine {
         if (FxShaders.particle == null || !FxAtlas.ensureUploaded()) return;
         Camera camera = event.getCamera();
         Vec3 cp = camera.getPosition();
+        FxLight.update(Minecraft.getInstance().level, cp, partial);
         Vector3f right = new Vector3f(1f, 0f, 0f).rotate(camera.rotation());
         Vector3f up = new Vector3f(0f, 1f, 0f).rotate(camera.rotation());
         Vector3f fwd = camera.getLookVector();

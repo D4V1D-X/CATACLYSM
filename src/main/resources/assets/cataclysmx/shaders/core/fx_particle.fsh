@@ -19,6 +19,7 @@ in vec2 texCoord0;
 in vec4 vertexColor;
 in float additive;
 in float vertexDistance;
+in float erosion;
 
 out vec4 fragColor;
 
@@ -32,6 +33,10 @@ float linearDepth(float d) {
 void main() {
     vec4 tex = texture(Sampler0, texCoord0);
     float a = tex.a * vertexColor.a * ColorModulator.a;
+    // erosion: as a puff ages only its densest filaments survive, so smoke breaks up into wisps
+    if (erosion > 0.0) {
+        a *= smoothstep(erosion, erosion + 0.28, tex.a);
+    }
     if (SoftParams.w > 0.5) {
         float scene = linearDepth(texture(Sampler1, gl_FragCoord.xy / DepthSize).r);
         float self = linearDepth(gl_FragCoord.z);

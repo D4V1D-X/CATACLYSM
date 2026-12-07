@@ -12,6 +12,7 @@ out vec2 texCoord0;
 out vec4 vertexColor;
 out float additive;
 out float vertexDistance;
+out float erosion;
 
 void main() {
     vec4 viewPos = ModelViewMat * vec4(Position, 1.0);
@@ -20,4 +21,5 @@ void main() {
     texCoord0 = UV0;
     vertexColor = Color;
     additive = clamp(float(UV2.x) / 255.0, 0.0, 1.0);
+    erosion = clamp(float(UV2.y) / 255.0, 0.0, 1.0);
 }

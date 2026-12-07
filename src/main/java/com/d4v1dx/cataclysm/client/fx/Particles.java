@@ -35,6 +35,9 @@ public final class Particles {
     public final float[] r = new float[MAX], g = new float[MAX], b = new float[MAX], a = new float[MAX];
     public final float[] drag = new float[MAX], buoy = new float[MAX], turb = new float[MAX], grav = new float[MAX];
     public final float[] heat = new float[MAX], light = new float[MAX], aux = new float[MAX], windK = new float[MAX];
+    /** 0..1 how much sunlight reaches the particle through the rest of the cloud (volumetric self-shadowing) */
+    public final float[] shadow = new float[MAX];
+    private final it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap densityGrid = new it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap();
     public final byte[] kind = new byte[MAX];
     public final short[] sprite = new short[MAX];
     public final int[] flags = new int[MAX];
@@ -81,6 +84,7 @@ public final class Particles {
         a[i] = 1f;
         heat[i] = 1f;
         light[i] = 1f;
+        shadow[i] = 1f;
         aux[i] = (float) py;
         kind[i] = k;
         sprite[i] = (short) spr;
@@ -175,6 +179,7 @@ public final class Particles {
                 i++;
             }
         }
+        if ((tickMod & 1) == 0) computeShadows();
         // fire cools into smoke
         for (int c = 0; c < convN; c++) {
             if (!rand.chance(0.55f)) continue;
@@ -182,10 +187,50 @@ public final class Particles {
             int j = spawn(SMOKE, convX[c], convY[c], convZ[c], rand.s() * 0.02f, 0.03f + rand.f() * 0.03f, rand.s() * 0.02f,
                     90 + rand.f() * 120 * FxSettings.lingering, convS[c] * 0.8f, convS[c] * 2.2f, FxAtlas.SMOKE + rand.nextInt(FxAtlas.SMOKE_COUNT), 0.6f);
             if (j >= 0) {
-                float shade = d + (1f - convDark[c]) * 0.15f;
-                color(j, shade * 1.05f, shade, shade * 0.95f, 0.75f);
+                // fireball remnants: dark grey-brown smoke, lit at render time
+                float shade = 0.16f + d;
+                color(j, shade * 1.08f, shade, shade * 0.92f, 0.6f);
                 buoy[j] = 0.006f;
             }
+        }
+    }
+
+    private static final float CELL = 2.5f;
+
+    private static long cellKey(double px, double py, double pz) {
+        long ix = (long) Math.floor(px / CELL), iy = (long) Math.floor(py / CELL), iz = (long) Math.floor(pz / CELL);
+        return (ix & 0x1FFFFFL) | ((iy & 0x1FFFFFL) << 21) | ((iz & 0x1FFFFFL) << 42);
+    }
+
+    /**
+     * Volumetric self-shadowing: smoke density is splatted into a coarse grid, then every puff marches towards the
+     * sun through it. Puffs deep inside or underneath a cloud get dark, the sunlit crown stays bright.
+     */
+    private void computeShadows() {
+        densityGrid.clear();
+        for (int i = 0; i < n; i++) {
+            byte k = kind[i];
+            if (k != SMOKE && k != DUST && k != STEAM) continue;
+            float t = age[i] / life[i];
+            float size = s0[i] + (s1[i] - s0[i]) * (1f - (float) Math.pow(1f - t, 2.4f));
+            float d = a[i] * (1f - t * 0.7f) * Math.min(size, 7f) / CELL * 0.45f;
+            densityGrid.addTo(cellKey(x[i], y[i], z[i]), d);
+        }
+        float sx = FxLight.sunX, sy = Math.max(0.25f, FxLight.sunY), sz = FxLight.sunZ;
+        float l = (float) Math.sqrt(sx * sx + sy * sy + sz * sz);
+        sx /= l;
+        sy /= l;
+        sz /= l;
+        for (int i = 0; i < n; i++) {
+            byte k = kind[i];
+            if (k != SMOKE && k != DUST && k != STEAM) continue;
+            float sum = 0f;
+            for (int s = 1; s <= 6; s++) {
+                float dd = CELL * s;
+                sum += densityGrid.get(cellKey(x[i] + sx * dd, y[i] + sy * dd, z[i] + sz * dd));
+            }
+            float target = (float) Math.exp(-sum * 0.85f);
+            shadow[i] += (target - shadow[i]) * 0.5f;
         }
     }
 
@@ -293,7 +338,7 @@ public final class Particles {
         rot[to] = rot[from]; rotV[to] = rotV[from];
         r[to] = r[from]; g[to] = g[from]; b[to] = b[from]; a[to] = a[from];
         drag[to] = drag[from]; buoy[to] = buoy[from]; turb[to] = turb[from]; grav[to] = grav[from];
-        heat[to] = heat[from]; light[to] = light[from]; aux[to] = aux[from]; windK[to] = windK[from];
+        heat[to] = heat[from]; light[to] = light[from]; shadow[to] = shadow[from]; aux[to] = aux[from]; windK[to] = windK[from];
         kind[to] = kind[from]; sprite[to] = sprite[from]; flags[to] = flags[from]; dead[to] = dead[from];
     }
 
@@ -383,6 +428,8 @@ public final class Particles {
             int spr = sprite[i];
             float size, cr = r[i], cg = g[i], cb = b[i], ca = a[i], add;
             float roll = rot[i] + rotV[i] * partial;
+            boolean lit = false;
+            float erosion = 0f, litWorld = 1f, litShadow = 1f, glowR = 0f, glowG = 0f, glowB = 0f;
             switch (k) {
                 case SMOKE, DUST, STEAM -> {
                     float grow = 1f - (float) Math.pow(1f - t, k == STEAM ? 1.6f : 2.4f);
@@ -392,26 +439,23 @@ public final class Particles {
                     float rise = (float) (y[i] - aux[i]);
                     float thin = k == SMOKE ? Math.max(0.3f, 1f - Math.max(0f, rise) / (s1[i] * 5f + 6f)) : 1f;
                     ca *= fadeIn * fadeOut * thin;
-                    float li = light[i];
-                    cr *= li;
-                    cg *= li;
-                    cb *= li;
+                    litWorld = light[i];
+                    litShadow = shadow[i];
+                    glowR = glowG = glowB = 0f;
                     if ((flags[i] & F_GLOWLIT) != 0 && lights.count > 0) {
-                        float gx = 0, gy = 0, gz = 0;
                         for (int l = 0; l < lights.count; l++) {
                             float dx = px + (float) (camX - lights.x[l]), dy = py + (float) (camY - lights.y[l]), dz = pz + (float) (camZ - lights.z[l]);
                             float rr = lights.radius[l];
                             float q = 1f - (dx * dx + dy * dy + dz * dz) / (rr * rr);
                             if (q <= 0f) continue;
                             float w = q * q * lights.intensity[l];
-                            gx += lights.r[l] * w;
-                            gy += lights.g[l] * w;
-                            gz += lights.b[l] * w;
+                            glowR += lights.r[l] * w;
+                            glowG += lights.g[l] * w;
+                            glowB += lights.b[l] * w;
                         }
-                        cr = Math.min(1.4f, cr + gx * 0.9f);
-                        cg = Math.min(1.4f, cg + gy * 0.9f);
-                        cb = Math.min(1.4f, cb + gz * 0.9f);
                     }
+                    lit = true;
+                    erosion = k == STEAM ? 0.4f * t : 0.72f * smooth(0.3f, 1f, t);
                     add = 0f;
                 }
                 case FIRE -> {
@@ -425,6 +469,7 @@ public final class Particles {
                     cb = (soul ? soulRamp(temp, 2) : ramp(temp, 2)) * boost;
                     ca *= Math.min(1f, t / 0.05f) * (1f - (float) Math.pow(t, 1.6f));
                     add = 0.45f + 0.55f * Math.min(1f, temp * 1.3f);
+                    erosion = 0.5f * smooth(0.4f, 1f, t);
                 }
                 case FLAME -> {
                     size = s0[i] * (1f + t * 0.35f) * (1f - t * t * 0.55f);
@@ -478,10 +523,11 @@ public final class Particles {
             if (ca <= 0.003f || size <= 0.001f) continue;
             float u0 = FxAtlas.U0[spr], v0 = FxAtlas.V0[spr], u1 = FxAtlas.U1[spr], v1 = FxAtlas.V1[spr];
             int addI = (int) (Math.max(0f, Math.min(1f, add)) * 255f);
+            int eroI = (int) (Math.max(0f, Math.min(1f, erosion)) * 255f);
             float h = size * 0.5f;
             if (k == RING) {
                 // horizontal ground ring
-                quad(buf, px - h, py, pz - h, px - h, py, pz + h, px + h, py, pz + h, px + h, py, pz - h, u0, v0, u1, v1, cr, cg, cb, ca, addI);
+                quad(buf, px - h, py, pz - h, px - h, py, pz + h, px + h, py, pz + h, px + h, py, pz - h, u0, v0, u1, v1, cr, cg, cb, ca, addI, 0);
             } else if (k == SPARK) {
                 // velocity-aligned streak
                 float dvx = (float) (x[i] - ox[i]), dvy = (float) (y[i] - oy[i]), dvz = (float) (z[i] - oz[i]);
@@ -505,7 +551,7 @@ public final class Particles {
                 cz *= w;
                 float hx = px - dvx * len, hy = py - dvy * len, hz = pz - dvz * len; // tail
                 quad(buf, hx - cx, hy - cy, hz - cz, hx + cx, hy + cy, hz + cz, px + cx, py + cy, pz + cz, px - cx, py - cy, pz - cz,
-                        u0, v0, u1, v1, cr, cg, cb, ca, addI);
+                        u0, v0, u1, v1, cr, cg, cb, ca, addI, 0);
             } else {
                 float cos = (float) Math.cos(roll) * h, sin = (float) Math.sin(roll) * h;
                 if (k == FLAME) {
@@ -522,11 +568,21 @@ public final class Particles {
                     bz = 0f;
                     py += by * 0.6f;
                 }
-                quad(buf, px - ax - bx, py - ay - by, pz - az - bz,
-                        px - ax + bx, py - ay + by, pz - az + bz,
-                        px + ax + bx, py + ay + by, pz + az + bz,
-                        px + ax - bx, py + ay - by, pz + az - bz,
-                        u0, v1, u1, v0, cr, cg, cb, ca, addI);
+                if (lit) {
+                    // sphere-like puff lit by the sun: each corner gets its own normal, independent of texture spin
+                    float ih = 1f / h;
+                    float fx = -fwd.x(), fy = -fwd.y(), fz = -fwd.z();
+                    litVert(buf, px - ax - bx, py - ay - by, pz - az - bz, (-ax - bx) * ih, (-ay - by) * ih, (-az - bz) * ih, fx, fy, fz, u0, v1, cr, cg, cb, ca, litWorld, litShadow, glowR, glowG, glowB, eroI);
+                    litVert(buf, px - ax + bx, py - ay + by, pz - az + bz, (-ax + bx) * ih, (-ay + by) * ih, (-az + bz) * ih, fx, fy, fz, u0, v0, cr, cg, cb, ca, litWorld, litShadow, glowR, glowG, glowB, eroI);
+                    litVert(buf, px + ax + bx, py + ay + by, pz + az + bz, (ax + bx) * ih, (ay + by) * ih, (az + bz) * ih, fx, fy, fz, u1, v0, cr, cg, cb, ca, litWorld, litShadow, glowR, glowG, glowB, eroI);
+                    litVert(buf, px + ax - bx, py + ay - by, pz + az - bz, (ax - bx) * ih, (ay - by) * ih, (az - bz) * ih, fx, fy, fz, u1, v1, cr, cg, cb, ca, litWorld, litShadow, glowR, glowG, glowB, eroI);
+                } else {
+                    quad(buf, px - ax - bx, py - ay - by, pz - az - bz,
+                            px - ax + bx, py - ay + by, pz - az + bz,
+                            px + ax + bx, py + ay + by, pz + az + bz,
+                            px + ax - bx, py + ay - by, pz + az - bz,
+                            u0, v1, u1, v0, cr, cg, cb, ca, addI, eroI);
+                }
             }
             quads++;
         }
@@ -538,17 +594,41 @@ public final class Particles {
         return t * t * (3f - 2f * t);
     }
 
+    /**
+     * One vertex of a sun-lit puff. The corner direction is bent towards the viewer to approximate the normal of a
+     * sphere; wrap lighting, the volumetric shadow term and a cool sky ambient give lit crowns and dark undersides.
+     */
+    private static void litVert(BufferBuilder buf, float x, float y, float z, float cx, float cy, float cz,
+                                float tx, float ty, float tz, float u, float v, float r, float g, float b, float a,
+                                float world, float shadow, float gr, float gg, float gb, int erosion) {
+        float nx = cx * 0.62f + tx * 0.55f, ny = cy * 0.62f + ty * 0.55f, nz = cz * 0.62f + tz * 0.55f;
+        float nl = (float) Math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-5f;
+        float ndl = (nx * FxLight.sunX + ny * FxLight.sunY + nz * FxLight.sunZ) / nl;
+        float wrap = Math.max(0f, (ndl + 0.35f) / 1.35f);
+        float direct = wrap * shadow * FxLight.day * 1.05f;
+        float amb = 0.42f + 0.28f * shadow;
+        float lr = FxLight.ambR * amb + FxLight.sunR * direct;
+        float lg = FxLight.ambG * amb + FxLight.sunG * direct;
+        float lb = FxLight.ambB * amb + FxLight.sunB * direct;
+        // world light (caves, night, torches) scales everything; fire glow is added on top
+        float w = Math.max(world, 0.08f);
+        float fr = r * lr * w + gr * r * 1.6f + gr * 0.25f;
+        float fg = g * lg * w + gg * g * 1.6f + gg * 0.25f;
+        float fb = b * lb * w + gb * b * 1.6f + gb * 0.25f;
+        buf.vertex(x, y, z).uv(u, v).color(Math.min(1f, fr), Math.min(1f, fg), Math.min(1f, fb), Math.min(1f, a)).uv2(0, erosion).endVertex();
+    }
+
     /** Corner order: bottom-left, top-left, top-right, bottom-right. uvs: (u0,vBottom) .. (u1,vTop) */
     private static void quad(BufferBuilder buf, float x0, float y0, float z0, float x1, float y1, float z1,
                              float x2, float y2, float z2, float x3, float y3, float z3,
-                             float u0, float vb, float u1, float vt, float r, float g, float b, float a, int add) {
+                             float u0, float vb, float u1, float vt, float r, float g, float b, float a, int add, int ero) {
         r = Math.min(1f, r);
         g = Math.min(1f, g);
         b = Math.min(1f, b);
         a = Math.min(1f, a);
-        buf.vertex(x0, y0, z0).uv(u0, vb).color(r, g, b, a).uv2(add, 0).endVertex();
-        buf.vertex(x1, y1, z1).uv(u0, vt).color(r, g, b, a).uv2(add, 0).endVertex();
-        buf.vertex(x2, y2, z2).uv(u1, vt).color(r, g, b, a).uv2(add, 0).endVertex();
-        buf.vertex(x3, y3, z3).uv(u1, vb).color(r, g, b, a).uv2(add, 0).endVertex();
+        buf.vertex(x0, y0, z0).uv(u0, vb).color(r, g, b, a).uv2(add, ero).endVertex();
+        buf.vertex(x1, y1, z1).uv(u0, vt).color(r, g, b, a).uv2(add, ero).endVertex();
+        buf.vertex(x2, y2, z2).uv(u1, vt).color(r, g, b, a).uv2(add, ero).endVertex();
+        buf.vertex(x3, y3, z3).uv(u1, vb).color(r, g, b, a).uv2(add, ero).endVertex();
     }
 }

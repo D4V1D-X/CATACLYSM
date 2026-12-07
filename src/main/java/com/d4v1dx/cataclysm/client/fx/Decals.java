@@ -62,7 +62,7 @@ public final class Decals {
                         boolean top = f == 1;
                         float sz = top ? 1.3f + rand.f() * 1.1f : 0.9f + rand.f() * 0.6f;
                         float jx = top ? rand.s() * 0.35f : 0f, jz = top ? rand.s() * 0.35f : 0f;
-                        add(m.getX(), m.getY(), m.getZ(), f, jx, jz, sz, Math.min(0.85f, p * 0.9f),
+                        add(m.getX(), m.getY(), m.getZ(), f, jx, jz, sz, Math.min(0.6f, p * 0.6f),
                                 fire ? Math.min(1f, fall * 1.6f) : fall * fall * 0.7f, now, seed);
                     }
                 }
