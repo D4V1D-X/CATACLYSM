@@ -1,3 +1,141 @@
 # CATACLYSM
 
-Explosion, destruction and environmental simulation overhaul for **Minecraft 1.20.1 / Forge 47+**. (Full documentation coming with the first release.)
+**Explosion, destruction and environmental simulation overhaul for Minecraft 1.20.1 (Forge 47+).**
+
+CATACLYSM replaces how every explosion in the game behaves: TNT, creepers, beds, end crystals, ghast fireballs, and modded blasts (anything that uses `Level#explode`). Blasts carve irregular, lobed craters, crack the surrounding material, shatter windows well outside the crater and bring unsupported structures down. You see a blinding flash, a layered fireball that cools into rolling smoke, flying physical debris, a dust skirt, a shock ring, heat shimmer and a long, smoking, scorched aftermath.
+
+Mod id: `cataclysmx` (the shorter `cataclysm` belongs to L_Ender's Cataclysm, so both mods can be installed together).
+
+## Download
+
+* **Latest build:** the [`dev-build` release](https://github.com/D4V1D-X/CATACLYSM/releases/tag/dev-build) is rebuilt automatically from `main` once the build and the server self-test pass.
+* Put `cataclysm-<version>.jar` into your `mods` folder. It needs Minecraft **1.20.1** and Forge **47.x**, and has no other dependencies.
+* Install it on the **server and every client** to get the full experience. Vanilla clients can still join a server running CATACLYSM; they get the destruction but vanilla visuals.
+
+## Features
+
+### 1. Destruction simulation (server-authoritative)
+* **Ray-marched craters.** Hundreds to thousands of rays per blast, depending on power. Each ray loses energy to every block it passes through, weighted by the block's blast resistance × its material durability × a global multiplier × existing crack damage. Noise over the sphere of directions gives every crater its own lobed, ragged outline. Downward rays are damped, so craters form bowls.
+* **Progressive cracking.** Blocks just outside the crater are cracked instead of destroyed. They show the vanilla breaking overlay, synced to every nearby player, and are weaker against the next blast. Cracks are saved with the world and can heal over time if you enable it.
+* **Travelling blast front.** Blocks break outward from the centre over several ticks (`progressiveDestructionTicks`), cracking just before they go. Core blocks still go through the vanilla pipeline, so loot, explosion decay, TNT chain priming and `onBlockExploded` on modded blocks all behave normally.
+* **Overpressure wave.** After the crater, rays keep going as a pressure wave that shatters glass and ice, flattens plants and strips leaves until it hits something solid. A pane behind a stone wall survives; one with a clear line to the blast does not.
+* **Structural collapse (chain reactions).** After the blast, the area is voxelised. Floating sections fall as real falling blocks. Spans longer than the material allows, and heavily cracked overhangs, break off too. Blocks with block entities (chests…) are treated as anchors and never collapse. Blasts that overlap, such as TNT chains, are merged into one analysis.
+* **Protection-friendly.** The crater is written into the explosion event at HIGHEST priority, so land-claim and protection mods can still remove protected blocks afterwards.
+* **Hard limits** on blocks per blast and block changes per tick keep enormous modded blasts from freezing the server.
+
+### 2. Cinematic explosion visuals (client)
+A blinding flash that depends on whether you were looking at the blast, layered fireball puffs on a black-body colour ramp that cool into smoke, sparks as velocity-stretched streaks, rising embers, and a condensation shell. Blasts of power ≥ 5.5 add a rising fire/smoke column, and blasts of power ≥ 9 add a rolling mushroom cap. Fireballs light up nearby smoke and debris. **Real terrain lighting:** invisible light blocks fade from level 15 to 0 around the blast. They are tracked in saved data, so none are left behind.
+
+The look changes with power and surroundings: open air, enclosed or underground (more dust, less rising smoke), underwater or next to water (spray column, steam, muted fireball), the Nether (reddish smoke), and burning fuel (darker smoke, more embers).
+
+### 3. Smoke
+A custom pooled particle engine renders everything in **one depth-sorted, premultiplied-alpha draw call** through its own shader, so glowing fire and occluding smoke mix correctly. Smoke puffs come from a procedurally generated texture atlas (gaussian lobes + fractal noise, self-shaded from above for a volumetric look), with eight variants. Smoke rises with decaying buoyancy and thins as it climbs. It drifts with a shared wind that is stronger higher up and in storms, rolls with 3D noise turbulence, flows around and along buildings instead of through them, is shoved by later blast fronts, and lingers over the crater. Colours range from black (burning) and dark grey (explosions) to dust tinted by the destroyed blocks' colours and white steam.
+
+### 4. Debris physics
+Fragments are textured boxes cut from the source block's texture: chunks, shards, splinters, grains, flakes and clumps. They run in one grouped struct-of-arrays rigid-body simulation (no entities) with gravity, mass-dependent launch speed and drag, spin, per-axis voxel collision, bouncing, friction and sleeping. Impacts kick up dust and play material sounds, and burning wood trails flame and smoke. All debris is drawn in one batched draw call. Fragments crumble away after `debrisLingerSeconds`. The collectible items are the normal server-side block drops.
+
+### 5. Shockwaves and environment
+* An expanding front displaces smoke and dust and shakes the camera **when it actually reaches you**. Screen shake is trauma-based and scales with distance and power, and there is also an FOV punch.
+* A ground dust ring races outward, and plants and leaves are flattened and stripped.
+* The shock front refracts the scene with a screen-space ring, and heat shimmer rises over the fireball.
+* Entities get configurable bonus knockback on top of vanilla's, scaled by exposure.
+
+### 6. Fire
+* Explosions ignite their flammable surroundings ("burning remnants"), more so for fire-type blasts.
+* These fires spread along flammable material at a configurable rate. They die down over time, faster in rain and in humid biomes.
+* Every fire block near you gets layered flame tongues, a hot core glow, smoke and embers. Wood smokes grey and throws embers, leaves flare and smoke white, wool smoulders, soul fire burns blue.
+* Configurable fire damage multiplier.
+
+### 7. Aftermath
+* Permanent scorching: grass turns to coarse dirt, stone bricks crack, rock fractures, snow burns away, and sand very occasionally fuses into glass.
+* Soft scorch decals glow like cooling embers before fading to soot.
+* The crater keeps smoking long after the blast, and dust settles.
+* Rubble and debris lie scattered around, alongside cracked and collapsed structures and fires that are still burning.
+
+### 8. Materials and the API
+Built-in materials: `stone, glass, wood, dirt, sand, gravel, leaves, metal, cloth, snow, ice, plant, generic`. Each one sets durability, density, restitution, brittleness, fragment shape/size/count, dust, smoke darkness, flammability, scatter behaviour, unsupported span and impact sound.
+
+Blocks are matched in this order:
+1. `materialOverrides` in the config
+2. block tags `cataclysmx:materials/<name>`
+3. API assignments
+4. API rules
+5. inference from vanilla tags and the block's sound type
+
+Because of step 5, most modded blocks work automatically.
+
+```java
+@SubscribeEvent // on MinecraftForge.EVENT_BUS
+public static void onMaterials(RegisterMaterialsEvent e) {
+    MaterialProfile reinforced = MaterialProfile.builder(new ResourceLocation("mymod", "reinforced"))
+        .durability(4f).density(5f)
+        .fragments(MaterialProfile.FragmentShape.CHUNK, 0.3f, 3)
+        .collapseSpan(12).build();
+    e.register(reinforced);
+    e.assign(MyBlocks.REINFORCED_WALL.get(), reinforced.id);
+}
+```
+
+### 9. Sound
+All 34 sounds are **original and procedurally synthesised** (`tools/gen_sounds.py`, MIT licensed with the mod). They cover close blasts (crack + boom + debris), muffled distant thumps with terrain echoes, long rolling rumbles, the shock whoosh, debris impacts per material, falling rubble, glass shattering, fire crackle, steam, and structures groaning. **Sound travels at the speed of sound** (about 17 blocks per tick), so distant blasts are seen before they are heard. Per-tick budgets stop TNT chains from flooding the sound engine.
+
+### 10. Performance
+* Particles are pooled with no per-particle allocation.
+* Debris and particles render in batches, one draw call each.
+* Detail drops with distance (spawn LOD, reduced far-field physics), and particle and debris budgets are configurable.
+* Block changes are time-sliced, and destruction is server-authoritative with client-side visuals.
+* Particle integration runs on worker threads when there are many particles. The effect atlas is generated in the background at startup.
+
+## Configuration
+
+Open it with **Mods → CATACLYSM → Config**, the optional *Open CATACLYSM settings* key binding, or `/cataclysmfx settings`.
+
+* **Visuals** (your client): the presets **Low, Medium, High, Ultra, Cinematic**, plus every individual setting. These include explosion quality, particle limit, smoke density, lingering smoke, debris quantity and linger time, physics quality, simulation distance, shockwaves, heat distortion, screen shake, flash, camera effects, fire effects, scorch decals, wind, replacing vanilla blast visuals, sound and multithreading.
+* **World** (single-player and worlds you host): destruction on/off, intensity, block resistance, crater irregularity, progressive destruction, crack damage, structural collapse, environmental damage, overpressure range, vegetation, scorching, light flash, ignition, fire spread, fire damage, burning remnants, bonus knockback and effect range.
+
+The files are `config/cataclysm-client.toml` and `config/cataclysm-common.toml`. Each option is commented.
+
+## Commands
+| Command | Permission | Description |
+|---|---|---|
+| `/cataclysm detonate <pos> <power> [fire]` | op | Test explosion of any power (0.5–64) |
+| `/cataclysm repair <radius>` | op | Clear crack damage around you |
+| `/cataclysm stats` | op | Cracked blocks, queued block operations, tracked fires |
+| `/cataclysmfx stats` / `clear` / `settings` | client | Effect statistics, clear effects, open settings |
+
+## Compatibility
+* **Sodium/Embeddium:** CATACLYSM never touches chunk rendering. Its effects are drawn in Forge render-stage events with their own buffers.
+* **Oculus/Iris:** effects still render with a shader pack. Heat distortion switches itself off while a pack is active, because those pipelines own the framebuffers.
+* **Protection and claim mods:** supported through the explosion event.
+* **Modded blocks:** material inference by sound type and tags, and modded block code is respected (`onBlockExploded`, `canDropFromExplosion`, `getExplosionResistance`, custom explosion damage calculators).
+
+## Building
+
+Requirements: JDK 17. Everything else is downloaded by the Gradle wrapper.
+
+```bash
+git clone https://github.com/D4V1D-X/CATACLYSM.git
+cd CATACLYSM
+./gradlew build            # -> build/libs/cataclysm-<version>.jar
+./gradlew runClient        # dev client
+./gradlew runServer        # dev server
+```
+
+To regenerate the sounds: `python3 tools/gen_sounds.py` (needs numpy, scipy and ffmpeg with libvorbis).
+
+### Automated testing
+Every push to `main` runs [GitHub Actions](.github/workflows/build.yml):
+1. **Compile** the mod.
+2. **Dedicated-server self-test** (`-Pselftest=true`). The server builds a test site (a house with windows and a chest, a multi-floor tower, a bridge, a grove, a pond, a glass curtain wall), detonates five explosions, checks that craters, cracks, overpressure damage and material resolution all worked and the block queue drained, then shuts down. This also proves no client-only code loads on a dedicated server.
+3. **Headless client self-test.** A real game client runs under Xvfb and software OpenGL, loads the world, films every blast at seven moments after impact, and exits. The screenshots are uploaded as an artifact.
+
+## Known limitations
+* Smoke is made of shaded billboard sprites, not ray-marched volumes. That keeps it fast enough for normal PCs.
+* The fire spread multiplier applies to fires started by explosions. Vanilla fire keeps its own rules (`doFireTick`).
+* Debris is simulated separately on each client, so players see similar but not identical fragments. The collectible drops are server-side and identical for everyone.
+* Real terrain lighting uses vanilla light blocks, so it is block-granular and refreshes at vanilla's light-update speed.
+* Heat distortion is unavailable while a shader pack is active.
+* Multiplayer is tested by the dedicated-server self-test and the single-player client test. A separate remote client joining a dedicated server has not been tested automatically yet.
+
+## License
+MIT. See [LICENSE](LICENSE). All textures are generated procedurally at runtime and all sounds are synthesised by `tools/gen_sounds.py`, so the mod contains no third-party assets.

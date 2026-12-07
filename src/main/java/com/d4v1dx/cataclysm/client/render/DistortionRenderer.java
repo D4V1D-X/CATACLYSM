@@ -39,7 +39,7 @@ public final class DistortionRenderer {
     private DistortionRenderer() {
     }
 
-    private static boolean shaderPackActive() {
+    public static boolean shaderPackActive() {
         if (irisPresent == null) {
             irisPresent = ModList.get().isLoaded("oculus") || ModList.get().isLoaded("iris");
             if (irisPresent) {

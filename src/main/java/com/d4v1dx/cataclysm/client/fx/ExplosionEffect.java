@@ -103,14 +103,20 @@ public final class ExplosionEffect {
         debrisBudget = (int) (520 * FxSettings.debrisQuantity * lod * Math.min(2.5f, 0.6f + scale * 0.5f));
         int destroyEntries = 0;
         int shattered = 0;
+        float[] dists = new float[n];
+        int nd = 0;
         for (int i = 0; i < n; i++) {
             if (pkt.kinds[i] == ExplosionFxPacket.KIND_DESTROY) {
                 destroyEntries++;
                 long key = pkt.positions[i];
                 double ddx = BlockPos.getX(key) + 0.5 - x, ddy = BlockPos.getY(key) + 0.5 - y, ddz = BlockPos.getZ(key) + 0.5 - z;
-                craterRadius = Math.max(craterRadius, (float) Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz));
+                dists[nd++] = (float) Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz);
             }
             else if (pkt.kinds[i] == ExplosionFxPacket.KIND_SHATTER) shattered++;
+        }
+        if (nd > 0) {
+            java.util.Arrays.sort(dists, 0, nd);
+            craterRadius = dists[Math.min(nd - 1, (int) (nd * 0.85f))]; // ignore stray grazing rays
         }
         float avgFrags = 3.6f * FxSettings.debrisQuantity;
         debrisChance = destroyEntries == 0 ? 1f : Math.min(1f, debrisBudget / (destroyEntries * Math.max(0.5f, avgFrags)));

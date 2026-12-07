@@ -180,8 +180,8 @@ public final class FxAtlas {
         for (int y = 0; y < s; y++) {
             for (int x = 0; x < s; x++) {
                 float d = dens[y * s + x];
-                float gx = sample(dens, s, x + 2, y) - sample(dens, s, x - 2, y);
-                float gy = sample(dens, s, x, y + 2) - sample(dens, s, x, y - 2);
+                float gx = (sample(dens, s, x + 4, y) - sample(dens, s, x - 4, y)) * 0.5f;
+                float gy = (sample(dens, s, x, y + 4) - sample(dens, s, x, y - 4)) * 0.5f;
                 float v = (y + 0.5f) / s * 2f - 1f;
                 float lum;
                 if (fire) {
@@ -189,7 +189,7 @@ public final class FxAtlas {
                     lum = 0.55f + d * 0.55f + (detail - 0.5f) * 0.45f;
                 } else {
                     // lit from above-left, self-shadowed underneath
-                    lum = 0.66f + gy * 1.9f - gx * 0.55f - v * 0.12f;
+                    lum = 0.68f + gy * 1.5f - gx * 0.45f - v * 0.14f;
                     lum += (Noise.fbm2(x * 0.11f, y * 0.11f, 3, seed + 5) - 0.5f) * 0.18f;
                     lum = 0.4f + 0.6f * Math.max(0f, Math.min(1.1f, lum));
                 }

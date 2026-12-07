@@ -233,6 +233,7 @@ public final class FxEngine {
                 BufferBuilder.RenderedBuffer rb = particleBuffer.end();
                 if (q > 0) {
                     setupFxState();
+                    setSoft(false);
                     RenderSystem.enablePolygonOffset();
                     RenderSystem.polygonOffset(-2f, -6f);
                     BufferUploader.drawWithShader(rb);
@@ -268,6 +269,7 @@ public final class FxEngine {
             BufferBuilder.RenderedBuffer rb = particleBuffer.end();
             if (q > 0) {
                 setupFxState();
+                setSoft(true);
                 BufferUploader.drawWithShader(rb);
             } else {
                 rb.release();
@@ -276,6 +278,24 @@ public final class FxEngine {
             restoreState();
             endWorldSpace();
         }
+    }
+
+    /** Soft particles: fade sprites where they meet terrain, using a copy of the scene depth. */
+    private static void setSoft(boolean wanted) {
+        var sh = FxShaders.particle;
+        int tex = -1;
+        if (wanted && !com.d4v1dx.cataclysm.client.render.DistortionRenderer.shaderPackActive()) {
+            try {
+                tex = com.d4v1dx.cataclysm.client.render.SoftDepth.capture();
+            } catch (Throwable t) {
+                tex = -1;
+            }
+        }
+        float far = Minecraft.getInstance().gameRenderer.getDepthFar();
+        sh.safeGetUniform("SoftParams").set(0.05f, far, 1.4f, tex > 0 ? 1f : 0f);
+        sh.safeGetUniform("DepthSize").set((float) com.d4v1dx.cataclysm.client.render.SoftDepth.width(),
+                (float) com.d4v1dx.cataclysm.client.render.SoftDepth.height());
+        if (tex > 0) RenderSystem.setShaderTexture(1, tex);
     }
 
     private static void setupFxState() {
