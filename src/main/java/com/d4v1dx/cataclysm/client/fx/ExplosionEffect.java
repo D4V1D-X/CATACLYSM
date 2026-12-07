@@ -267,11 +267,11 @@ public final class ExplosionEffect {
         if (FxSettings.shockwaves) {
             engine.waves.add(x, y, z, power);
             if (nearGround && y - groundY < power + 1) {
-                int k = p.spawn(Particles.RING, x, groundY + 0.12, z, 0, 0, 0, 16, 1f, power * 7.5f, FxAtlas.RING, 1f);
+                int k = p.spawn(Particles.RING, x, groundY + 0.12, z, 0, 0, 0, 16, 1f, Math.min(power * 7.5f, power * 3f + 22f), FxAtlas.RING, 1f);
                 if (k >= 0) p.color(k, dustR * 1.1f, dustG * 1.1f, dustB * 1.1f, 0.6f);
             }
             if (!water) {
-                int k = p.spawn(Particles.SHELL, x, y, z, 0, 0, 0, 9, 1f, power * 6f, FxAtlas.SHELL, 1f);
+                int k = p.spawn(Particles.SHELL, x, y, z, 0, 0, 0, 9, 1f, Math.min(power * 6f, power * 2.5f + 20f), FxAtlas.SHELL, 1f);
                 if (k >= 0) p.color(k, 1f, 0.97f, 0.92f, 0.32f);
             }
         }

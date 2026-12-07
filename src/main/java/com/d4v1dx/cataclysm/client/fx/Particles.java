@@ -214,7 +214,7 @@ public final class Particles {
         if (len < 0.05f) return;
         boolean dark = (flags[i] & F_DARK) != 0;
         int j = spawn(TRAIL, ox[i] + dx * 0.5, oy[i] + dy * 0.5, oz[i] + dz * 0.5, (float) dx * 0.02f, (float) dy * 0.02f, (float) dz * 0.02f,
-                dark ? 26 + rand.f() * 24 : 12 + rand.f() * 10, dark ? s0[i] * 2.2f : s0[i] * 0.45f, len * 1.15f, FxAtlas.SOFT, 0.5f);
+                dark ? 26 + rand.f() * 24 : 12 + rand.f() * 10, dark ? s0[i] * 2.6f : s0[i] * 0.45f, len * (dark ? 1.9f : 1.15f), FxAtlas.SOFT, 0.5f);
         if (j < 0) return;
         if (dark) {
             color(j, r[i], g[i], b[i], 0.55f);
