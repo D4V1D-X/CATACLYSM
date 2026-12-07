@@ -1,8 +1,12 @@
 # CATACLYSM
 
-**Explosion, destruction and environmental simulation overhaul for Minecraft 1.20.1 (Forge 47+).**
+**Military combat and destruction overhaul for Minecraft 1.20.1 (Forge 47+).**
 
-CATACLYSM replaces how every explosion in the game behaves: TNT, creepers, beds, end crystals, ghast fireballs, and modded blasts (anything that uses `Level#explode`). Blasts carve irregular, lobed craters, crack the surrounding material, shatter windows well outside the crater and bring unsupported structures down. You see a blinding flash, a layered fireball that cools into rolling smoke, flying physical debris, a dust skirt, a shock ring, heat shimmer and a long, smoking, scorched aftermath.
+CATACLYSM is an advanced military combat and destruction overhaul for Minecraft. Experience cinematic battlefield environments with realistic explosions, weapon systems, devastating environmental destruction, advanced particle effects, and immersive combat visuals.
+
+Featuring firearms, explosive effects, shockwaves, collapsing structures, realistic smoke, flying debris, dynamic lighting, fire propagation, and detailed battlefield aftermaths.
+
+Transform Minecraft into a cinematic military combat sandbox where every firefight leaves its mark on the environment.
 
 Mod id: `cataclysmx` (the shorter `cataclysm` belongs to L_Ender's Cataclysm, so both mods can be installed together).
 
