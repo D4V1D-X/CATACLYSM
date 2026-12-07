@@ -78,8 +78,8 @@ public final class FpsRenderer {
         if (flash > 0.02f && rig.muzzleMesh >= 0) {
             float[] sp = rig.skinPos[rig.muzzleMesh];
             int v = rig.muzzleVert;
-            float x = sp[v * 3], y = sp[v * 3 + 1], z = sp[v * 3 + 2] + 0.05f;
-            float s = 0.045f * (0.75f + flash * 0.5f);
+            float x = sp[v * 3], y = sp[v * 3 + 1], z = sp[v * 3 + 2] + 0.07f;
+            float s = 0.085f * (0.75f + flash * 0.5f);
             VertexConsumer vc = buffers.getBuffer(RenderType.eyes(FLASH));
             float a = Math.min(1f, flash * 1.4f);
             // two crossed quads around the muzzle so the flash reads from the camera's angle
