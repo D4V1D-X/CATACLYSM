@@ -41,6 +41,16 @@ public final class CataclysmNetwork {
                 .decoder(StrikePacket::decode)
                 .consumerMainThread(StrikePacket::handle)
                 .add();
+        CHANNEL.messageBuilder(ShotFxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ShotFxPacket::encode)
+                .decoder(ShotFxPacket::decode)
+                .consumerMainThread(ShotFxPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(ReloadPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ReloadPacket::encode)
+                .decoder(ReloadPacket::decode)
+                .consumerMainThread(ReloadPacket::handle)
+                .add();
     }
 
     public static void sendNear(ResourceKey<Level> dim, double x, double y, double z, double range, Object packet) {

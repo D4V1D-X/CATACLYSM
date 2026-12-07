@@ -50,7 +50,15 @@ public final class ClientSelfTest {
         if (!SelfTest.ENABLED || done) return;
         ticks++;
         if (ticks % 100 == 0) CataclysmMod.LOGGER.info("[cataclysmx selftest] {}", FxEngine.INSTANCE.stats());
-        boolean finished = explosions >= EXPECTED && ticks > lastExplosionTick + OFFSETS[OFFSETS.length - 1] + 30 && SHOTS.isEmpty();
+        Minecraft mc0 = Minecraft.getInstance();
+        boolean explosionsDone = explosions >= EXPECTED && ticks > lastExplosionTick + OFFSETS[OFFSETS.length - 1] + 30;
+        if (explosionsDone && gunStart < 0 && mc0.player != null
+                && mc0.player.getMainHandItem().getItem() instanceof com.d4v1dx.cataclysm.item.PistolItem) {
+            gunStart = ticks;
+            CataclysmMod.LOGGER.info("[cataclysmx selftest] weapon phase started");
+        }
+        if (gunStart >= 0) gunPhase(mc0, ticks - gunStart);
+        boolean finished = explosionsDone && gunDone && SHOTS.isEmpty();
         boolean timeout = ticks > 20 * 60 * 12;
         if (finished || timeout) {
             done = true;
@@ -58,6 +66,46 @@ public final class ClientSelfTest {
             if (timeout && !finished) CataclysmMod.LOGGER.error("[cataclysmx selftest] client timed out after {} explosions", explosions);
             else CataclysmMod.LOGGER.info("CATACLYSM CLIENT SELFTEST DONE");
             Minecraft.getInstance().stop();
+        }
+    }
+
+    private static long gunStart = -1;
+    private static boolean gunDone;
+
+    private static void shot(long at, String name) {
+        SHOTS.add(new Shot(at, name));
+        SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+    }
+
+    private static void fire(Minecraft mc) {
+        if (mc.gameMode != null && mc.player != null) mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+    }
+
+    private static void gunPhase(Minecraft mc, long g) {
+        if (g == 40) shot(ticks, "fps_idle.png");
+        if (g == 50) {
+            fire(mc);
+            shot(ticks + 1, "fps_fire.png");
+        }
+        if (g == 62 || g == 70 || g == 78) fire(mc);
+        if (g == 90) shot(ticks, "fps_after_shots.png");
+        if (g == 100) {
+            GunClient.requestReload();
+            shot(ticks + 22, "fps_reload_magout.png");
+            shot(ticks + 50, "fps_reload_magin.png");
+        }
+        if (g == 170) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        if (g == 180) shot(ticks, "third_person.png");
+        if (g == 190) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        if (g == 200) {
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            shot(ticks + 5, "inventory_icon.png");
+        }
+        if (g == 215) {
+            mc.setScreen(null);
+            CataclysmMod.LOGGER.info("[cataclysmx selftest] weapon phase done, pistol ammo {}",
+                    com.d4v1dx.cataclysm.item.PistolItem.ammo(mc.player.getMainHandItem()));
+            gunDone = true;
         }
     }
 

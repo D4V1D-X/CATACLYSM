@@ -277,6 +277,20 @@ public final class SelfTest {
         } else {
             CataclysmMod.LOGGER.error("CATACLYSM SELFTEST FAIL");
         }
+        // hand the pistol to the (client self-test) player for the weapon phase
+        for (ServerPlayer pl : l.players()) {
+            pl.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.d4v1dx.cataclysm.registry.ModItems.PISTOL.get()));
+            pl.getInventory().add(new net.minecraft.world.item.ItemStack(com.d4v1dx.cataclysm.registry.ModItems.PISTOL_AMMO.get(), 48));
+            pl.getInventory().selected = 0;
+            pl.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
+            pl.setGameMode(GameType.SURVIVAL);
+            pl.getAbilities().invulnerable = true;
+            pl.getAbilities().mayfly = true;
+            pl.getAbilities().flying = true;
+            pl.onUpdateAbilities();
+            Vec3 t = shotPos(SHOTS[1]);
+            pl.teleportTo(level, t.x - 9, t.y + 1.5, t.z + 3, -110f, 8f);
+        }
         if (dedicated && server != null) {
             server.execute(() -> server.halt(false));
         }

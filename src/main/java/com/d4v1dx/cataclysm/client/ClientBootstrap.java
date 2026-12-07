@@ -31,6 +31,7 @@ public final class ClientBootstrap {
 
     private static void onKeys(RegisterKeyMappingsEvent event) {
         event.register(OPEN_SETTINGS);
+        event.register(GunClient.RELOAD);
     }
 
     private static void onSetup(FMLClientSetupEvent event) {

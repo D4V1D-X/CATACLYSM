@@ -108,6 +108,10 @@ public final class FxSounds {
         play(ModSounds.FIRE_CRACKLE.get(), x, y, z, vol, 0.85f + RANDOM.nextFloat() * 0.3f, 0);
     }
 
+    public static void playAt(SoundEvent ev, double x, double y, double z, float vol, float pitch) {
+        play(ev, x, y, z, vol, pitch, 0);
+    }
+
     public static void strikeBeep(float pitch) {
         if (!FxSettings.sound) return;
         playGlobal(ModSounds.STRIKE_BEEP.get(), 0.7f, pitch, 0);

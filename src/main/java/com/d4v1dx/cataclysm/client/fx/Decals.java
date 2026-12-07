@@ -4,6 +4,7 @@ import com.d4v1dx.cataclysm.client.FxSettings;
 import com.d4v1dx.cataclysm.client.render.FxAtlas;
 import com.d4v1dx.cataclysm.util.Noise;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -68,6 +69,21 @@ public final class Decals {
                 }
             }
         }
+    }
+
+    /** A small bullet hole at the exact impact point on a block face. */
+    public void bulletHole(BlockPos pos, int f, net.minecraft.world.phys.Vec3 hit) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        if (n >= MAX) return;
+        add(pos.getX(), pos.getY(), pos.getZ(), f, 0f, 0f, 0.16f + rand.f() * 0.06f, 0.95f, 0.35f, mc.level.getGameTime(), pos.hashCode());
+        int i = n - 1;
+        Direction d = DIRS[f];
+        cx[i] = (float) (hit.x - pos.getX()) + d.getStepX() * 0.004f;
+        cy[i] = (float) (hit.y - pos.getY()) + d.getStepY() * 0.004f;
+        cz[i] = (float) (hit.z - pos.getZ()) + d.getStepZ() * 0.004f;
+        spr[i] = (byte) (FxAtlas.SCORCH + (pos.hashCode() & 3));
+        ttl[i] = Math.max(ttl[i], 20 * 600);
     }
 
     private void add(int x, int y, int z, int f, float jx, float jz, float sz, float a, float h, long now, int seed) {

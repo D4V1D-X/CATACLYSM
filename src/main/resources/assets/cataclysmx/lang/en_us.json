@@ -15,5 +15,12 @@
   "subtitles.cataclysmx.strike_incoming": "Incoming strike whistles",
   "subtitles.cataclysmx.strike_beep": "Designator beeps",
   "subtitles.cataclysmx.explosion_big": "Massive explosion",
-  "subtitles.cataclysmx.explosion_huge": "Cataclysmic explosion"
+  "subtitles.cataclysmx.explosion_huge": "Cataclysmic explosion",
+  "subtitles.cataclysmx.gunshot": "Gunshot",
+  "subtitles.cataclysmx.dry_fire": "Gun clicks empty",
+  "subtitles.cataclysmx.reload": "Gun reloads",
+  "subtitles.cataclysmx.bullet_impact": "Bullet impacts",
+  "item.cataclysmx.pistol": "M9 Pistol",
+  "item.cataclysmx.pistol_ammo": "9mm Rounds",
+  "key.cataclysmx.reload": "Reload"
 }

@@ -38,6 +38,7 @@ public final class ClientEvents {
             mc.setScreen(new CataclysmConfigScreen(mc.screen));
         }
         if (mc.level == null) return;
+        GunClient.tick();
         ClientSelfTest.tick();
         if (mc.isPaused()) return;
         StrikeHud.tick();
@@ -59,6 +60,11 @@ public final class ClientEvents {
         } else if (stage == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             DistortionRenderer.render(event, FxEngine.INSTANCE);
         }
+    }
+
+    @SubscribeEvent
+    public static void onRenderHand(net.minecraftforge.client.event.RenderHandEvent event) {
+        com.d4v1dx.cataclysm.client.fps.FpsRenderer.onRenderHand(event);
     }
 
     @SubscribeEvent
@@ -85,6 +91,7 @@ public final class ClientEvents {
     public static void onGui(RenderGuiEvent.Post event) {
         ScreenEffects.onGui(event);
         StrikeHud.render(event);
+        GunClient.renderHud(event);
     }
 
     @SubscribeEvent

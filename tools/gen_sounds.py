@@ -252,8 +252,57 @@ def strike_beep():
     return x
 
 
+def gun_fire(seed):
+    # 9mm pistol: supersonic crack + muzzle blast body + short room/terrain tail
+    d = 1.1
+    tt = t(d)
+    crack = hp(noise(d), 2500) * env(d, 0.0002, 0.004 + seed * 0.0005)
+    body = bp(noise(d), 150, 2500) * env(d, 0.0005, 0.035)
+    thump = np.sin(2 * np.pi * (95 + seed * 8) * tt) * env(d, 0.001, 0.04)
+    tail = lp(pink(d), 1200) * env(d, 0.02, 0.28)
+    tail /= np.max(np.abs(tail)) + 1e-9
+    x = crack * 1.0 + body * 1.2 + thump * 0.7 + tail * 0.22
+    return soft_clip(norm(x), 2.5)
+
+
+def gun_click(kind):
+    d = {'dry': 0.15, 'out': 0.35, 'in': 0.35, 'slide': 0.45}[kind]
+    tt = t(d)
+    out = np.zeros_like(tt)
+    def click(at, f, dec, amp):
+        c = bp(noise(0.05), f * 0.6, min(f * 1.6, 18000)) * env(0.05, 0.0002, dec) * amp
+        place(out, c, at)
+    if kind == 'dry':
+        click(0.0, 3500, 0.006, 1.0)
+    elif kind == 'out':
+        click(0.0, 2500, 0.008, 0.8); click(0.05, 1200, 0.03, 0.6)
+        out += bp(noise(d), 300, 1500) * env(d, 0.06, 0.08) * 0.15
+    elif kind == 'in':
+        click(0.0, 1500, 0.02, 0.7); click(0.06, 3000, 0.008, 1.0)
+    else:
+        click(0.0, 2800, 0.01, 0.8)
+        out += bp(noise(d), 1500, 6000) * np.clip((tt - 0.02) / 0.1, 0, 1) * env(d, 0.001, 0.08) * 0.25
+        click(0.16, 2200, 0.012, 1.0)
+    return out
+
+
+def bullet_impact(seed):
+    d = 0.4
+    tt = t(d)
+    x = bp(noise(d), 600, 6000) * env(d, 0.0003, 0.02) + np.sin(2 * np.pi * (180 + seed * 40) * tt) * env(d, 0.001, 0.03) * 0.5
+    if seed == 3:  # ricochet whine
+        f = 3200 * np.exp(-tt / 0.25) + 900
+        x += np.sin(2 * np.pi * np.cumsum(f) / SR) * env(d, 0.01, 0.12) * 0.35
+    return x
+
+
 if __name__ == '__main__':
     import sys
+    if len(sys.argv) > 1 and sys.argv[1] == 'gun':
+        for i in range(1, 4): write(f'gun/fire{i}', gun_fire(i))
+        for k in ['dry', 'out', 'in', 'slide']: write(f'gun/{k}1', gun_click(k))
+        for i in range(1, 4): write(f'gun/impact{i}', bullet_impact(i))
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == 'strike':
         write('strike/incoming1', strike_incoming())
         write('strike/beep1', strike_beep())

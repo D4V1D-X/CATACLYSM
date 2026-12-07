@@ -16,6 +16,19 @@ Mod id: `cataclysmx` (the shorter `cataclysm` belongs to L_Ender's Cataclysm, so
 * Put `cataclysm-<version>.jar` into your `mods` folder. It needs Minecraft **1.20.1** and Forge **47.x**, and has no other dependencies.
 * Install it on the **server and every client** to get the full experience. Vanilla clients can still join a server running CATACLYSM; they get the destruction but vanilla visuals.
 
+## Weapons
+
+### M9 Pistol
+It's in the **Combat** creative tab (`/give @s cataclysmx:pistol`, ammo: `cataclysmx:pistol_ammo`).
+* **Right-click** to fire. It's semi-automatic: hold to keep firing. **R** reloads (rebindable).
+* Full first-person view model: skinned arms and pistol with idle, walk, fire, tactical-reload and empty-reload animations, blended live. There's a muzzle flash at the muzzle and reload sounds timed to the magazine and slide.
+* Hitscan ballistics on the server: 12-round magazine, spread that grows when moving or jumping, damage falloff and headshots (×1.6). Shots shatter glass and crack blocks. You get tracers, impact sparks, dust, chips and bullet holes.
+* Recoil climb, an ammo counter in the bottom right, and auto-reload when you fire on empty.
+* In third person, the player holds the real 3D pistol two-handed in an aiming pose.
+* Recipes: pistol = 3 iron ingots, tripwire hook, gunpowder and an iron block. 12× 9mm Rounds = copper ingot + gunpowder + iron nugget.
+
+**Credits:** first-person arms, pistol model and animations are ["FPS pistol animations"](https://sketchfab.com/3d-models/fps-pistol-animations-0d7a343dcb6f401197a73c91aee93f6d) by **Cransh**, licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). The model was converted with `tools/convert_glb.py` and its textures downscaled.
+
 ## Strike Designator
 Find it in the **Tools & Utilities** or **Combat** creative tab (`/give @s cataclysmx:strike_designator`).
 * **Right-click a block** to call a strike on it, or **aim at anything up to 256 blocks away and right-click the air**.

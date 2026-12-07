@@ -1,0 +1,4 @@
+"FPS pistol animations" (arms, pistol, animations) by Cransh
+https://sketchfab.com/3d-models/fps-pistol-animations-0d7a343dcb6f401197a73c91aee93f6d
+Licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Converted to CATACLYSM's runtime format (tools/convert_glb.py); textures downscaled to 1024x1024.

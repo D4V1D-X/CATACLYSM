@@ -232,5 +232,75 @@
         "stream": true
       }
     ]
+  },
+  "gun.pistol_fire": {
+    "subtitle": "subtitles.cataclysmx.gunshot",
+    "sounds": [
+      {
+        "name": "cataclysmx:gun/fire1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "cataclysmx:gun/fire2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "cataclysmx:gun/fire3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "gun.dry_fire": {
+    "subtitle": "subtitles.cataclysmx.dry_fire",
+    "sounds": [
+      {
+        "name": "cataclysmx:gun/dry1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "gun.mag_out": {
+    "subtitle": "subtitles.cataclysmx.reload",
+    "sounds": [
+      {
+        "name": "cataclysmx:gun/out1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "gun.mag_in": {
+    "subtitle": "subtitles.cataclysmx.reload",
+    "sounds": [
+      {
+        "name": "cataclysmx:gun/in1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "gun.slide": {
+    "subtitle": "subtitles.cataclysmx.reload",
+    "sounds": [
+      {
+        "name": "cataclysmx:gun/slide1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "gun.bullet_impact": {
+    "subtitle": "subtitles.cataclysmx.bullet_impact",
+    "sounds": [
+      {
+        "name": "cataclysmx:gun/impact1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:gun/impact2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:gun/impact3",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

@@ -28,6 +28,12 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> STRUCTURE_CREAK = reg("structure.creak");
     public static final RegistryObject<SoundEvent> STRIKE_INCOMING = reg("strike.incoming");
     public static final RegistryObject<SoundEvent> STRIKE_BEEP = reg("strike.beep");
+    public static final RegistryObject<SoundEvent> GUN_FIRE = reg("gun.pistol_fire");
+    public static final RegistryObject<SoundEvent> GUN_DRY = reg("gun.dry_fire");
+    public static final RegistryObject<SoundEvent> GUN_MAG_OUT = reg("gun.mag_out");
+    public static final RegistryObject<SoundEvent> GUN_MAG_IN = reg("gun.mag_in");
+    public static final RegistryObject<SoundEvent> GUN_SLIDE = reg("gun.slide");
+    public static final RegistryObject<SoundEvent> BULLET_IMPACT = reg("gun.bullet_impact");
 
     private ModSounds() {
     }
