@@ -63,7 +63,9 @@ public final class Debris {
         Minecraft mc = Minecraft.getInstance();
         TextureAtlasSprite sprite = mc.getBlockRenderer().getBlockModelShaper().getParticleIcon(state);
         float tr = 1f, tg = 1f, tb = 1f;
-        int tint = mc.getBlockColors().getColor(state, level, pos, 0);
+        // only foliage uses a greyscale texture that needs the biome tint (a grass block's particle texture is dirt)
+        boolean foliage = mat == MaterialRegistry.LEAVES || mat == MaterialRegistry.PLANT;
+        int tint = foliage ? mc.getBlockColors().getColor(state, level, pos, 0) : -1;
         if (tint != -1) {
             tr = ((tint >> 16) & 0xFF) / 255f;
             tg = ((tint >> 8) & 0xFF) / 255f;
