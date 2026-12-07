@@ -103,6 +103,7 @@ public final class ExplosionHandler {
         long rSum = 0, gSum = 0, bSum = 0;
         int colorSamples = 0, burnable = 0, destroyedTotal = 0, maxDelay = 0;
         LongArrayList destroyedKeys = new LongArrayList();
+        List<BlockState> destroyedStates = new ArrayList<>();
 
         if (r != null) {
             int progressive = CataclysmConfig.getI(cfg.progressiveDestructionTicks);
@@ -128,6 +129,7 @@ public final class ExplosionHandler {
                     maxDelay = Math.max(maxDelay, delay);
                     destroyedTotal++;
                     destroyedKeys.add(key);
+                    if (destroyedStates.size() < 6000) destroyedStates.add(st);
                     fx.add(key, Block.getId(st), delay, ExplosionFxPacket.KIND_DESTROY);
                     MaterialProfile mat = MaterialRegistry.get(st);
                     if (mat.burns) burnable++;
@@ -152,7 +154,9 @@ public final class ExplosionHandler {
                 } else if (r.crack.containsKey(key)) {
                     if (cracks && crackMul > 0) {
                         BlockState st = level.getBlockState(pos);
-                        damage.addDamage(level, pos, st, r.crack.get(key) * crackMul);
+                        float total = damage.addDamage(level, pos, st, r.crack.get(key) * crackMul);
+                        BlockState degraded = BlockDegrader.degrade(level, pos, st, total, c);
+                        if (degraded != null) damage.rebind(pos, degraded);
                     }
                 } else {
                     immediate.add(pos); // added by another mod: let vanilla handle it
@@ -186,6 +190,11 @@ public final class ExplosionHandler {
             }
             if (CataclysmConfig.getB(cfg.environmentalDamage) && CataclysmConfig.getB(cfg.scorchTerrain)) {
                 scheduleScorch(level, c, power, destroyedKeys, maxDelay + 2);
+            }
+            if (CataclysmConfig.getB(cfg.craterEjecta) && destroyedTotal > 4) {
+                final LongArrayList keys = destroyedKeys;
+                final List<BlockState> states = destroyedStates;
+                ServerTasks.schedule(level, maxDelay + 2, l -> CraterShaper.shape(l, c, power, keys, states));
             }
             if (power >= 5f && CataclysmConfig.getB(cfg.evaporateWater)) {
                 scheduleEvaporation(level, c, power);

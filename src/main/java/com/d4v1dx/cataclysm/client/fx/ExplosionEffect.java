@@ -41,6 +41,8 @@ public final class ExplosionEffect {
     private int debrisBudget;
     private float debrisChance;
     private boolean decalsDone;
+    /** blast on or in the ground: dirt and dust dominate, the fireball is only a brief flash */
+    private final boolean groundBurst;
     private float craterRadius;
     int age;
 
@@ -89,6 +91,7 @@ public final class ExplosionEffect {
         }
         this.groundY = gy;
         this.nearGround = found;
+        this.groundBurst = found && interacts && !water && (y - gy) < 1.8 && !fire;
 
         double dist = cam.distanceTo(new Vec3(x, y, z));
         this.lod = (float) Math.max(0.25, Math.min(1.0, 1.15 - dist / (FxSettings.simDistance * 1.4)));
@@ -142,7 +145,7 @@ public final class ExplosionEffect {
         Particles p = engine.particles;
         float q = q();
         float sdens = FxSettings.smokeDensity;
-        float fbMul = (fire ? 1.3f : 1f) * (water ? 0.3f : 1f) * (enclosed ? 0.65f : 1f);
+        float fbMul = (fire ? 1.3f : 1f) * (water ? 0.3f : 1f) * (enclosed ? 0.65f : 1f) * (groundBurst ? 0.55f : 1f);
 
         // --- flash
         int j = p.spawn(Particles.GLOW, x, y, z, 0, 0, 0, 7, power * 1.1f, power * 5.5f, FxAtlas.GLOW_HOT, 1f);
@@ -160,7 +163,7 @@ public final class ExplosionEffect {
             float sp = power * 0.1f * (0.25f + rand.f() * 0.75f);
             int k = p.spawn(Particles.FIRE, x + u[0] * r0, y + u[1] * r0 * 0.7f + 0.4f, z + u[2] * r0,
                     u[0] * sp, u[1] * sp * 0.6f + 0.03f * (float) Math.sqrt(scale), u[2] * sp,
-                    (18 + rand.f() * 24) * (float) Math.pow(scale, 0.35), power * 0.38f * (0.7f + rand.f() * 0.5f),
+                    (18 + rand.f() * 24) * (float) Math.pow(scale, 0.35) * (groundBurst ? 0.55f : 1f), power * 0.38f * (0.7f + rand.f() * 0.5f),
                     power * 0.82f * (0.8f + rand.f() * 0.45f), FxAtlas.FIRE + rand.nextInt(FxAtlas.FIRE_COUNT), 1f);
             if (k >= 0) {
                 float edgeT = r0 / (power * 0.35f + 1e-3f);
@@ -171,6 +174,48 @@ public final class ExplosionEffect {
             }
         }
         if (!water) for (int i = 0; i < (int) (9 * scale * q) + 2; i++) spawnSoot(0.5f);
+
+        // --- ground burst: towering column of pulverised earth and rooster-tail jets of soil fanning upward
+        if (groundBurst) {
+            int nCol = (int) (55 * Math.pow(scale, 1.15) * q * Math.max(0.4f, sdens)) + 6;
+            for (int i = 0; i < nCol; i++) {
+                double[] at = craterPoint();
+                float ang = rand.f() * 6.2831855f;
+                float out = (0.04f + rand.f() * 0.16f) * (float) Math.sqrt(scale);
+                float up = (0.12f + rand.f() * 0.38f) * (float) Math.sqrt(scale);
+                int k = p.spawn(Particles.SMOKE, at[0], at[1] + 0.5 + rand.f() * power * 0.3, at[2], (float) Math.cos(ang) * out, up, (float) Math.sin(ang) * out,
+                        (170 + rand.f() * 150) * FxSettings.lingering, power * 0.32f * (0.7f + rand.f() * 0.5f), power * 1.25f * (0.8f + rand.f() * 0.5f),
+                        FxAtlas.SMOKE + rand.nextInt(FxAtlas.SMOKE_COUNT), 0.95f);
+                if (k >= 0) {
+                    p.a[k] = 0.72f;
+                    float v = 0.85f + rand.f() * 0.3f;
+                    float g = rand.f() < 0.35f ? 0.55f : 0.8f; // some darker, soil-rich billows
+                    p.color(k, Math.min(1f, (dustR * 0.75f + 0.12f) * v * g), Math.min(1f, (dustG * 0.75f + 0.11f) * v * g), Math.min(1f, (dustB * 0.75f + 0.1f) * v * g), 0.72f);
+                    p.buoy[k] = 0.006f;
+                    p.drag[k] = 0.045f;
+                    p.aux[k] = (float) groundY;
+                }
+            }
+            int nJets = (int) ((25 + 32 * Math.pow(scale, 0.8)) * q);
+            for (int i = 0; i < nJets; i++) {
+                float az = rand.f() * 6.2831855f;
+                float el = (float) Math.toRadians(52 + rand.f() * 36);
+                float sp = (0.85f + rand.f() * 0.85f) * (float) Math.pow(scale, 0.4);
+                float hx = (float) (Math.cos(az) * Math.cos(el)), hy = (float) Math.sin(el), hz = (float) (Math.sin(az) * Math.cos(el));
+                double[] at = craterPoint();
+                int k = p.spawn(Particles.FRAGMENT, at[0], at[1] + 0.3, at[2], hx * sp, hy * sp, hz * sp,
+                        26 + rand.f() * 26, 0.3f + rand.f() * 0.25f, 0f, FxAtlas.SOFT, 0.9f);
+                if (k >= 0) {
+                    p.flags[k] |= Particles.F_DARK | Particles.F_LIT;
+                    float v = rand.f() < 0.4f ? 0.45f + rand.f() * 0.2f : 0.8f + rand.f() * 0.25f;
+                    p.color(k, Math.min(1f, (dustR * 0.8f + 0.1f) * v), Math.min(1f, (dustG * 0.8f + 0.09f) * v), Math.min(1f, (dustB * 0.8f + 0.08f) * v), 0.85f);
+                    p.grav[k] = 0.034f;
+                    p.drag[k] = 0.012f;
+                }
+            }
+            int b = p.spawn(Particles.SHELL, x, groundY + power * 0.25, z, 0, 0, 0, 10, power * 0.8f, power * 4.5f, FxAtlas.BURST, 1f);
+            if (b >= 0) p.color(b, Math.min(1f, dustR + 0.15f), Math.min(1f, dustG + 0.13f), Math.min(1f, dustB + 0.1f), 0.8f);
+        }
 
         // --- billowing smoke
         int nSmoke = (int) (40 * Math.pow(scale, 1.2) * q * sdens * (water ? 0.4f : 1f)) + 6;
@@ -190,7 +235,7 @@ public final class ExplosionEffect {
                 p.grav[k] = 0.038f;
             }
         }
-        if (interacts && nearGround && !water && pkt.destroyedTotal > 0) {
+        if (interacts && nearGround && !water && pkt.destroyedTotal > 0 && !groundBurst) {
             int nJets = (int) ((8 + 10 * Math.pow(scale, 0.8)) * q);
             for (int i = 0; i < nJets; i++) {
                 float az = rand.f() * 6.2831855f;

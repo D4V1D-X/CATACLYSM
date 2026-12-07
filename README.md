@@ -39,6 +39,11 @@ You can change the exponent, the radius and the maximum power in the config. Use
 * **Protection-friendly.** The crater is written into the explosion event at HIGHEST priority, so land-claim and protection mods can still remove protected blocks afterwards.
 * **Hard limits** on blocks per blast and block changes per tick keep enormous modded blasts from freezing the server.
 
+### Craters and battle damage
+* **Realistic crater profile:** wide, shallow bowls. The excavated material is redistributed as a **raised, uneven rim** that thins into an ejecta blanket, a patchy rubble floor, and clods and boulders scattered up to about four crater radii away. A few blocks are thrown ballistically as falling blocks. Ejecta is made of what was dug out: stone becomes cobblestone and gravel, soil becomes dirt and coarse dirt, sand stays sand.
+* **Physically damaged blocks:** besides the crack overlay, battered blocks are chipped down to slabs or stairs, with the missing part facing the blast. Logs lose their bark, bricks crack, stone fractures to cobblestone, and grass is blasted to dirt. Any modded block with the usual `_slab`, `_stairs` or `stripped_` variants works.
+* **Ground bursts vs air bursts:** a blast on or in the ground is dominated by earth, with a brief fire flash, a towering tan-grey dust column and streaky rooster-tail jets of soil fanning upward. Blasts in the air, and fire explosions, keep the full orange fireball.
+
 ### 2. Cinematic explosion visuals (client)
 A dense fireball of lumpy billows whose crowns burn yellow-white while the folds between them glow deep red-brown (coloured per pixel by a fire shader). Pockets of black soot churn through it as it rolls upward and slowly cools. Incandescent fragments trace long arcs with glowing trails that cool to smoke, dark clods of earth are flung up in jets, and a beige dust skirt rolls out along the ground. A blinding flash that depends on whether you were looking at the blast, layered fireball puffs on a black-body colour ramp that cool into smoke, sparks as velocity-stretched streaks, rising embers, and a condensation shell. Blasts of power ≥ 5.5 add a rising fire/smoke column, and blasts of power ≥ 9 add a rolling mushroom cap. Fireballs light up nearby smoke and debris. **Real terrain lighting:** invisible light blocks fade from level 15 to 0 around the blast. They are tracked in saved data, so none are left behind.
 
@@ -93,7 +98,7 @@ public static void onMaterials(RegisterMaterialsEvent e) {
 ```
 
 ### 9. Sound
-All 34 sounds are **original and procedurally synthesised** (`tools/gen_sounds.py`, MIT licensed with the mod). They cover close blasts (crack + boom + debris), muffled distant thumps with terrain echoes, long rolling rumbles, the shock whoosh, debris impacts per material, falling rubble, glass shattering, fire crackle, steam, and structures groaning. **Sound travels at the speed of sound** (about 17 blocks per tick), so distant blasts are seen before they are heard. Per-tick budgets stop TNT chains from flooding the sound engine.
+The main blast sounds (small, big and huge, by power) and the incoming-shell whistle are **user-supplied recordings** in `assets/cataclysmx/sounds/user/`. Check that you are allowed to redistribute them before publishing builds. All other sounds are **original and procedurally synthesised** (`tools/gen_sounds.py`, MIT licensed with the mod). They cover close blasts (crack + boom + debris), muffled distant thumps with terrain echoes, long rolling rumbles, the shock whoosh, debris impacts per material, falling rubble, glass shattering, fire crackle, steam, and structures groaning. **Sound travels at the speed of sound** (about 17 blocks per tick), so distant blasts are seen before they are heard. Per-tick budgets stop TNT chains from flooding the sound engine.
 
 ### 10. Performance
 * Particles are pooled with no per-particle allocation.

@@ -264,11 +264,13 @@ public final class SelfTest {
         for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) if (l.getBlockState(origin.offset(x, 0, z)).isAir()) houseAir++;
         log("stats: explosions={} destroyed={} cracked={} environment={} damagedTracked={} queued={} fires={} houseFloorHoles={} materials={}",
                 explosions, destroyed, cracked, envBlocks, damagedNow, queued, fires, houseAir, materialsOk);
+        log("crater ejecta blocks placed: {}", com.d4v1dx.cataclysm.destruction.CraterShaper.totalPlaced);
         log("cluster: merged {} TNT into power {}; strikes pending {}", com.d4v1dx.cataclysm.destruction.TntClustering.lastMerge,
                 com.d4v1dx.cataclysm.destruction.TntClustering.lastPower, com.d4v1dx.cataclysm.strike.StrikeManager.active());
         boolean clusterOk = com.d4v1dx.cataclysm.destruction.TntClustering.lastMerge >= 25 && com.d4v1dx.cataclysm.destruction.TntClustering.lastPower > 12f;
         boolean pass = explosions == SHOTS.length && destroyed > 150 && cracked > 20 && envBlocks > 5
-                && houseAir > 8 && materialsOk && queued == 0 && clusterOk && com.d4v1dx.cataclysm.strike.StrikeManager.active() == 0;
+                && houseAir > 8 && materialsOk && queued == 0 && clusterOk && com.d4v1dx.cataclysm.strike.StrikeManager.active() == 0
+                && com.d4v1dx.cataclysm.destruction.CraterShaper.totalPlaced > 20;
         if (pass) {
             log("CATACLYSM SELFTEST PASS");
             CataclysmMod.LOGGER.info("CATACLYSM SELFTEST PASS");

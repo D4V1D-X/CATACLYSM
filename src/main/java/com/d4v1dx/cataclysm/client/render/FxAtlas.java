@@ -28,8 +28,8 @@ public final class FxAtlas {
     public static final int SPARK = 20, EMBER = 21, DROPLET = 22, SOFT = 23;
     public static final int DUST = 24, DUST_COUNT = 4;
     public static final int SCORCH = 28, SCORCH_COUNT = 4;
-    public static final int RING = 32, SHELL = 33;
-    public static final int SPRITES = 34;
+    public static final int RING = 32, SHELL = 33, BURST = 34;
+    public static final int SPRITES = 35;
 
     public static final float[] U0 = new float[SPRITES], V0 = new float[SPRITES], U1 = new float[SPRITES], V1 = new float[SPRITES];
 
@@ -43,6 +43,7 @@ public final class FxAtlas {
         }
         setUv(RING, 0, 512, 256, 256);
         setUv(SHELL, 256, 512, 256, 256);
+        setUv(BURST, 512, 512, 256, 256);
     }
 
     private FxAtlas() {
@@ -115,9 +116,10 @@ public final class FxAtlas {
             else scorch(rgba, CELL, 5000 + i * 17);
             write(out, rgba, cx, cy, CELL);
         });
-        IntStream.range(0, 2).parallel().forEach(i -> {
+        IntStream.range(0, 3).parallel().forEach(i -> {
             float[] rgba = new float[256 * 256 * 2];
-            ring(rgba, 256, i == 1);
+            if (i < 2) ring(rgba, 256, i == 1);
+            else burst(rgba, 256);
             write(out, rgba, i * 256, 512, 256);
         });
         CataclysmMod.LOGGER.info("CATACLYSM generated effect atlas in {} ms", (System.nanoTime() - t0) / 1_000_000);
@@ -313,6 +315,27 @@ public final class FxAtlas {
                 a *= 0.75f + 0.25f * Noise.fbm2(u * 7f, v * 7f, 3, seed + 2);
                 la[(y * s + x) * 2] = 0.04f + 0.1f * Noise.fbm2(u * 9f, v * 9f, 3, seed + 3);
                 la[(y * s + x) * 2 + 1] = a * edge(u, v);
+            }
+        }
+    }
+
+    /** Radial streak burst: the instant the blast hurls material outward in every direction. */
+    private static void burst(float[] la, int s) {
+        for (int y = 0; y < s; y++) {
+            for (int x = 0; x < s; x++) {
+                float u = (x + 0.5f) / s * 2f - 1f, v = (y + 0.5f) / s * 2f - 1f;
+                float r = (float) Math.sqrt(u * u + v * v);
+                float ang = (float) Math.atan2(v, u);
+                float cs = (float) Math.cos(ang), sn = (float) Math.sin(ang);
+                float streak = Noise.fbm2(cs * 9f + 3f, sn * 9f - 2f, 4, 501);
+                streak = (float) Math.pow(Math.max(0f, streak - 0.35f) / 0.65f, 1.6);
+                float fine = Noise.fbm2(cs * 25f, sn * 25f, 3, 502);
+                float rays = smoothstep(1.0f, 0.25f, r) * (0.25f + 1.2f * streak * (0.6f + 0.4f * fine));
+                float core = (float) Math.exp(-r * r * 7f) * 0.9f;
+                float clump = smoothstep(0.9f, 0.3f, r + 0.35f * (Noise.fbm2(u * 4f, v * 4f, 4, 503) - 0.5f)) * 0.35f;
+                float a = Math.min(1f, rays + core + clump) * edge(u, v) * smoothstep(1f, 0.85f, r);
+                la[(y * s + x) * 2] = 0.8f + 0.2f * fine;
+                la[(y * s + x) * 2 + 1] = a;
             }
         }
     }

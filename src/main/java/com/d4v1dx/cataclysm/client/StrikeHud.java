@@ -68,7 +68,7 @@ public final class StrikeHud {
                 if (left > 40 ? left % 20 == 0 : left % 5 == 0) FxSounds.strikeBeep(left > 40 ? 1.2f : 1.8f);
             }
             double x = s.pos.getX() + 0.5, y = s.pos.getY() + 1.0, z = s.pos.getZ() + 0.5;
-            if (!s.whistled && left <= 36) {
+            if (!s.whistled && left <= 50) { // the shell whistle is ~2.5 s long
                 s.whistled = true;
                 FxSounds.strikeIncoming(x, y, z, s.power);
             }

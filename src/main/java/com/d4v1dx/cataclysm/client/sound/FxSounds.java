@@ -52,18 +52,24 @@ public final class FxSounds {
         float pitchBase = (float) (1.0 / Math.pow(scale, 0.35)) * (0.92f + RANDOM.nextFloat() * 0.14f);
         if (water) pitchBase *= 0.8f;
         double nearRange = 52 + power * 9;
-        if (dist < nearRange) {
-            play(ModSounds.EXPLOSION_NEAR.get(), c.x, c.y, c.z, 3.2f + power * 0.6f, pitchBase, delay);
+        // the main blast: punchy for small charges, a heavy bomb for big ones, a long nuclear roar for huge ones
+        SoundEvent main = power >= 24f ? ModSounds.EXPLOSION_HUGE.get() : power >= 8f ? ModSounds.EXPLOSION_BIG.get() : ModSounds.EXPLOSION_NEAR.get();
+        float mainPitch = power >= 8f ? 0.95f + RANDOM.nextFloat() * 0.1f : pitchBase;
+        if (dist < nearRange * (power >= 8f ? 3 : 1)) {
+            play(main, c.x, c.y, c.z, 3.2f + power * 0.6f, mainPitch, delay);
             if (power >= 3.5f && dist < 28 + power * 4 && FxSettings.shockwaves) {
                 play(ModSounds.SHOCKWAVE.get(), c.x, c.y, c.z, 1.4f, 0.9f + RANDOM.nextFloat() * 0.2f, delay);
             }
         }
+        if (dist > nearRange * 0.6 && power >= 8f && dist >= nearRange * 3) {
+            playGlobal(main, Math.min(1f, scale * 90f / (float) (dist + 40)), mainPitch * 0.9f, delay);
+        }
         if (dist > 28) {
-            float vol = Math.min(1.25f, scale * 70f / (float) (dist + 25));
+            float vol = Math.min(1.25f, scale * 70f / (float) (dist + 25)) * (power >= 8f ? 0.6f : 1f);
             if (enclosed) vol *= 0.7f;
             playGlobal(ModSounds.EXPLOSION_FAR.get(), vol, pitchBase * 0.95f, delay);
         }
-        float tailVol = Math.min(1.1f, scale * (power >= 6 ? 0.9f : 0.55f) / (1f + (float) dist / 140f));
+        float tailVol = Math.min(1.1f, scale * (power >= 6 ? 0.9f : 0.55f) / (1f + (float) dist / 140f)) * (power >= 24f ? 0.3f : 1f);
         if (tailVol > 0.05f) playGlobal(ModSounds.EXPLOSION_TAIL.get(), tailVol, pitchBase * 0.9f, delay + 6 + (int) power);
         if (destroyed > 6 && dist < 96) {
             play(ModSounds.RUBBLE.get(), c.x, c.y - 1, c.z, Math.min(2.5f, 0.6f + destroyed / 70f), 0.9f + RANDOM.nextFloat() * 0.2f, delay + 8 + RANDOM.nextInt(8));
@@ -109,7 +115,7 @@ public final class FxSounds {
 
     public static void strikeIncoming(double x, double y, double z, float power) {
         if (!FxSettings.sound) return;
-        play(ModSounds.STRIKE_INCOMING.get(), x, y + 12, z, 6f, 1.05f - Math.min(0.35f, power / 200f), 0);
+        play(ModSounds.STRIKE_INCOMING.get(), x, y + 12, z, 6f, 1.0f - Math.min(0.2f, power / 320f), 0);
     }
 
     public static void steam(double x, double y, double z) {

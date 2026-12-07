@@ -3,15 +3,7 @@
     "subtitle": "subtitles.cataclysmx.explosion",
     "sounds": [
       {
-        "name": "cataclysmx:explosion/near1",
-        "attenuation_distance": 24
-      },
-      {
-        "name": "cataclysmx:explosion/near2",
-        "attenuation_distance": 24
-      },
-      {
-        "name": "cataclysmx:explosion/near3",
+        "name": "cataclysmx:user/blast_small",
         "attenuation_distance": 24
       }
     ]
@@ -209,7 +201,7 @@
     "subtitle": "subtitles.cataclysmx.strike_incoming",
     "sounds": [
       {
-        "name": "cataclysmx:strike/incoming1",
+        "name": "cataclysmx:user/incoming_shell",
         "attenuation_distance": 32
       }
     ]
@@ -219,6 +211,25 @@
     "sounds": [
       {
         "name": "cataclysmx:strike/beep1"
+      }
+    ]
+  },
+  "explosion.big": {
+    "subtitle": "subtitles.cataclysmx.explosion_big",
+    "sounds": [
+      {
+        "name": "cataclysmx:user/blast_big",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "explosion.huge": {
+    "subtitle": "subtitles.cataclysmx.explosion_huge",
+    "sounds": [
+      {
+        "name": "cataclysmx:user/blast_huge",
+        "attenuation_distance": 48,
+        "stream": true
       }
     ]
   }

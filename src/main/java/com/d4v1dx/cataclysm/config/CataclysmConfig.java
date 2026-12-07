@@ -78,6 +78,9 @@ public final class CataclysmConfig {
         public final IntValue maxCollapseBlocks;
         public final IntValue collapseRegionSize;
         public final ConfigValue<List<? extends String>> materialOverrides;
+        public final BooleanValue craterEjecta;
+        public final DoubleValue ejectaAmount;
+        public final BooleanValue realisticDamage;
         // environment
         public final BooleanValue environmentalDamage;
         public final DoubleValue overpressureRange;
@@ -122,6 +125,9 @@ public final class CataclysmConfig {
             structuralCollapse = b.comment("Blocks left without support after a blast fall down as falling blocks; long unsupported spans and cracked overhangs collapse.").define("structuralCollapse", true);
             maxCollapseBlocks = b.comment("Maximum blocks that may collapse after a single explosion.").defineInRange("maxCollapseBlocks", 768, 0, 8192);
             collapseRegionSize = b.comment("Edge length (blocks) of the region analysed for structural support around a blast. Larger = more accurate, slower.").defineInRange("collapseRegionSize", 48, 16, 96);
+            craterEjecta = b.comment("Excavated material is thrown out to build a raised crater rim, a rubble floor and scattered clods and boulders.").define("craterEjecta", true);
+            ejectaAmount = b.comment("Fraction of the excavated volume that lands back as ejecta (the rest is pulverised into dust).").defineInRange("ejectaAmount", 0.35, 0.0, 1.0);
+            realisticDamage = b.comment("Battered blocks are physically chipped (slabs/stairs), logs lose their bark, bricks crack and stone fractures.").define("realisticDamage", true);
             materialOverrides = b.comment("Assign blocks to CATACLYSM materials, e.g. \"minecraft:obsidian=cataclysmx:metal\" or \"#minecraft:logs=cataclysmx:wood\".",
                             "Built-in materials: stone, glass, wood, dirt, sand, gravel, leaves, metal, cloth, snow, ice, plant, generic")
                     .defineListAllowEmpty(List.of("materialOverrides"), List::of, o -> o instanceof String s && s.contains("="));

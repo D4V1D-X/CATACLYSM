@@ -97,7 +97,7 @@ public final class CraterSolver {
             float lobe = Noise.fbm3(dx * lobeFreq + 17.3f, dy * lobeFreq + 5.1f, dz * lobeFreq - 9.7f, 3, iseed);
             float energy = energyScale * (1f + irregular * 0.95f * (lobe - 0.5f));
             energy *= 0.7f + 0.6f * Noise.hash01(i, 21, 7, iseed); // same spread as vanilla
-            if (dy < 0) energy *= 1f - 0.22f * (-dy); // ground absorbs: bowl-shaped craters
+            if (dy < 0) energy *= 1f - 0.42f * (float) Math.pow(-dy, 1.3); // ground absorbs: wide, shallow bowl craters like real ones
 
             double x = c.x, y = c.y, z = c.z;
             long lastKey = Long.MIN_VALUE;

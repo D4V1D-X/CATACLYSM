@@ -98,6 +98,15 @@ public final class BlockDamageManager extends SavedData {
         return total;
     }
 
+    /** The block at pos was replaced by a damaged variant: keep tracking its cracks. */
+    public void rebind(BlockPos pos, BlockState state) {
+        long key = pos.asLong();
+        if (damage.containsKey(key)) {
+            stateIds.put(key, Block.getId(state));
+            setDirty();
+        }
+    }
+
     /** Shows a crack overlay for a short time without storing damage (used for blocks about to break). */
     public void flashCrack(ServerLevel level, BlockPos pos, int stage, int ticks) {
         long key = pos.asLong();

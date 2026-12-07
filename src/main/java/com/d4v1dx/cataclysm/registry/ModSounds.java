@@ -6,11 +6,13 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-/** All sounds are original, procedurally synthesised for CATACLYSM (see tools/gen_sounds.py). */
+/** Main blast and incoming-shell sounds are user supplied (assets/cataclysmx/sounds/user); all others are synthesised by tools/gen_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, CataclysmMod.MODID);
 
     public static final RegistryObject<SoundEvent> EXPLOSION_NEAR = reg("explosion.near");
+    public static final RegistryObject<SoundEvent> EXPLOSION_BIG = reg("explosion.big");
+    public static final RegistryObject<SoundEvent> EXPLOSION_HUGE = reg("explosion.huge");
     public static final RegistryObject<SoundEvent> EXPLOSION_FAR = reg("explosion.far");
     public static final RegistryObject<SoundEvent> EXPLOSION_TAIL = reg("explosion.tail");
     public static final RegistryObject<SoundEvent> SHOCKWAVE = reg("explosion.shockwave");

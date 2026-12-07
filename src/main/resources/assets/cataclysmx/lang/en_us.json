@@ -13,5 +13,7 @@
   "key.categories.cataclysmx": "CATACLYSM",
   "item.cataclysmx.strike_designator": "Strike Designator",
   "subtitles.cataclysmx.strike_incoming": "Incoming strike whistles",
-  "subtitles.cataclysmx.strike_beep": "Designator beeps"
+  "subtitles.cataclysmx.strike_beep": "Designator beeps",
+  "subtitles.cataclysmx.explosion_big": "Massive explosion",
+  "subtitles.cataclysmx.explosion_huge": "Cataclysmic explosion"
 }
