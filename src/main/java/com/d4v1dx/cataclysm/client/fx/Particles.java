@@ -259,7 +259,7 @@ public final class Particles {
                 float dd = CELL * s;
                 sum += densityGrid.get(cellKey(x[i] + sx * dd, y[i] + sy * dd, z[i] + sz * dd));
             }
-            float target = (float) Math.exp(-sum * 0.85f);
+            float target = (float) Math.exp(-sum * 0.55f);
             shadow[i] += (target - shadow[i]) * 0.5f;
         }
     }
@@ -694,8 +694,8 @@ public final class Particles {
         float nl = (float) Math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-5f;
         float ndl = (nx * FxLight.sunX + ny * FxLight.sunY + nz * FxLight.sunZ) / nl;
         float wrap = Math.max(0f, (ndl + 0.35f) / 1.35f);
-        float direct = wrap * shadow * FxLight.day * 1.05f;
-        float amb = 0.42f + 0.28f * shadow;
+        float direct = wrap * (0.25f + 0.75f * shadow) * FxLight.day * 1.0f;
+        float amb = 0.55f + 0.25f * shadow; // multiple scattering keeps dust and smoke from going black inside
         float lr = FxLight.ambR * amb + FxLight.sunR * direct;
         float lg = FxLight.ambG * amb + FxLight.sunG * direct;
         float lb = FxLight.ambB * amb + FxLight.sunB * direct;

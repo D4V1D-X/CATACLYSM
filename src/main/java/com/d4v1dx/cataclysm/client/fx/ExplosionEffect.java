@@ -71,9 +71,10 @@ public final class ExplosionEffect {
         float dr = ((dc >> 16) & 0xFF) / 255f, dg = ((dc >> 8) & 0xFF) / 255f, db = (dc & 0xFF) / 255f;
         // dust is lighter and less saturated than the block colour
         float lum = (dr + dg + db) / 3f;
-        this.dustR = Math.min(1f, (dr * 0.6f + lum * 0.4f) * 0.85f + 0.12f);
-        this.dustG = Math.min(1f, (dg * 0.6f + lum * 0.4f) * 0.85f + 0.11f);
-        this.dustB = Math.min(1f, (db * 0.6f + lum * 0.4f) * 0.85f + 0.1f);
+        // pulverised earth reads as a desaturated tan-grey, much lighter than the blocks it came from
+        this.dustR = Math.min(1f, (dr * 0.3f + lum * 0.7f) * 0.7f + 0.24f);
+        this.dustG = Math.min(1f, (dg * 0.3f + lum * 0.7f) * 0.7f + 0.22f);
+        this.dustB = Math.min(1f, (db * 0.3f + lum * 0.7f) * 0.7f + 0.19f);
 
         // find the ground below the blast
         BlockPos.MutableBlockPos m = BlockPos.containing(x, y, z).mutable();
