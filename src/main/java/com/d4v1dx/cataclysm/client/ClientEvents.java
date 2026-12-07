@@ -39,6 +39,7 @@ public final class ClientEvents {
         }
         if (mc.level == null) return;
         GunClient.tick();
+        BodyCam.tick();
         ClientSelfTest.tick();
         if (mc.isPaused()) return;
         StrikeHud.tick();
@@ -70,11 +71,13 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         ScreenEffects.onCameraAngles(event);
+        BodyCam.onCameraAngles(event);
     }
 
     @SubscribeEvent
     public static void onFov(ViewportEvent.ComputeFov event) {
         ScreenEffects.onFov(event);
+        BodyCam.onFov(event);
     }
 
     @SubscribeEvent
@@ -90,6 +93,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onGui(RenderGuiEvent.Post event) {
         ScreenEffects.onGui(event);
+        BodyCam.render(event);
         StrikeHud.render(event);
         GunClient.renderHud(event);
     }
@@ -97,6 +101,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onSound(PlaySoundEvent event) {
         VanillaSuppression.onSound(event);
+        if (com.d4v1dx.cataclysm.config.CataclysmConfig.getB(com.d4v1dx.cataclysm.config.CataclysmConfig.CLIENT.customFootsteps)) Footsteps.onSound(event);
     }
 
     @SubscribeEvent

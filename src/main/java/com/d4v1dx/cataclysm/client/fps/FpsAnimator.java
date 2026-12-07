@@ -1,7 +1,5 @@
 package com.d4v1dx.cataclysm.client.fps;
 
-import com.d4v1dx.cataclysm.client.sound.FxSounds;
-import com.d4v1dx.cataclysm.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 
@@ -16,7 +14,6 @@ public final class FpsAnimator {
     private FpsRig.Clip action;
     private float actionTime;
     private long lastNanos;
-    private float flash;
     private int cuesPlayed;
     private float[] a, b, c;
 
@@ -25,8 +22,11 @@ public final class FpsAnimator {
 
     public void fire(FpsRig rig) {
         start(rig.clip("Fire"));
-        flash = 1f;
+        Minecraft mc = Minecraft.getInstance();
+        flashUntil = mc.level != null ? mc.level.getGameTime() + 2 : 0;
     }
+
+    private long flashUntil;
 
     public void reload(FpsRig rig, boolean empty) {
         start(rig.clip(empty ? "Reload_full" : "Reload_easy"));
@@ -43,8 +43,12 @@ public final class FpsAnimator {
         cuesPlayed = 0;
     }
 
+    /** 1 while the muzzle flash is up (two game ticks, so it is visible at any frame rate). */
     public float flash() {
-        return flash;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return 0f;
+        long now = mc.level.getGameTime();
+        return now < flashUntil ? (now == flashUntil - 2 ? 1f : 0.65f) : 0f;
     }
 
     /** Advances time from the real clock and returns the blended pose (joints*12). */
@@ -63,7 +67,6 @@ public final class FpsAnimator {
         float targetWalk = player.onGround() && speed > 0.03f ? Math.min(1f, speed / 0.12f) : 0f;
         walkWeight += (targetWalk - walkWeight) * Math.min(1f, dt * 6f);
         baseTime += dt * (0.8f + 0.6f * walkWeight);
-        flash = Math.max(0f, flash - dt * 14f);
 
         FpsRig.Clip idle = rig.clip("Idle"), walk = rig.clip("Walk");
         rig.sample(idle, baseTime, true, a);
@@ -74,7 +77,6 @@ public final class FpsAnimator {
         if (action != null) {
             actionTime += dt;
             float dur = action.duration();
-            reloadCues(player);
             if (actionTime >= dur + 0.12f) {
                 action = null;
             } else {
@@ -85,17 +87,6 @@ public final class FpsAnimator {
             }
         }
         return a;
-    }
-
-    private void reloadCues(Player player) {
-        if (!action.name().contains("Reload")) return;
-        boolean full = action.name().contains("full");
-        float[] at = full ? new float[]{0.30f, 1.05f, 1.40f} : new float[]{0.30f, 1.05f};
-        while (cuesPlayed < at.length && actionTime >= at[cuesPlayed]) {
-            var ev = cuesPlayed == 0 ? ModSounds.GUN_MAG_OUT.get() : cuesPlayed == 1 ? ModSounds.GUN_MAG_IN.get() : ModSounds.GUN_SLIDE.get();
-            FxSounds.playAt(ev, player.getX(), player.getEyeY(), player.getZ(), 0.9f, 1f);
-            cuesPlayed++;
-        }
     }
 
     private static void lerp(float[] dst, float[] src, float t) {

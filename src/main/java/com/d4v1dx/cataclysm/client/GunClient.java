@@ -43,6 +43,24 @@ public final class GunClient {
         player.setXRot(player.getXRot() - (1.6f + RAND.f() * 0.8f));
         player.setYRot(player.getYRot() + RAND.s() * 0.5f);
         ScreenEffects.addTrauma(0.06f);
+        BodyCam.onShot();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.getCameraType() == net.minecraft.client.CameraType.FIRST_PERSON && FpsRenderer.lastMuzzleWorld != null) {
+            muzzleEffects(FpsRenderer.lastMuzzleWorld, player.getLookAngle());
+        }
+    }
+
+    /** Bright flash, a hot glow that lights nearby smoke, and only a thin wisp of smoke so the view stays clear. */
+    private static void muzzleEffects(Vec3 m, Vec3 dir) {
+        Particles p = FxEngine.INSTANCE.particles;
+        int g = p.spawn(Particles.GLOW, m.x, m.y, m.z, 0, 0, 0, 3, 0.35f, 0.9f, FxAtlas.GLOW_HOT, 1f);
+        if (g >= 0) p.color(g, 1f, 0.82f, 0.5f, 1f);
+        int g2 = p.spawn(Particles.GLOW, m.x + dir.x * 0.15, m.y + dir.y * 0.15, m.z + dir.z * 0.15, 0, 0, 0, 2, 0.6f, 1.6f, FxAtlas.GLOW, 1f);
+        if (g2 >= 0) p.color(g2, 1f, 0.6f, 0.25f, 0.45f);
+        int sm = p.spawn(Particles.SMOKE, m.x + dir.x * 0.2, m.y + dir.y * 0.2, m.z + dir.z * 0.2, (float) dir.x * 0.015f, 0.012f, (float) dir.z * 0.015f,
+                22 + RAND.f() * 12, 0.08f, 0.45f, FxAtlas.SMOKE + RAND.nextInt(FxAtlas.SMOKE_COUNT), 0.3f);
+        if (sm >= 0) p.color(sm, 0.75f, 0.74f, 0.72f, 0.1f);
+        ScreenEffects.addFlash(0.05f, true);
     }
 
     public static void tick() {
@@ -72,6 +90,7 @@ public final class GunClient {
         }
         FpsRig rig = FpsRig.get(FpsRenderer.PISTOL_RIG);
         if (rig != null) FpsAnimator.INSTANCE.reload(rig, ammo == 0);
+        com.d4v1dx.cataclysm.client.sound.FxSounds.playAt(com.d4v1dx.cataclysm.registry.ModSounds.GUN_RELOAD.get(), p.getX(), p.getEyeY(), p.getZ(), 1f, 1f);
         CataclysmNetwork.CHANNEL.sendToServer(new ReloadPacket());
     }
 
@@ -101,14 +120,10 @@ public final class GunClient {
                 p.flags[k] = 0;
             }
         }
-        // muzzle flash and smoke (others see it; the shooter sees the view-model flash)
+        // muzzle flash and a wisp of smoke for everyone else (the shooter's own flash is spawned at the view-model muzzle)
         if (!local || mc.options.getCameraType() != net.minecraft.client.CameraType.FIRST_PERSON) {
-            int g = p.spawn(Particles.GLOW, muzzle.x, muzzle.y, muzzle.z, 0, 0, 0, 3, 0.3f, 0.8f, FxAtlas.GLOW_HOT, 1f);
-            if (g >= 0) p.color(g, 1f, 0.8f, 0.45f, 1f);
+            muzzleEffects(muzzle, dir);
         }
-        int sm = p.spawn(Particles.SMOKE, muzzle.x, muzzle.y, muzzle.z, (float) dir.x * 0.02f, 0.01f, (float) dir.z * 0.02f, 30 + RAND.f() * 20, 0.12f, 0.7f,
-                FxAtlas.SMOKE + RAND.nextInt(FxAtlas.SMOKE_COUNT), 0.3f);
-        if (sm >= 0) p.color(sm, 0.6f, 0.6f, 0.6f, 0.25f);
 
         if (pkt.kind == ShotFxPacket.BLOCK) {
             BlockState st = Block.stateById(pkt.state);

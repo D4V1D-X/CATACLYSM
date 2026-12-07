@@ -57,6 +57,7 @@ public final class ClientSelfTest {
             gunStart = ticks;
             CataclysmMod.LOGGER.info("[cataclysmx selftest] weapon phase started");
         }
+        BodyCam.forceOff = gunStart < 0;
         if (gunStart >= 0) gunPhase(mc0, ticks - gunStart);
         boolean finished = explosionsDone && gunDone && SHOTS.isEmpty();
         boolean timeout = ticks > 20 * 60 * 12;
@@ -96,8 +97,10 @@ public final class ClientSelfTest {
         }
         if (g == 170) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
         if (g == 180) shot(ticks, "third_person.png");
-        if (g == 190) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-        if (g == 200) {
+        if (g == 186) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        if (g == 194) shot(ticks, "third_person_back.png");
+        if (g == 198) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        if (g == 202) {
             mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             shot(ticks + 5, "inventory_icon.png");
         }

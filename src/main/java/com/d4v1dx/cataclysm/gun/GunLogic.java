@@ -80,6 +80,7 @@ public final class GunLogic {
         }
         float pitch = 0.95f + p.getRandom().nextFloat() * 0.1f;
         level.playSound(null, p.getX(), p.getEyeY(), p.getZ(), ModSounds.GUN_FIRE.get(), SoundSource.PLAYERS, 4f, pitch);
+        com.d4v1dx.cataclysm.fire.LightFlashManager.muzzle(level, eye.add(look.scale(1.2)));
         if (kind == ShotFxPacket.BLOCK) {
             level.playSound(null, hit.x, hit.y, hit.z, ModSounds.BULLET_IMPACT.get(), SoundSource.BLOCKS, 0.9f, 0.9f + p.getRandom().nextFloat() * 0.25f);
         }
@@ -106,7 +107,7 @@ public final class GunLogic {
         boolean empty = ammo == 0;
         stack.getOrCreateTag().putLong("ReloadEnd", level.getGameTime() + (empty ? 33 : 27));
         // other players hear the reload; the reloading player hears clicks synced to the animation on their client
-        level.playSound(p, p.getX(), p.getEyeY(), p.getZ(), ModSounds.GUN_MAG_OUT.get(), SoundSource.PLAYERS, 0.8f, 1f);
+        level.playSound(p, p.getX(), p.getEyeY(), p.getZ(), ModSounds.GUN_RELOAD.get(), SoundSource.PLAYERS, 0.9f, 1f);
     }
 
     public static void finishReload(ServerPlayer p, ItemStack stack) {

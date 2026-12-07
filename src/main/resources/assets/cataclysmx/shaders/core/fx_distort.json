@@ -6,19 +6,97 @@
     },
     "vertex": "cataclysmx:fx_distort",
     "fragment": "cataclysmx:fx_distort",
-    "attributes": [ "Position", "UV0" ],
+    "attributes": [
+        "Position",
+        "UV0"
+    ],
     "samplers": [
-        { "name": "Sampler0" }
+        {
+            "name": "Sampler0"
+        }
     ],
     "uniforms": [
-        { "name": "Center", "type": "float", "count": 2, "values": [ 0.5, 0.5 ] },
-        { "name": "Radius", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "Thickness", "type": "float", "count": 1, "values": [ 0.05 ] },
-        { "name": "Strength", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "Aspect", "type": "float", "count": 1, "values": [ 1.0 ] },
-        { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "Haze", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "HazeCenter", "type": "float", "count": 2, "values": [ 0.5, 0.5 ] },
-        { "name": "HazeRadius", "type": "float", "count": 1, "values": [ 0.1 ] }
+        {
+            "name": "Center",
+            "type": "float",
+            "count": 2,
+            "values": [
+                0.5,
+                0.5
+            ]
+        },
+        {
+            "name": "Radius",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Thickness",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.05
+            ]
+        },
+        {
+            "name": "Strength",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Aspect",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "Time",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Haze",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "HazeCenter",
+            "type": "float",
+            "count": 2,
+            "values": [
+                0.5,
+                0.5
+            ]
+        },
+        {
+            "name": "HazeRadius",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.1
+            ]
+        },
+        {
+            "name": "Fisheye",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        }
     ]
 }

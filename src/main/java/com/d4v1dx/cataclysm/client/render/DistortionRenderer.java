@@ -73,7 +73,8 @@ public final class DistortionRenderer {
                 hot = e;
             }
         }
-        if (w.count == 0 && hot == null) return;
+        float fisheye = com.d4v1dx.cataclysm.client.BodyCam.fisheye();
+        if (w.count == 0 && hot == null && fisheye <= 0f) return;
         if (shaderPackActive()) return;
 
         Minecraft mc = Minecraft.getInstance();
@@ -106,7 +107,7 @@ public final class DistortionRenderer {
             hy = v.y();
             hr = Math.max(0.03f, hot.heatRadius() * m11 / v.w() * 0.5f);
         }
-        if (bestStrength < 0.02f && haze < 0.02f) return;
+        if (bestStrength < 0.02f && haze < 0.02f && fisheye <= 0f) return;
         if (radius > 3f) bestStrength = 0f;
 
         int width = main.width, height = main.height;
@@ -131,6 +132,7 @@ public final class DistortionRenderer {
         sh.safeGetUniform("Haze").set(haze);
         sh.safeGetUniform("HazeCenter").set(hx, hy);
         sh.safeGetUniform("HazeRadius").set(hr);
+        sh.safeGetUniform("Fisheye").set(fisheye);
 
         RenderSystem.setShader(() -> sh);
         RenderSystem.setShaderTexture(0, copy.getColorTextureId());

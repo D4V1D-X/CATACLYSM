@@ -24,7 +24,9 @@ public final class FpsRenderer {
     public static final ResourceLocation[] PISTOL_TEX = {CataclysmMod.id("textures/fps/pistol_arms.png"), CataclysmMod.id("textures/fps/pistol_gun.png")};
     private static final ResourceLocation FLASH = CataclysmMod.id("textures/fps/muzzle_flash.png");
     // framing of the rig in front of the camera (view space, blocks)
-    public static float OFFSET_X = 0.05f, OFFSET_Y = -0.14f, OFFSET_Z = 0.1f;
+    public static float OFFSET_X = 0.05f, OFFSET_Y = -0.145f, OFFSET_Z = 0.07f;
+    /** world-space muzzle position of the view model, updated every rendered frame */
+    public static net.minecraft.world.phys.Vec3 lastMuzzleWorld;
 
     private FpsRenderer() {
     }
@@ -54,12 +56,25 @@ public final class FpsRenderer {
             VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(PISTOL_TEX[Math.min(rig.texSlot[mesh], PISTOL_TEX.length - 1)]));
             emit(vc, m, nm, rig.skinPos[mesh], rig.skinNor[mesh], rig.uv[mesh], rig.idx[mesh], light);
         }
+        if (rig.muzzleMesh >= 0) {
+            float[] sp0 = rig.skinPos[rig.muzzleMesh];
+            int mv = rig.muzzleVert;
+            org.joml.Vector4f vp = new org.joml.Vector4f(sp0[mv * 3], sp0[mv * 3 + 1], sp0[mv * 3 + 2] + 0.04f, 1f);
+            m.transform(vp);
+            net.minecraft.client.Camera cam = mc.gameRenderer.getMainCamera();
+            org.joml.Vector3f look = cam.getLookVector(), up = cam.getUpVector(), left = cam.getLeftVector();
+            // view space: +x right, +y up, -z forward
+            lastMuzzleWorld = cam.getPosition()
+                    .add(-left.x() * vp.x(), -left.y() * vp.x(), -left.z() * vp.x())
+                    .add(up.x() * vp.y(), up.y() * vp.y(), up.z() * vp.y())
+                    .add(-look.x() * vp.z(), -look.y() * vp.z(), -look.z() * vp.z());
+        }
         float flash = FpsAnimator.INSTANCE.flash();
         if (flash > 0.02f && rig.muzzleMesh >= 0) {
             float[] sp = rig.skinPos[rig.muzzleMesh];
             int v = rig.muzzleVert;
             float x = sp[v * 3], y = sp[v * 3 + 1], z = sp[v * 3 + 2] + 0.05f;
-            float s = 0.09f * (0.7f + flash * 0.5f);
+            float s = 0.13f * (0.75f + flash * 0.5f);
             VertexConsumer vc = buffers.getBuffer(RenderType.eyes(FLASH));
             float a = Math.min(1f, flash * 1.4f);
             // two crossed quads around the muzzle so the flash reads from the camera's angle

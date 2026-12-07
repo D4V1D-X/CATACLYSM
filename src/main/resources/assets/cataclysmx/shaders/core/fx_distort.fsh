@@ -12,12 +12,21 @@ uniform float Time;
 uniform float Haze;
 uniform vec2 HazeCenter;
 uniform float HazeRadius;
+uniform float Fisheye;
 
 in vec2 texCoord;
 out vec4 fragColor;
 
 void main() {
     vec2 uv = texCoord;
+    // bodycam wide-angle lens: barrel distortion, corners kept inside the frame
+    if (Fisheye > 0.0) {
+        vec2 c = texCoord - 0.5;
+        vec2 ca = vec2(c.x * Aspect, c.y);
+        float r2 = dot(ca, ca);
+        float corner = 0.25 * Aspect * Aspect + 0.25;
+        uv = 0.5 + c * (1.0 + Fisheye * (r2 - corner));
+    }
 
     vec2 d = texCoord - Center;
     d.x *= Aspect;

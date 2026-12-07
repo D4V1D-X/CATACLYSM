@@ -34,14 +34,20 @@ public final class LightFlashManager {
         final long[] positions;
         long start;
         final int duration;
+        final int peak;
         int current = -1;
 
         Flash(ResourceKey<Level> dim, Vec3 center, long[] positions, long start, int duration) {
+            this(dim, center, positions, start, duration, 15);
+        }
+
+        Flash(ResourceKey<Level> dim, Vec3 center, long[] positions, long start, int duration, int peak) {
             this.dim = dim;
             this.center = center;
             this.positions = positions;
             this.start = start;
             this.duration = duration;
+            this.peak = peak;
         }
     }
 
@@ -52,7 +58,7 @@ public final class LightFlashManager {
         if (!CataclysmConfig.getB(CataclysmConfig.COMMON.lightFlash)) return;
         long now = level.getGameTime();
         for (Flash f : ACTIVE) {
-            if (f.dim == level.dimension() && f.center.distanceToSqr(c) < 64 && now - f.start < 60) {
+            if (f.peak == 15 && f.dim == level.dimension() && f.center.distanceToSqr(c) < 64 && now - f.start < 60) {
                 f.start = now; // chained blasts keep the area lit
                 return;
             }
@@ -79,6 +85,25 @@ public final class LightFlashManager {
         LightRecord.get(level).add(chosen);
     }
 
+    /** A two-tick muzzle flash of real light in front of a shooter. */
+    public static void muzzle(ServerLevel level, Vec3 at) {
+        if (!CataclysmConfig.getB(CataclysmConfig.COMMON.lightFlash)) return;
+        BlockPos p = BlockPos.containing(at);
+        if (!level.getBlockState(p).isAir()) return;
+        long now = level.getGameTime();
+        for (Flash f : ACTIVE) {
+            if (f.dim == level.dimension() && f.positions.length == 1 && f.positions[0] == p.asLong()) {
+                f.start = now;
+                f.current = -1;
+                return;
+            }
+        }
+        if (ACTIVE.size() >= MAX_ACTIVE * 3) return;
+        long[] pos = {p.asLong()};
+        ACTIVE.add(new Flash(level.dimension(), at, pos, now, 3, 13));
+        LightRecord.get(level).add(new LongOpenHashSet(pos));
+    }
+
     public static void tick(ServerLevel level) {
         LightRecord record = null;
         if (!LightRecord.checked.contains(level.dimension())) {
@@ -93,7 +118,7 @@ public final class LightFlashManager {
             Flash f = it.next();
             if (f.dim != level.dimension()) continue;
             float t = (now - f.start) / (float) f.duration;
-            int lvl = t >= 1f ? 0 : (int) Math.ceil(15 * Math.pow(1 - t, 1.5));
+            int lvl = t >= 1f ? 0 : (int) Math.ceil(f.peak * Math.pow(1 - t, 1.5));
             if (lvl != f.current) {
                 f.current = lvl;
                 apply(level, f.positions, lvl);

@@ -22,5 +22,7 @@
   "subtitles.cataclysmx.bullet_impact": "Bullet impacts",
   "item.cataclysmx.pistol": "M9 Pistol",
   "item.cataclysmx.pistol_ammo": "9mm Rounds",
-  "key.cataclysmx.reload": "Reload"
+  "key.cataclysmx.reload": "Reload",
+  "subtitles.cataclysmx.bodycam": "Bodycam beeps",
+  "key.cataclysmx.bodycam": "Toggle bodycam"
 }

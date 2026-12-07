@@ -237,16 +237,9 @@
     "subtitle": "subtitles.cataclysmx.gunshot",
     "sounds": [
       {
-        "name": "cataclysmx:gun/fire1",
-        "attenuation_distance": 32
-      },
-      {
-        "name": "cataclysmx:gun/fire2",
-        "attenuation_distance": 32
-      },
-      {
-        "name": "cataclysmx:gun/fire3",
-        "attenuation_distance": 32
+        "name": "cataclysmx:user/pistol_fire",
+        "attenuation_distance": 32,
+        "volume": 1.0
       }
     ]
   },
@@ -300,6 +293,251 @@
       {
         "name": "cataclysmx:gun/impact3",
         "attenuation_distance": 16
+      }
+    ]
+  },
+  "gun.reload": {
+    "subtitle": "subtitles.cataclysmx.reload",
+    "sounds": [
+      {
+        "name": "cataclysmx:user/reload",
+        "attenuation_distance": 10,
+        "volume": 1.0
+      }
+    ]
+  },
+  "bodycam.beep": {
+    "subtitle": "subtitles.cataclysmx.bodycam",
+    "sounds": [
+      {
+        "name": "cataclysmx:user/bodycam_beep",
+        "attenuation_distance": 8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "footstep.concrete": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "cataclysmx:user/steps/concrete1",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/concrete2",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/concrete3",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/concrete4",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/concrete5",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/concrete6",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/concrete7",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/concrete8",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      }
+    ]
+  },
+  "footstep.generic": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "cataclysmx:user/steps/generic1",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/generic2",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/generic3",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/generic4",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/generic5",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/generic6",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/generic7",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/generic8",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      }
+    ]
+  },
+  "footstep.wood": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "cataclysmx:user/steps/wood1",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/wood2",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/wood3",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/wood4",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/wood5",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/wood6",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/wood7",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/wood8",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      }
+    ]
+  },
+  "footstep.gravel": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "cataclysmx:user/steps/gravel1",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/gravel2",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/gravel3",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/gravel4",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/gravel5",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/gravel6",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/gravel7",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/gravel8",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      }
+    ]
+  },
+  "footstep.sand": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "cataclysmx:user/steps/sand1",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/sand2",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/sand3",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/sand4",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/sand5",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/sand6",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/sand7",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      },
+      {
+        "name": "cataclysmx:user/steps/sand8",
+        "attenuation_distance": 16,
+        "volume": 1.0
       }
     ]
   }

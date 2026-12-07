@@ -196,6 +196,8 @@ public final class CataclysmConfig {
         public final BooleanValue replaceVanillaExplosions;
         public final BooleanValue soundEffects;
         public final BooleanValue multithreading;
+        public final BooleanValue bodycam;
+        public final BooleanValue customFootsteps;
 
         Client(ForgeConfigSpec.Builder b) {
             b.comment("Visuals, audio and camera. Only affect your own game.").push("visuals");
@@ -225,7 +227,9 @@ public final class CataclysmConfig {
             flashIntensity = b.defineInRange("flashIntensity", 1.0, 0.0, 2.0);
             b.pop();
 
+            bodycam = b.comment("Bodycam mode: chest-camera sway and step bounce, fisheye lens, REC overlay and recording beeps (toggle in game with B).").define("bodycam", true);
             b.push("audio");
+            customFootsteps = b.comment("Replace player footsteps with recorded steps per surface (concrete, wood, gravel, sand, ground).").define("customFootsteps", true);
             soundEffects = b.comment("Layered explosion audio with speed-of-sound delay and distant rumbles.").define("soundEffects", true);
             b.pop();
         }
