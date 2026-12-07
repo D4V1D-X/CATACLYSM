@@ -1,0 +1,108 @@
+name: Build & Test
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compile mod
+        id: compile
+        run: |
+          mkdir -p logs
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew build --stacktrace 2>&1 | tee logs/build.log
+
+      - name: Upload mod jar
+        if: steps.compile.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cataclysm-jar
+          path: build/libs/*.jar
+
+      - name: Dedicated server self-test
+        id: servertest
+        if: steps.compile.outcome == 'success'
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'level-type=minecraft\\:flat\nonline-mode=false\nspawn-protection=0\ngenerate-structures=false\nspawn-monsters=false\nspawn-animals=false\nview-distance=6\nsimulation-distance=6\n' > run/server.properties
+          set -o pipefail
+          timeout 1200 ./gradlew runServer -Pselftest=true 2>&1 | tee logs/server.log
+          grep -q "CATACLYSM SELFTEST PASS" logs/server.log
+
+      - name: Headless client self-test
+        id: clienttest
+        if: steps.servertest.outcome == 'success'
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils > /dev/null
+          rm -rf run/saves/selftest
+          mkdir -p run/saves
+          cp -r run/world run/saves/selftest
+          rm -f run/saves/selftest/session.lock
+          printf 'onboardAccessibility:false\nrenderDistance:6\nsimulationDistance:6\nsoundCategory_music:0.0\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\nguiScale:2\n' > run/options.txt
+          export LIBGL_ALWAYS_SOFTWARE=1
+          set -o pipefail
+          timeout 1800 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Pselftest=true 2>&1 | tee logs/client.log
+          grep -q "CATACLYSM CLIENT SELFTEST DONE" logs/client.log
+
+      - name: Collect logs and screenshots
+        if: always()
+        run: |
+          mkdir -p logs/screens
+          cp run/screenshots/*.png logs/screens/ 2>/dev/null || true
+          cp run/crash-reports/* logs/ 2>/dev/null || true
+          cp run/logs/latest.log logs/latest.log 2>/dev/null || true
+          grep -nE "error:|warning: \[|FAILED|BUILD (SUCCESSFUL|FAILED)|Exception|SELFTEST|\[cataclysmx" logs/*.log | head -600 > logs/summary.txt || true
+          echo "compile=${{ steps.compile.outcome }} server=${{ steps.servertest.outcome }} client=${{ steps.clienttest.outcome }} sha=${{ github.sha }}" > logs/status.txt
+
+      - name: Publish logs to ci-logs branch
+        if: always()
+        run: |
+          cd logs
+          git init -q
+          git checkout -q -b ci-logs
+          git add -A
+          git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "CI logs for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-logs
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selftest-screenshots
+          path: logs/screens
+          if-no-files-found: ignore
+
+      - name: Publish dev-build release
+        if: steps.servertest.outcome == 'success' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete dev-build -y --cleanup-tag || true
+          gh release create dev-build build/libs/*.jar --prerelease --target "${{ github.sha }}" \
+            --title "CATACLYSM dev build" \
+            --notes "Automatic build of ${{ github.sha }} for Minecraft 1.20.1 / Forge 47+. Compiled, and passed the dedicated-server self test."

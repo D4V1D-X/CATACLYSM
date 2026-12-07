@@ -1,0 +1,28 @@
+package com.d4v1dx.cataclysm.client.render;
+
+import com.d4v1dx.cataclysm.CataclysmMod;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraftforge.client.event.RegisterShadersEvent;
+
+import java.io.IOException;
+
+/** Custom core shaders (see assets/cataclysmx/shaders/core). */
+public final class FxShaders {
+    public static ShaderInstance particle;
+    public static ShaderInstance distort;
+
+    private FxShaders() {
+    }
+
+    public static void register(RegisterShadersEvent event) {
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), CataclysmMod.id("fx_particle"), DefaultVertexFormat.PARTICLE),
+                    s -> particle = s);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), CataclysmMod.id("fx_distort"), DefaultVertexFormat.POSITION_TEX),
+                    s -> distort = s);
+        } catch (IOException e) {
+            CataclysmMod.LOGGER.error("CATACLYSM failed to load shaders", e);
+        }
+    }
+}

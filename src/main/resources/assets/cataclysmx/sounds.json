@@ -1,0 +1,208 @@
+{
+  "explosion.near": {
+    "subtitle": "subtitles.cataclysmx.explosion",
+    "sounds": [
+      {
+        "name": "cataclysmx:explosion/near1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "cataclysmx:explosion/near2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "cataclysmx:explosion/near3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "explosion.far": {
+    "subtitle": "subtitles.cataclysmx.explosion_far",
+    "sounds": [
+      {
+        "name": "cataclysmx:explosion/far1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:explosion/far2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "explosion.tail": {
+    "subtitle": "subtitles.cataclysmx.rumble",
+    "sounds": [
+      {
+        "name": "cataclysmx:explosion/tail1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:explosion/tail2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "explosion.shockwave": {
+    "subtitle": "subtitles.cataclysmx.shockwave",
+    "sounds": [
+      {
+        "name": "cataclysmx:explosion/shockwave1",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "debris.stone": {
+    "subtitle": "subtitles.cataclysmx.debris",
+    "sounds": [
+      {
+        "name": "cataclysmx:debris/stone1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:debris/stone2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:debris/stone3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:debris/stone4",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "debris.wood": {
+    "subtitle": "subtitles.cataclysmx.debris",
+    "sounds": [
+      {
+        "name": "cataclysmx:debris/wood1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:debris/wood2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:debris/wood3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "debris.glass": {
+    "subtitle": "subtitles.cataclysmx.debris",
+    "sounds": [
+      {
+        "name": "cataclysmx:debris/glass1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:debris/glass2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:debris/glass3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "debris.dirt": {
+    "subtitle": "subtitles.cataclysmx.debris",
+    "sounds": [
+      {
+        "name": "cataclysmx:debris/dirt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:debris/dirt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:debris/dirt3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "debris.metal": {
+    "subtitle": "subtitles.cataclysmx.debris",
+    "sounds": [
+      {
+        "name": "cataclysmx:debris/metal1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:debris/metal2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "debris.rubble": {
+    "subtitle": "subtitles.cataclysmx.rubble",
+    "sounds": [
+      {
+        "name": "cataclysmx:debris/rubble1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "cataclysmx:debris/rubble2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "cataclysmx:debris/rubble3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "glass.shatter": {
+    "subtitle": "subtitles.cataclysmx.glass",
+    "sounds": [
+      {
+        "name": "cataclysmx:glass/shatter1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "cataclysmx:glass/shatter2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "fire.crackle": {
+    "subtitle": "subtitles.cataclysmx.fire",
+    "sounds": [
+      {
+        "name": "cataclysmx:fire/crackle1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:fire/crackle2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:fire/crackle3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "steam.hiss": {
+    "subtitle": "subtitles.cataclysmx.steam",
+    "sounds": [
+      {
+        "name": "cataclysmx:steam/hiss1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "structure.creak": {
+    "subtitle": "subtitles.cataclysmx.creak",
+    "sounds": [
+      {
+        "name": "cataclysmx:structure/creak1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "cataclysmx:structure/creak2",
+        "attenuation_distance": 24
+      }
+    ]
+  }
+}

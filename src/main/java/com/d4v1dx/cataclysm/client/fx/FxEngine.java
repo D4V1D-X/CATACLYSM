@@ -1,0 +1,298 @@
+package com.d4v1dx.cataclysm.client.fx;
+
+import com.d4v1dx.cataclysm.CataclysmMod;
+import com.d4v1dx.cataclysm.client.FxSettings;
+import com.d4v1dx.cataclysm.client.ScreenEffects;
+import com.d4v1dx.cataclysm.client.VanillaSuppression;
+import com.d4v1dx.cataclysm.client.render.FxAtlas;
+import com.d4v1dx.cataclysm.client.render.FxShaders;
+import com.d4v1dx.cataclysm.client.sound.FxSounds;
+import com.d4v1dx.cataclysm.network.EnvFxPacket;
+import com.d4v1dx.cataclysm.network.ExplosionFxPacket;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+/** Owns and drives every client-side effect system. */
+public final class FxEngine {
+    public static final FxEngine INSTANCE = new FxEngine();
+    public static float skyBrightness = 1f;
+
+    public final Particles particles = new Particles();
+    public final Debris debris = new Debris();
+    public final Decals decals = new Decals();
+    public final FireEffects fire = new FireEffects();
+    public final Shockwaves waves = new Shockwaves();
+    public final LightSources lights = new LightSources();
+    public final List<ExplosionEffect> effects = new ArrayList<>();
+
+    private final BufferBuilder particleBuffer = new BufferBuilder(1 << 20);
+    private final BufferBuilder solidBuffer = new BufferBuilder(1 << 19);
+    private final FastRand rand = new FastRand(0xE11E);
+    private float time;
+    private int smokeCheck;
+    private final float[] smokeColor = new float[3];
+
+    private FxEngine() {
+    }
+
+    public void clear() {
+        particles.clear();
+        debris.clear();
+        decals.clear();
+        fire.clear();
+        waves.clear();
+        lights.clear();
+        effects.clear();
+        ScreenEffects.reset();
+    }
+
+    public String stats() {
+        return String.format("CATACLYSM fx: %d particles (limit %d), %d debris, %d decals, %d fire sites, %d active explosions",
+                particles.n, particles.limit(), debris.n, decals.n, fire.count(), effects.size());
+    }
+
+    // ------------------------------------------------------------------ packets
+
+    public void onExplosion(ExplosionFxPacket pkt) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        if (level == null) return;
+        VanillaSuppression.register(pkt.x, pkt.y, pkt.z, level.getGameTime());
+        Camera cam = mc.gameRenderer.getMainCamera();
+        try {
+            effects.add(new ExplosionEffect(this, level, pkt, cam.getPosition(), cam.getLookVector()));
+        } catch (Throwable t) {
+            CataclysmMod.LOGGER.error("CATACLYSM failed to start explosion effect", t);
+        }
+        if (effects.size() > 64) effects.remove(0);
+    }
+
+    public void onEnvironment(EnvFxPacket pkt) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        for (int i = 0; i < pkt.kinds.length; i++) {
+            BlockPos p = BlockPos.of(pkt.positions[i]);
+            double x = p.getX() + 0.5, y = p.getY() + 0.2, z = p.getZ() + 0.5;
+            switch (pkt.kinds[i]) {
+                case EnvFxPacket.STEAM -> {
+                    for (int k = 0; k < 3; k++) {
+                        int j = particles.spawn(Particles.STEAM, x + rand.s() * 0.4, y + 0.6, z + rand.s() * 0.4, rand.s() * 0.02f, 0.06f + rand.f() * 0.05f,
+                                rand.s() * 0.02f, 40 + rand.f() * 40, 0.6f, 2.2f, FxAtlas.SMOKE + rand.nextInt(FxAtlas.SMOKE_COUNT), 0.4f);
+                        if (j >= 0) particles.color(j, 0.95f, 0.96f, 1f, 0.5f);
+                    }
+                    if (rand.chance(0.3f)) FxSounds.steam(x, y, z);
+                }
+                case EnvFxPacket.EXTINGUISH -> {
+                    int j = particles.spawn(Particles.SMOKE, x, y + 0.3, z, rand.s() * 0.01f, 0.04f, rand.s() * 0.01f, 60 + rand.f() * 40,
+                            0.4f, 1.8f, FxAtlas.SMOKE + rand.nextInt(FxAtlas.SMOKE_COUNT), 0.3f);
+                    if (j >= 0) particles.color(j, 0.3f, 0.29f, 0.28f, 0.5f);
+                }
+                default -> { // IGNITE flare-up
+                    for (int k = 0; k < 3; k++) {
+                        int j = particles.spawn(Particles.FIRE, x + rand.s() * 0.3, y + 0.3, z + rand.s() * 0.3, 0f, 0.05f, 0f, 10 + rand.f() * 8,
+                                0.5f, 1.2f, FxAtlas.FIRE + rand.nextInt(FxAtlas.FIRE_COUNT), 0.4f);
+                        if (j >= 0) particles.heat[j] = 0.9f;
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ tick
+
+    public void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        if (level == null) return;
+        FxSettings.refresh();
+        FxSounds.tick();
+        Wind.tick(level);
+        skyBrightness = level.getSkyDarken(1.0f);
+        time += 1f;
+        Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+
+        Iterator<ExplosionEffect> it = effects.iterator();
+        while (it.hasNext()) {
+            ExplosionEffect e = it.next();
+            boolean alive;
+            try {
+                alive = e.tick(level);
+            } catch (Throwable t) {
+                CataclysmMod.LOGGER.error("CATACLYSM explosion effect failed", t);
+                alive = false;
+            }
+            if (!alive) it.remove();
+        }
+        float hit = waves.tick(cam.x, cam.y, cam.z);
+        if (hit > 0f) ScreenEffects.onShockArrival(hit);
+        particles.tick(level, cam.x, cam.y, cam.z, time, waves);
+        debris.tick(level, particles, cam.x, cam.y, cam.z);
+        decals.tick(level);
+        fire.tick(level, particles, cam.x, cam.y, cam.z);
+
+        if (++smokeCheck % 3 == 0 && FxSettings.cameraEffects) {
+            float dens = particles.densityAt(cam.x, cam.y, cam.z, smokeColor);
+            ScreenEffects.setSmoke(dens, smokeColor);
+        }
+        ScreenEffects.tick();
+    }
+
+    // ------------------------------------------------------------------ world helpers
+
+    /** True when the point lies inside a block's collision box. */
+    public static boolean solid(ClientLevel level, BlockPos.MutableBlockPos m, double x, double y, double z) {
+        m.set(x, y, z);
+        BlockState s = level.getBlockState(m);
+        if (s.isAir()) return false;
+        VoxelShape shape = s.getCollisionShape(level, m);
+        if (shape.isEmpty()) return false;
+        if (shape == Shapes.block()) return true;
+        AABB bb = shape.bounds();
+        double lx = x - m.getX(), ly = y - m.getY(), lz = z - m.getZ();
+        return lx >= bb.minX && lx <= bb.maxX && ly >= bb.minY && ly <= bb.maxY && lz >= bb.minZ && lz <= bb.maxZ;
+    }
+
+    /** Perceived brightness (0.07..1) of the light at a position. */
+    public static float brightness(ClientLevel level, BlockPos pos, float sky) {
+        int packed = LevelRenderer.getLightColor(level, pos);
+        float bl = LightTexture.block(packed) / 15f;
+        float sl = LightTexture.sky(packed) / 15f;
+        float v = Math.max(bl * 0.95f, sl * sky);
+        return 0.07f + 0.93f * (float) Math.pow(v, 1.25);
+    }
+
+    // ------------------------------------------------------------------ rendering
+
+    private void beginWorldSpace(PoseStack pose) {
+        PoseStack mv = RenderSystem.getModelViewStack();
+        mv.pushPose();
+        mv.mulPoseMatrix(pose.last().pose());
+        RenderSystem.applyModelViewMatrix();
+    }
+
+    private void endWorldSpace() {
+        RenderSystem.getModelViewStack().popPose();
+        RenderSystem.applyModelViewMatrix();
+    }
+
+    /** Debris (opaque boxes) and scorch decals, drawn after the cutout terrain. */
+    public void renderSolids(RenderLevelStageEvent event) {
+        if (debris.n == 0 && decals.n == 0) return;
+        Camera camera = event.getCamera();
+        Vec3 cp = camera.getPosition();
+        float partial = event.getPartialTick();
+        Minecraft mc = Minecraft.getInstance();
+        float maxDist = Math.max(64f, FxSettings.simDistance * 2.5f);
+        beginWorldSpace(event.getPoseStack());
+        try {
+            if (debris.n > 0) {
+                solidBuffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
+                int q = debris.render(solidBuffer, cp.x, cp.y, cp.z, partial, lights, maxDist);
+                BufferBuilder.RenderedBuffer rb = solidBuffer.end();
+                if (q > 0) {
+                    RenderSystem.setShader(GameRenderer::getPositionColorTexLightmapShader);
+                    RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
+                    mc.gameRenderer.lightTexture().turnOnLightLayer();
+                    RenderSystem.disableBlend();
+                    RenderSystem.enableDepthTest();
+                    RenderSystem.depthMask(true);
+                    RenderSystem.disableCull();
+                    BufferUploader.drawWithShader(rb);
+                    mc.gameRenderer.lightTexture().turnOffLightLayer();
+                } else {
+                    rb.release();
+                }
+            }
+            if (decals.n > 0 && FxShaders.particle != null && FxAtlas.ensureUploaded()) {
+                particleBuffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+                int q = decals.render(particleBuffer, cp.x, cp.y, cp.z, mc.level.getGameTime(), partial, maxDist);
+                BufferBuilder.RenderedBuffer rb = particleBuffer.end();
+                if (q > 0) {
+                    setupFxState();
+                    RenderSystem.enablePolygonOffset();
+                    RenderSystem.polygonOffset(-2f, -6f);
+                    BufferUploader.drawWithShader(rb);
+                    RenderSystem.polygonOffset(0f, 0f);
+                    RenderSystem.disablePolygonOffset();
+                } else {
+                    rb.release();
+                }
+            }
+        } finally {
+            restoreState();
+            endWorldSpace();
+        }
+    }
+
+    /** All particles in one sorted, premultiplied-alpha pass. */
+    public void renderParticles(RenderLevelStageEvent event) {
+        float partial = event.getPartialTick();
+        lights.clear();
+        for (ExplosionEffect e : effects) e.contributeLight(lights, partial);
+        if (particles.n == 0) return;
+        if (FxShaders.particle == null || !FxAtlas.ensureUploaded()) return;
+        Camera camera = event.getCamera();
+        Vec3 cp = camera.getPosition();
+        Vector3f right = new Vector3f(1f, 0f, 0f).rotate(camera.rotation());
+        Vector3f up = new Vector3f(0f, 1f, 0f).rotate(camera.rotation());
+        Vector3f fwd = camera.getLookVector();
+        float maxDist = Math.max(64f, FxSettings.simDistance * 2.5f);
+        beginWorldSpace(event.getPoseStack());
+        try {
+            particleBuffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+            int q = particles.render(particleBuffer, cp.x, cp.y, cp.z, right, up, fwd, partial, lights, maxDist);
+            BufferBuilder.RenderedBuffer rb = particleBuffer.end();
+            if (q > 0) {
+                setupFxState();
+                BufferUploader.drawWithShader(rb);
+            } else {
+                rb.release();
+            }
+        } finally {
+            restoreState();
+            endWorldSpace();
+        }
+    }
+
+    private static void setupFxState() {
+        RenderSystem.setShader(() -> FxShaders.particle);
+        RenderSystem.setShaderTexture(0, FxAtlas.LOCATION);
+        RenderSystem.enableBlend();
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+    }
+
+    private static void restoreState() {
+        RenderSystem.depthMask(true);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+    }
+}

@@ -1,0 +1,34 @@
+package com.d4v1dx.cataclysm.registry;
+
+import com.d4v1dx.cataclysm.CataclysmMod;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+/** All sounds are original, procedurally synthesised for CATACLYSM (see tools/gen_sounds.py). */
+public final class ModSounds {
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, CataclysmMod.MODID);
+
+    public static final RegistryObject<SoundEvent> EXPLOSION_NEAR = reg("explosion.near");
+    public static final RegistryObject<SoundEvent> EXPLOSION_FAR = reg("explosion.far");
+    public static final RegistryObject<SoundEvent> EXPLOSION_TAIL = reg("explosion.tail");
+    public static final RegistryObject<SoundEvent> SHOCKWAVE = reg("explosion.shockwave");
+    public static final RegistryObject<SoundEvent> DEBRIS_STONE = reg("debris.stone");
+    public static final RegistryObject<SoundEvent> DEBRIS_WOOD = reg("debris.wood");
+    public static final RegistryObject<SoundEvent> DEBRIS_GLASS = reg("debris.glass");
+    public static final RegistryObject<SoundEvent> DEBRIS_DIRT = reg("debris.dirt");
+    public static final RegistryObject<SoundEvent> DEBRIS_METAL = reg("debris.metal");
+    public static final RegistryObject<SoundEvent> RUBBLE = reg("debris.rubble");
+    public static final RegistryObject<SoundEvent> GLASS_SHATTER = reg("glass.shatter");
+    public static final RegistryObject<SoundEvent> FIRE_CRACKLE = reg("fire.crackle");
+    public static final RegistryObject<SoundEvent> STEAM_HISS = reg("steam.hiss");
+    public static final RegistryObject<SoundEvent> STRUCTURE_CREAK = reg("structure.creak");
+
+    private ModSounds() {
+    }
+
+    private static RegistryObject<SoundEvent> reg(String name) {
+        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(CataclysmMod.id(name)));
+    }
+}

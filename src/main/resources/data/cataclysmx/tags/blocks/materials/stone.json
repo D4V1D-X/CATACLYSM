@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:end_stone",
+    "minecraft:end_stone_bricks",
+    {
+      "id": "#forge:concrete",
+      "required": false
+    }
+  ]
+}
