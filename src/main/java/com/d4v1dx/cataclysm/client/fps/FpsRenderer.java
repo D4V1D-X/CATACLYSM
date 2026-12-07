@@ -61,6 +61,11 @@ public final class FpsRenderer {
             int mv = rig.muzzleVert;
             org.joml.Vector4f vp = new org.joml.Vector4f(sp0[mv * 3], sp0[mv * 3 + 1], sp0[mv * 3 + 2] + 0.04f, 1f);
             m.transform(vp);
+            // the hand is drawn with its own field of view: move the point so it lands on the same screen spot in the world
+            double fs = Math.tan(Math.toRadians(com.d4v1dx.cataclysm.client.ClientEvents.worldFov) * 0.5)
+                    / Math.tan(Math.toRadians(com.d4v1dx.cataclysm.client.ClientEvents.handFov) * 0.5);
+            vp.x *= (float) fs;
+            vp.y *= (float) fs;
             net.minecraft.client.Camera cam = mc.gameRenderer.getMainCamera();
             org.joml.Vector3f look = cam.getLookVector(), up = cam.getUpVector(), left = cam.getLeftVector();
             // view space: +x right, +y up, -z forward
@@ -74,7 +79,7 @@ public final class FpsRenderer {
             float[] sp = rig.skinPos[rig.muzzleMesh];
             int v = rig.muzzleVert;
             float x = sp[v * 3], y = sp[v * 3 + 1], z = sp[v * 3 + 2] + 0.05f;
-            float s = 0.13f * (0.75f + flash * 0.5f);
+            float s = 0.17f * (0.75f + flash * 0.5f);
             VertexConsumer vc = buffers.getBuffer(RenderType.eyes(FLASH));
             float a = Math.min(1f, flash * 1.4f);
             // two crossed quads around the muzzle so the flash reads from the camera's angle

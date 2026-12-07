@@ -86,7 +86,7 @@ public final class ClientSelfTest {
         if (g == 40) shot(ticks, "fps_idle.png");
         if (g == 50) {
             fire(mc);
-            shot(ticks + 1, "fps_fire.png");
+            shot(ticks, "fps_fire.png");
         }
         if (g == 62 || g == 70 || g == 78) fire(mc);
         if (g == 90) shot(ticks, "fps_after_shots.png");

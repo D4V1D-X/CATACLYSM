@@ -23,10 +23,12 @@ public final class FpsAnimator {
     public void fire(FpsRig rig) {
         start(rig.clip("Fire"));
         Minecraft mc = Minecraft.getInstance();
-        flashUntil = mc.level != null ? mc.level.getGameTime() + 2 : 0;
+        flashFrames = 3;
+        flashNanos = System.nanoTime();
     }
 
-    private long flashUntil;
+    private int flashFrames;
+    private long flashNanos;
 
     public void reload(FpsRig rig, boolean empty) {
         start(rig.clip(empty ? "Reload_full" : "Reload_easy"));
@@ -43,12 +45,16 @@ public final class FpsAnimator {
         cuesPlayed = 0;
     }
 
-    /** 1 while the muzzle flash is up (two game ticks, so it is visible at any frame rate). */
+    /**
+     * Muzzle flash strength for this frame (call once per rendered frame): shown for at least three frames and 40 ms,
+     * so it reads at any frame rate, full on the first frame and fading after.
+     */
     public float flash() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return 0f;
-        long now = mc.level.getGameTime();
-        return now < flashUntil ? (now == flashUntil - 2 ? 1f : 0.65f) : 0f;
+        long age = System.nanoTime() - flashNanos;
+        if (flashFrames <= 0 && age > 40_000_000L) return 0f;
+        float v = flashFrames == 3 ? 1f : flashFrames == 2 ? 0.75f : 0.45f;
+        if (flashFrames > 0) flashFrames--;
+        return v;
     }
 
     /** Advances time from the real clock and returns the blended pose (joints*12). */

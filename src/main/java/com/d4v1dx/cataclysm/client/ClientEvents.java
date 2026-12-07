@@ -78,7 +78,12 @@ public final class ClientEvents {
     public static void onFov(ViewportEvent.ComputeFov event) {
         ScreenEffects.onFov(event);
         BodyCam.onFov(event);
+        if (event.usedConfiguredFov()) worldFov = event.getFOV();
+        else handFov = event.getFOV();
     }
+
+    /** last field of view used for the world and for the first-person hand (they differ with bodycam / zoom) */
+    public static double worldFov = 70, handFov = 70;
 
     @SubscribeEvent
     public static void onFog(ViewportEvent.RenderFog event) {
