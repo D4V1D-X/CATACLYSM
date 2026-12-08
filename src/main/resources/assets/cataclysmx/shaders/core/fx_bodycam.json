@@ -1,0 +1,104 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "1",
+        "dstrgb": "0"
+    },
+    "vertex": "cataclysmx:fx_distort",
+    "fragment": "cataclysmx:fx_bodycam",
+    "attributes": [
+        "Position",
+        "UV0"
+    ],
+    "samplers": [
+        {
+            "name": "Sampler0"
+        },
+        {
+            "name": "Sampler1"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "Aspect",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "Time",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Fisheye",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.3
+            ]
+        },
+        {
+            "name": "Aberration",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.01
+            ]
+        },
+        {
+            "name": "Blur",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Grain",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.05
+            ]
+        },
+        {
+            "name": "Sharpen",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.5
+            ]
+        },
+        {
+            "name": "TexelSize",
+            "type": "float",
+            "count": 2,
+            "values": [
+                0.001,
+                0.001
+            ]
+        },
+        {
+            "name": "Vignette",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.6
+            ]
+        },
+        {
+            "name": "Exposure",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        }
+    ]
+}

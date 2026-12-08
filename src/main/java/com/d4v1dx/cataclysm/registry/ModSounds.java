@@ -35,6 +35,11 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> GUN_SLIDE = reg("gun.slide");
     public static final RegistryObject<SoundEvent> BULLET_IMPACT = reg("gun.bullet_impact");
     public static final RegistryObject<SoundEvent> GUN_RELOAD = reg("gun.reload");
+    public static final RegistryObject<SoundEvent> GUN_SELECT = reg("gun.select");
+    public static final RegistryObject<SoundEvent> GUN_DRAW = reg("gun.draw");
+    public static final RegistryObject<SoundEvent> GUN_AIM = reg("gun.aim");
+    public static final RegistryObject<SoundEvent> GUN_INSPECT = reg("gun.inspect");
+    public static final RegistryObject<SoundEvent> GUN_MELEE = reg("gun.melee");
     public static final RegistryObject<SoundEvent> BODYCAM_BEEP = reg("bodycam.beep");
     public static final RegistryObject<SoundEvent> STEP_CONCRETE = reg("footstep.concrete");
     public static final RegistryObject<SoundEvent> STEP_GENERIC = reg("footstep.generic");

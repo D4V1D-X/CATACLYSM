@@ -29,7 +29,7 @@ public final class CataclysmMod {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModSounds.SOUNDS.register(modBus);
         com.d4v1dx.cataclysm.registry.ModItems.ITEMS.register(modBus);
-        modBus.addListener(com.d4v1dx.cataclysm.registry.ModItems::addToTabs);
+        com.d4v1dx.cataclysm.registry.ModItems.TABS.register(modBus);
         CataclysmConfig.register();
         CataclysmNetwork.register();
         modBus.addListener(this::commonSetup);

@@ -34,11 +34,16 @@ import java.time.format.DateTimeFormatter;
 public final class BodyCam {
     public static final KeyMapping TOGGLE = new KeyMapping("key.cataclysmx.bodycam", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.cataclysmx");
     private static final ResourceLocation VIGNETTE = CataclysmMod.id("textures/gui/bodycam_vignette.png");
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss Z");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd 'T'HH:mm:ss'Z'");
     private static final RandomSource RANDOM = RandomSource.create();
 
     /** set by the self test to keep explosion screenshots clean */
     public static boolean forceOff;
+    public static final float FISHEYE = 0.34f;
+    private static float stepJolt, landJolt, lastStepPhase, blur, exposure = 1f, lastCamYaw, lastCamPitch;
+    private static long lastFrameNanos;
+    private static boolean wasGround = true;
+    private static double fallSpeed;
     private static boolean wasActive;
     private static int recTicks;
     private static float time, turnRoll, lastYaw, jolt, joltDir;
@@ -77,8 +82,18 @@ public final class BodyCam {
         time += 1f;
         float yawVel = Mth.wrapDegrees(p.getYRot() - lastYaw);
         lastYaw = p.getYRot();
-        turnRoll += (Mth.clamp(-yawVel * 0.18f, -4f, 4f) - turnRoll) * 0.18f;
+        turnRoll += (Mth.clamp(-yawVel * 0.22f, -5f, 5f) - turnRoll) * 0.16f;
         jolt *= 0.72f;
+        // hard landings slam the camera down
+        boolean g = p.onGround();
+        if (g && !wasGround && fallSpeed < -0.25) landJolt = Math.min(7f, (float) -fallSpeed * 9f);
+        wasGround = g;
+        fallSpeed = p.getDeltaMovement().y;
+        landJolt *= 0.8f;
+        // small-sensor auto exposure: gain up in the dark, down in bright light
+        int light = mc.level.getMaxLocalRawBrightness(p.blockPosition());
+        float target = 1.28f - 0.3f * (light / 15f);
+        exposure += (target - exposure) * 0.05f;
     }
 
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles e) {
@@ -91,19 +106,31 @@ public final class BodyCam {
         float bob = Mth.clamp(Mth.lerp(pt, p.oBob, p.bob) * 9f, 0f, 1.3f);
         double phase = walk * Math.PI;
         float sway = 1f + bob * 0.5f;
-        float pitch = (float) (Math.abs(Math.sin(phase)) * 1.4 * bob)
+        // heel strike: a sharp dip each time a foot lands
+        float strike = (float) Math.pow(1.0 - Math.abs(Math.sin(phase)), 8.0) * bob * (p.isSprinting() ? 1.6f : 1f);
+        float pitch = (float) (Math.abs(Math.sin(phase)) * 1.6 * bob) + strike * 1.1f + landJolt
                 + (Noise.value2(t * 0.045f, 1.3f, 801) - 0.5f) * 1.8f * sway
                 + (Noise.value2(t * 0.6f, 4.1f, 805) - 0.5f) * 0.18f
                 - jolt * 1.6f;
         float yaw = (float) (Math.sin(phase) * 0.7 * bob)
                 + (Noise.value2(t * 0.04f, 7.7f, 802) - 0.5f) * 2.2f * sway
                 + jolt * joltDir * 0.8f;
-        float roll = (float) (Math.sin(phase) * 1.9 * bob) + turnRoll
+        float roll = (float) (Math.sin(phase) * 2.3 * bob) + turnRoll + p.xxa * -1.2f
                 + (Noise.value2(t * 0.05f, 2.9f, 803) - 0.5f) * 2.0f * sway
                 + jolt * joltDir * 1.4f;
         e.setPitch(e.getPitch() + pitch);
         e.setYaw(e.getYaw() + yaw);
         e.setRoll(e.getRoll() + roll);
+        // angular speed of the camera drives the motion blur
+        long now = System.nanoTime();
+        float dt = lastFrameNanos == 0 ? 0.016f : Math.max(0.001f, (now - lastFrameNanos) / 1e9f);
+        lastFrameNanos = now;
+        float dy = Mth.wrapDegrees(e.getYaw() - lastCamYaw), dp = e.getPitch() - lastCamPitch;
+        lastCamYaw = e.getYaw();
+        lastCamPitch = e.getPitch();
+        float speed = (float) Math.sqrt(dy * dy + dp * dp) / dt;
+        float want = Mth.clamp((speed - 50f) / 500f, 0f, 0.6f);
+        blur += (want - blur) * 0.35f;
     }
 
     public static void onFov(ViewportEvent.ComputeFov e) {
@@ -116,27 +143,33 @@ public final class BodyCam {
         GuiGraphics g = e.getGuiGraphics();
         int w = g.guiWidth(), h = g.guiHeight();
         RenderSystem.enableBlend();
-        g.blit(VIGNETTE, 0, 0, w, h, 0f, 0f, 256, 256, 256, 256);
-        // sensor grain
-        for (int i = 0; i < 260; i++) {
-            int x = RANDOM.nextInt(w), y = RANDOM.nextInt(h);
-            int c = RANDOM.nextBoolean() ? 0x16FFFFFF : 0x1A000000;
-            g.fill(x, y, x + 1, y + 1, c);
+        if (!com.d4v1dx.cataclysm.client.render.BodyCamPost.active()) {
+            // fallback when the lens pass is unavailable (shader packs): vignette and grain on the HUD
+            g.blit(VIGNETTE, 0, 0, w, h, 0f, 0f, 256, 256, 256, 256);
+            for (int i = 0; i < 260; i++) {
+                int x = RANDOM.nextInt(w), y = RANDOM.nextInt(h);
+                g.fill(x, y, x + 1, y + 1, RANDOM.nextBoolean() ? 0x16FFFFFF : 0x1A000000);
+            }
         }
-        // overlay text
-        String stamp = ZonedDateTime.now().format(TIME);
-        boolean blink = (System.currentTimeMillis() / 600) % 2 == 0;
+        // evidence-camera style stamp, top right
+        String stamp = ZonedDateTime.now(java.time.ZoneOffset.UTC).format(TIME);
         int x = w - 8 - mc.font.width(stamp);
-        g.drawString(mc.font, stamp, x, 8, 0xFFF2F2F2, true);
-        String id = "BODYCAM  BC-" + String.format("%04d", Math.abs(mc.player.getUUID().hashCode()) % 10000);
-        g.drawString(mc.font, id, w - 8 - mc.font.width(id), 19, 0xFFDADADA, true);
-        if (blink) g.fill(10, 10, 16, 16, 0xFFE02020);
-        g.drawString(mc.font, "REC", 20, 9, 0xFFF2F2F2, true);
+        g.drawString(mc.font, stamp, x, 8, 0xFFF4F4F4, false);
+        String id = "BODY CAM  BC" + String.format("%05d", Math.abs(mc.player.getUUID().hashCode()) % 100000);
+        g.drawString(mc.font, id, w - 8 - mc.font.width(id), 18, 0xFFE6E6E6, false);
         RenderSystem.disableBlend();
     }
 
-    /** Fisheye strength for the distortion pass (0 when off). */
+    /** Fisheye for the world-only distortion pass: used only when the HUD (and with it the lens pass) is hidden. */
     public static float fisheye() {
-        return active() ? 0.2f : 0f;
+        return active() && Minecraft.getInstance().options.hideGui ? FISHEYE * 0.7f : 0f;
+    }
+
+    public static float motionBlur() {
+        return blur;
+    }
+
+    public static float exposure() {
+        return exposure;
     }
 }

@@ -78,36 +78,78 @@ public final class ClientSelfTest {
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
     }
 
-    private static void fire(Minecraft mc) {
-        if (mc.gameMode != null && mc.player != null) mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
-    }
-
     private static void gunPhase(Minecraft mc, long g) {
         if (g == 40) shot(ticks, "fps_idle.png");
         if (g == 50) {
-            fire(mc);
+            GunClient.pullTrigger();
             shot(ticks, "fps_fire.png");
         }
-        if (g == 62 || g == 70 || g == 78) fire(mc);
-        if (g == 90) shot(ticks, "fps_after_shots.png");
+        if (g == 60 || g == 68) GunClient.pullTrigger();
+        if (g == 80) GunClient.forceAim = true;
+        if (g == 96) shot(ticks, "fps_ads.png");
         if (g == 100) {
+            GunClient.pullTrigger();
+            shot(ticks, "fps_ads_fire.png");
+        }
+        if (g == 112) GunClient.forceAim = false;
+        if (g == 118) GunClient.forceSprint = true;
+        if (g == 130) shot(ticks, "fps_sprint.png");
+        if (g == 134) GunClient.forceSprint = false;
+        if (g == 144) GunClient.inspect();
+        if (g == 154) shot(ticks, "fps_inspect_left.png");
+        if (g == 178) shot(ticks, "fps_inspect_right.png");
+        if (g == 191) shot(ticks, "fps_inspect_presscheck.png");
+        if (g == 214) {
+            GunClient.melee();
+            shot(ticks + 4, "fps_melee.png");
+        }
+        if (g == 230) {
+            GunClient.switchFireMode();
+            shot(ticks + 3, "fps_firemode.png");
+        }
+        // burst mode: empty the magazine to see the slide lock
+        if (g == 244 || g == 254 || g == 264 || g == 274) GunClient.pullTrigger();
+        if (g == 290) shot(ticks, "fps_slide_lock.png");
+        if (g == 296) {
             GunClient.requestReload();
             shot(ticks + 22, "fps_reload_magout.png");
             shot(ticks + 50, "fps_reload_magin.png");
         }
-        if (g == 170) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
-        if (g == 180) shot(ticks, "third_person.png");
-        if (g == 186) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
-        if (g == 194) shot(ticks, "third_person_back.png");
-        if (g == 198) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-        if (g == 202) {
-            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
-            shot(ticks + 5, "inventory_icon.png");
+        if (g == 345) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        if (g == 352) shot(ticks, "third_person.png");
+        if (g == 356) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        if (g == 362) shot(ticks, "third_person_back.png");
+        if (g == 366) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        if (g == 368 && mc.getSingleplayerServer() != null) {
+            java.util.UUID id = mc.player.getUUID();
+            mc.getSingleplayerServer().execute(() -> {
+                var sp = mc.getSingleplayerServer().getPlayerList().getPlayer(id);
+                if (sp != null) sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            });
         }
-        if (g == 215) {
+        if (g == 378) {
+            try {
+                var screen = new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player,
+                        mc.player.connection.enabledFeatures(), mc.options.operatorItemsTab().get());
+                mc.setScreen(screen);
+                for (var m : screen.getClass().getDeclaredMethods()) {
+                    if (m.getReturnType() == void.class && m.getParameterCount() == 1
+                            && m.getParameterTypes()[0] == net.minecraft.world.item.CreativeModeTab.class) {
+                        m.setAccessible(true);
+                        m.invoke(screen, com.d4v1dx.cataclysm.registry.ModItems.TAB.get());
+                        CataclysmMod.LOGGER.info("[cataclysmx selftest] creative tab selected via {}", m.getName());
+                    }
+                }
+            } catch (Throwable t) {
+                CataclysmMod.LOGGER.error("[cataclysmx selftest] creative tab", t);
+            }
+            shot(ticks + 6, "creative_tab.png");
+        }
+        if (g == 392) {
             mc.setScreen(null);
-            CataclysmMod.LOGGER.info("[cataclysmx selftest] weapon phase done, pistol ammo {}",
-                    com.d4v1dx.cataclysm.item.PistolItem.ammo(mc.player.getMainHandItem()));
+            CataclysmMod.LOGGER.info("[cataclysmx selftest] weapon phase done, pistol ammo {}, mode {}",
+                    com.d4v1dx.cataclysm.item.PistolItem.ammo(mc.player.getMainHandItem()),
+                    com.d4v1dx.cataclysm.item.PistolItem.fireMode(mc.player.getMainHandItem()));
             gunDone = true;
         }
     }

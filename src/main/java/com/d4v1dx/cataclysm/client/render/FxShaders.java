@@ -11,6 +11,7 @@ import java.io.IOException;
 public final class FxShaders {
     public static ShaderInstance particle;
     public static ShaderInstance distort;
+    public static ShaderInstance bodycam;
 
     private FxShaders() {
     }
@@ -21,6 +22,8 @@ public final class FxShaders {
                     s -> particle = s);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), CataclysmMod.id("fx_distort"), DefaultVertexFormat.POSITION_TEX),
                     s -> distort = s);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), CataclysmMod.id("fx_bodycam"), DefaultVertexFormat.POSITION_TEX),
+                    s -> bodycam = s);
         } catch (IOException e) {
             CataclysmMod.LOGGER.error("CATACLYSM failed to load shaders", e);
         }

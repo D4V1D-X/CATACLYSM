@@ -3,45 +3,239 @@ package com.d4v1dx.cataclysm.client;
 import com.d4v1dx.cataclysm.client.fps.FpsAnimator;
 import com.d4v1dx.cataclysm.client.fps.FpsRenderer;
 import com.d4v1dx.cataclysm.client.fps.FpsRig;
+import com.d4v1dx.cataclysm.client.fps.GunMotion;
 import com.d4v1dx.cataclysm.client.fx.FastRand;
 import com.d4v1dx.cataclysm.client.fx.FxEngine;
 import com.d4v1dx.cataclysm.client.fx.Particles;
 import com.d4v1dx.cataclysm.client.render.FxAtlas;
+import com.d4v1dx.cataclysm.client.sound.FxSounds;
 import com.d4v1dx.cataclysm.item.PistolItem;
 import com.d4v1dx.cataclysm.material.MaterialRegistry;
 import com.d4v1dx.cataclysm.network.CataclysmNetwork;
+import com.d4v1dx.cataclysm.network.GunActionPacket;
 import com.d4v1dx.cataclysm.network.ReloadPacket;
 import com.d4v1dx.cataclysm.network.ShotFxPacket;
 import com.d4v1dx.cataclysm.registry.ModItems;
+import com.d4v1dx.cataclysm.registry.ModSounds;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import org.lwjgl.glfw.GLFW;
 
-/** Client side of the guns: recoil, local animation, reload key, shot effects and the ammo counter. */
+/**
+ * Client side of the guns with TaCZ-style controls: left click fires (semi or 3-round burst), right click aims down
+ * sights (hold), R reloads, G switches fire mode, H inspects, V pistol-whips. Shots are predicted locally (recoil,
+ * animation, flash) and validated by the server. Also the shot effects for everyone and the ammo HUD.
+ */
 public final class GunClient {
     public static final KeyMapping RELOAD = new KeyMapping("key.cataclysmx.reload", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.cataclysmx");
+    public static final KeyMapping FIRE_MODE = new KeyMapping("key.cataclysmx.fire_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.cataclysmx");
+    public static final KeyMapping INSPECT = new KeyMapping("key.cataclysmx.inspect", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.cataclysmx");
+    public static final KeyMapping MELEE = new KeyMapping("key.cataclysmx.melee", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.cataclysmx");
     private static final FastRand RAND = new FastRand(0x6A11);
 
+    /** self test: hold the aim / queue shots without real input */
+    public static boolean forceAim, forceSprint;
+    private static boolean aiming;
+    private static int clicks;
+    private static long clickTime, lastShot, lastHeldSlot = -1;
+    private static int burstLeft;
+    private static boolean heldGun;
+    private static long reloadStartedMs;
+
     private GunClient() {
+    }
+
+    public static boolean aiming() {
+        return aiming;
+    }
+
+    private static boolean holdingGun(Player p) {
+        return p != null && p.getMainHandItem().getItem() instanceof PistolItem;
+    }
+
+    /** Slide stays back after the last round until the empty reload releases it. */
+    public static boolean slideLocked() {
+        Player p = Minecraft.getInstance().player;
+        if (!holdingGun(p)) return false;
+        if (FpsAnimator.INSTANCE.playingFullReload()) return false;
+        if (System.currentTimeMillis() - reloadStartedMs < 2500) return false;
+        return PistolItem.ammo(p.getMainHandItem()) == 0;
+    }
+
+    private static void play(SoundEvent s, float vol) {
+        Player p = Minecraft.getInstance().player;
+        if (p != null) FxSounds.playAt(s, p.getX(), p.getEyeY(), p.getZ(), vol, 0.96f + RAND.f() * 0.08f);
+    }
+
+    // ---------------- input ----------------
+
+    /** Client tick START, before vanilla handles key presses: take the clicks so vanilla never attacks or uses. */
+    public static void preTick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!holdingGun(mc.player) || mc.screen != null) return;
+        while (mc.options.keyAttack.consumeClick()) {
+            clicks++;
+            clickTime = System.currentTimeMillis();
+        }
+        while (mc.options.keyUse.consumeClick()) {
+            // right click is aim (polled every frame)
+        }
+    }
+
+    /** Vanilla still tries to break blocks / use items while the buttons are held: cancel that, no arm swing. */
+    public static void onInteraction(InputEvent.InteractionKeyMappingTriggered e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (e.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && holdingGun(mc.player) && (e.isAttack() || e.isUseItem())) {
+            e.setCanceled(true);
+            e.setSwingHand(false);
+        }
+    }
+
+    public static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        Player p = mc.player;
+        while (RELOAD.consumeClick()) requestReload();
+        while (FIRE_MODE.consumeClick()) switchFireMode();
+        while (INSPECT.consumeClick()) inspect();
+        while (MELEE.consumeClick()) melee();
+        if (p == null) return;
+        if (holdingGun(p) && GunMotion.INSTANCE.meleeImpact()) CataclysmNetwork.CHANNEL.sendToServer(new GunActionPacket(GunActionPacket.MELEE));
+    }
+
+    /** Every rendered frame: draw detection, aiming and the trigger (frame timing gives exact fire rates). */
+    public static void frame() {
+        Minecraft mc = Minecraft.getInstance();
+        Player p = mc.player;
+        if (p == null || mc.level == null) return;
+        boolean holding = holdingGun(p);
+        int slot = p.getInventory().selected;
+        if (holding && (!heldGun || slot != lastHeldSlot)) {
+            GunMotion.INSTANCE.startDraw();
+            FpsAnimator.INSTANCE.cancelReload();
+            play(ModSounds.GUN_DRAW.get(), 0.7f);
+            burstLeft = 0;
+            clicks = 0;
+        }
+        heldGun = holding;
+        lastHeldSlot = slot;
+        if (!holding) {
+            setAiming(false);
+            clicks = 0;
+            burstLeft = 0;
+            return;
+        }
+        ItemStack stack = p.getMainHandItem();
+        boolean reloading = FpsAnimator.INSTANCE.busyReloading();
+        boolean free = mc.screen == null && !mc.isPaused();
+        boolean wantAim = free && (mc.options.keyUse.isDown() || forceAim) && !reloading && !GunMotion.INSTANCE.busy();
+        if (wantAim && p.isSprinting()) p.setSprinting(false);
+        setAiming(wantAim);
+
+        long now = System.currentTimeMillis();
+        if (clicks > 0 && now - clickTime > 250) clicks = 0; // a click that could not fire in time is dropped
+        if (!free || reloading) {
+            burstLeft = 0;
+            return;
+        }
+        if (clicks > 0 && p.isSprinting()) p.setSprinting(false); // firing breaks the sprint, the gun comes up first
+        if (GunMotion.INSTANCE.blocksFire()) return;
+        int mode = PistolItem.fireMode(stack);
+        if (mode == PistolItem.BURST) {
+            if (clicks > 0 && burstLeft == 0 && now - lastShot >= PistolItem.BURST_PAUSE_MS) {
+                clicks = 0;
+                burstLeft = 3;
+            }
+            if (burstLeft > 0 && now - lastShot >= PistolItem.BURST_INTERVAL_MS) {
+                burstLeft--;
+                if (!shoot(p, stack)) burstLeft = 0;
+            }
+        } else if (clicks > 0 && now - lastShot >= PistolItem.SEMI_INTERVAL_MS) {
+            clicks = 0;
+            shoot(p, stack);
+        }
+    }
+
+    private static void setAiming(boolean on) {
+        if (on == aiming) return;
+        aiming = on;
+        if (on) play(ModSounds.GUN_AIM.get(), 0.35f);
+        if (Minecraft.getInstance().getConnection() != null) {
+            CataclysmNetwork.CHANNEL.sendToServer(new GunActionPacket(on ? GunActionPacket.AIM_ON : GunActionPacket.AIM_OFF));
+        }
+    }
+
+    /** Fires one round (predicted locally); returns false on an empty gun. */
+    private static boolean shoot(Player p, ItemStack stack) {
+        lastShot = System.currentTimeMillis();
+        int ammo = PistolItem.ammo(stack);
+        if (ammo <= 0) {
+            GunMotion.INSTANCE.onDry();
+            play(ModSounds.GUN_DRY.get(), 0.8f);
+            CataclysmNetwork.CHANNEL.sendToServer(new GunActionPacket(GunActionPacket.DRY));
+            return false;
+        }
+        PistolItem.setAmmo(stack, ammo - 1); // the server's copy follows
+        CataclysmNetwork.CHANNEL.sendToServer(new GunActionPacket(GunActionPacket.FIRE));
+        onLocalFire(p);
+        return true;
+    }
+
+    /** Self test hook: one trigger pull. */
+    public static void pullTrigger() {
+        clicks++;
+        clickTime = System.currentTimeMillis();
+    }
+
+    public static void switchFireMode() {
+        Player p = Minecraft.getInstance().player;
+        if (!holdingGun(p) || FpsAnimator.INSTANCE.busyReloading()) return;
+        ItemStack s = p.getMainHandItem();
+        int m = (PistolItem.fireMode(s) + 1) % PistolItem.MODE_NAMES.length;
+        PistolItem.setFireMode(s, m);
+        GunMotion.INSTANCE.startModeSwitch();
+        play(ModSounds.GUN_SELECT.get(), 0.6f);
+        p.displayClientMessage(net.minecraft.network.chat.Component.literal(PistolItem.MODE_NAMES[m]).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        burstLeft = 0;
+        CataclysmNetwork.CHANNEL.sendToServer(new GunActionPacket(GunActionPacket.FIRE_MODE));
+    }
+
+    public static void inspect() {
+        Player p = Minecraft.getInstance().player;
+        if (!holdingGun(p) || FpsAnimator.INSTANCE.busyReloading() || aiming || GunMotion.INSTANCE.busy()) return;
+        GunMotion.INSTANCE.startInspect();
+        play(ModSounds.GUN_INSPECT.get(), 0.6f);
+    }
+
+    public static void melee() {
+        Player p = Minecraft.getInstance().player;
+        if (!holdingGun(p) || FpsAnimator.INSTANCE.busyReloading()) return;
+        if (GunMotion.INSTANCE.startMelee()) play(ModSounds.GUN_MELEE.get(), 0.7f);
     }
 
     public static void onLocalFire(Player player) {
         FpsRig rig = FpsRig.get(FpsRenderer.PISTOL_RIG);
         if (rig != null) FpsAnimator.INSTANCE.fire(rig);
-        // recoil: muzzle climb with a little random drift
-        player.setXRot(player.getXRot() - (1.6f + RAND.f() * 0.8f));
-        player.setYRot(player.getYRot() + RAND.s() * 0.5f);
+        GunMotion.INSTANCE.onFire(aiming);
+        // camera recoil: muzzle climb with a little random drift (less when aiming)
+        float k = aiming ? 0.7f : 1f;
+        player.setXRot(player.getXRot() - (1.6f + RAND.f() * 0.8f) * k);
+        player.setYRot(player.getYRot() + RAND.s() * 0.5f * k);
         ScreenEffects.addTrauma(0.06f);
         BodyCam.onShot();
         Minecraft mc = Minecraft.getInstance();
@@ -63,35 +257,51 @@ public final class GunClient {
         ScreenEffects.addFlash(0.05f, true);
     }
 
-    public static void tick() {
-        Minecraft mc = Minecraft.getInstance();
-        while (RELOAD.consumeClick()) requestReload();
-        Player p = mc.player;
-        if (p == null) return;
-        ItemStack s = p.getMainHandItem();
-        // empty magazine: reload automatically when trying to fire
-        if (s.getItem() instanceof PistolItem && PistolItem.ammo(s) == 0 && mc.options.keyUse.isDown() && !FpsAnimator.INSTANCE.busyReloading()) {
-            requestReload();
-        }
-    }
-
     public static void requestReload() {
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
-        if (p == null) return;
+        if (!holdingGun(p)) return;
         ItemStack s = p.getMainHandItem();
-        if (!(s.getItem() instanceof PistolItem)) return;
         int ammo = PistolItem.ammo(s);
-        if (ammo >= PistolItem.MAG || FpsAnimator.INSTANCE.busyReloading()) return;
+        if (ammo >= PistolItem.MAG + 1 || FpsAnimator.INSTANCE.busyReloading() || GunMotion.INSTANCE.drawing()) return;
         boolean hasAmmo = p.getAbilities().instabuild || p.getInventory().contains(new ItemStack(ModItems.PISTOL_AMMO.get()));
         if (!hasAmmo) {
             CataclysmNetwork.CHANNEL.sendToServer(new ReloadPacket()); // server shows "No 9mm Rounds"
             return;
         }
+        GunMotion.INSTANCE.cancelInspect();
+        burstLeft = 0;
         FpsRig rig = FpsRig.get(FpsRenderer.PISTOL_RIG);
         if (rig != null) FpsAnimator.INSTANCE.reload(rig, ammo == 0);
-        com.d4v1dx.cataclysm.client.sound.FxSounds.playAt(com.d4v1dx.cataclysm.registry.ModSounds.GUN_RELOAD.get(), p.getX(), p.getEyeY(), p.getZ(), 1f, 1f);
+        reloadStartedMs = System.currentTimeMillis();
+        FxSounds.playAt(ModSounds.GUN_RELOAD.get(), p.getX(), p.getEyeY(), p.getZ(), 1f, 1f);
         CataclysmNetwork.CHANNEL.sendToServer(new ReloadPacket());
+    }
+
+    /** Aiming slows you down and nobody sprints straight out of a shot. */
+    public static void onMovementInput(MovementInputUpdateEvent e) {
+        if (!holdingGun(e.getEntity())) return;
+        var in = e.getInput();
+        if (aiming) {
+            in.forwardImpulse *= 0.55f;
+            in.leftImpulse *= 0.55f;
+        } else if (System.currentTimeMillis() - lastShot < 300) {
+            in.forwardImpulse = Math.min(in.forwardImpulse, 0.79f); // below the sprint threshold
+        }
+    }
+
+    /** Zoom while aiming down sights (world only; the gun keeps its own field of view). */
+    public static void onFov(net.minecraftforge.client.event.ViewportEvent.ComputeFov e) {
+        if (!e.usedConfiguredFov()) return;
+        float a = GunMotion.INSTANCE.aim;
+        if (a > 0f && holdingGun(Minecraft.getInstance().player)) e.setFOV(e.getFOV() * (1.0 - 0.18 * a * a * (3 - 2 * a)));
+    }
+
+    /** No crosshair while aiming or on the bodycam: you aim with the sights (or by feel), like TaCZ / Bodycam. */
+    public static void onOverlay(RenderGuiOverlayEvent.Pre e) {
+        if (!e.getOverlay().id().equals(VanillaGuiOverlay.CROSSHAIR.id())) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (holdingGun(mc.player) && (GunMotion.INSTANCE.aim > 0.05f || BodyCam.active() || GunMotion.INSTANCE.sprint > 0.3f)) e.setCanceled(true);
     }
 
     public static void onShot(ShotFxPacket pkt) {
@@ -153,7 +363,7 @@ public final class GunClient {
         }
     }
 
-    /** Ammo counter, bottom right, while holding a gun. */
+    /** Ammo counter, bottom right, while holding a gun: magazine, reserve, fire mode. */
     public static void renderHud(RenderGuiEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
@@ -166,15 +376,20 @@ public final class GunClient {
         String mag = String.valueOf(ammo);
         String res = mc.player.getAbilities().instabuild ? "∞" : String.valueOf(reserve);
         int w = g.guiWidth(), h = g.guiHeight();
-        int x = w - 92, y = h - 40;
-        g.fill(x - 4, y - 4, w - 6, h - 10, 0x90101010);
+        int x = w - 96, y = h - 42;
+        g.fillGradient(x - 8, y - 6, w - 4, h - 8, 0x00101010, 0x90101010);
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
         g.pose().scale(2f, 2f, 1f);
-        g.drawString(mc.font, mag, 0, 0, ammo == 0 ? 0xFFFF4040 : 0xFFFFFFFF, true);
+        g.drawString(mc.font, mag, 0, 0, ammo == 0 ? 0xFFFF4040 : ammo <= 3 ? 0xFFFFB040 : 0xFFFFFFFF, true);
         g.pose().popPose();
         g.drawString(mc.font, "/ " + res, x + 6 + mc.font.width(mag) * 2, y + 7, 0xFFB0B0B0, true);
+        String mode = PistolItem.MODE_NAMES[PistolItem.fireMode(s)];
+        g.drawString(mc.font, mode, w - 10 - mc.font.width(mode), y + 7, 0xFFE0B040, true);
         String label = FpsAnimator.INSTANCE.busyReloading() ? "RELOADING" : ammo == 0 ? "RELOAD [R]" : "M9";
-        g.drawString(mc.font, label, x, y + 19, ammo == 0 ? 0xFFFF6040 : 0xFFE0B040, true);
+        g.drawString(mc.font, label, x, y + 19, ammo == 0 ? 0xFFFF6040 : 0xFFD0D0D0, true);
+        // rounds as pips
+        int px = x + mc.font.width(label) + 6;
+        for (int i = 0; i < Math.min(13, ammo); i++) g.fill(px + i * 3, y + 20, px + i * 3 + 2, y + 26, i == 12 ? 0xFFE0B040 : 0xFFE8E8E8);
     }
 }

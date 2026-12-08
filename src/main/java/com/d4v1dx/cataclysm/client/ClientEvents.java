@@ -32,7 +32,10 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+        if (event.phase == TickEvent.Phase.START) {
+            GunClient.preTick();
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         while (ClientBootstrap.OPEN_SETTINGS.consumeClick()) {
             mc.setScreen(new CataclysmConfigScreen(mc.screen));
@@ -48,6 +51,7 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onRenderTick(TickEvent.RenderTickEvent event) {
+        if (event.phase == TickEvent.Phase.START) GunClient.frame();
         if (event.phase == TickEvent.Phase.END) ClientSelfTest.onFrame();
     }
 
@@ -78,6 +82,7 @@ public final class ClientEvents {
     public static void onFov(ViewportEvent.ComputeFov event) {
         ScreenEffects.onFov(event);
         BodyCam.onFov(event);
+        GunClient.onFov(event);
         if (event.usedConfiguredFov()) worldFov = event.getFOV();
         else handFov = event.getFOV();
     }
@@ -93,6 +98,26 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
         ScreenEffects.onFogColor(event);
+    }
+
+    @SubscribeEvent
+    public static void onInteraction(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+        GunClient.onInteraction(event);
+    }
+
+    @SubscribeEvent
+    public static void onMovementInput(net.minecraftforge.client.event.MovementInputUpdateEvent event) {
+        GunClient.onMovementInput(event);
+    }
+
+    @SubscribeEvent
+    public static void onOverlay(net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre event) {
+        GunClient.onOverlay(event);
+    }
+
+    @SubscribeEvent
+    public static void onGuiPre(RenderGuiEvent.Pre event) {
+        com.d4v1dx.cataclysm.client.render.BodyCamPost.render();
     }
 
     @SubscribeEvent

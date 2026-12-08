@@ -296,8 +296,42 @@ def bullet_impact(seed):
     return x
 
 
+def gun_handling(kind, seed=1):
+    # foley for weapon handling: fire-selector clicks, draw from holster, aim cloth rustle, inspect, melee swing
+    d = {'select': 0.25, 'draw': 0.6, 'aim': 0.3, 'inspect': 1.6, 'melee': 0.45}[kind]
+    tt = t(d)
+    out = np.zeros_like(tt)
+    def click(at, f, dec, amp):
+        c = bp(noise(0.05), f * 0.6, min(f * 1.6, 18000)) * env(0.05, 0.0002, dec) * amp
+        place(out, c, at)
+    def rustle(at, dur, amp, lo=400, hi=4000):
+        r = bp(noise(dur), lo, hi) * np.sin(np.pi * np.clip(t(dur) / dur, 0, 1)) ** 2 * amp
+        r *= 0.6 + 0.4 * np.abs(lp(noise(dur), 30))
+        place(out, r, at)
+    if kind == 'select':
+        click(0.0, 4200, 0.004, 0.9); click(0.07, 2600, 0.008, 0.7)
+    elif kind == 'draw':
+        rustle(0.0, 0.32, 0.5, 300, 3000)
+        click(0.26, 2400, 0.012, 0.6); click(0.34, 4000, 0.006, 0.45)
+    elif kind == 'aim':
+        rustle(0.0, 0.22, 0.6, 500, 5000)
+        click(0.17, 1800, 0.01, 0.15)
+    elif kind == 'inspect':
+        rustle(0.0, 0.45, 0.45); rustle(0.75, 0.4, 0.4)
+        click(0.42, 3000, 0.008, 0.5); click(1.05, 2600, 0.01, 0.55)
+        click(1.18, 3400, 0.006, 0.45); rustle(1.2, 0.35, 0.3)
+    else:
+        f = 900 + 500 * np.sin(np.pi * np.clip(tt / 0.25, 0, 1))
+        sw = bp(noise(d), 250, 2200) * np.sin(np.pi * np.clip(tt / 0.28, 0, 1)) ** 3
+        out += sw * 0.8 + np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.02 * np.sin(np.pi * np.clip(tt / 0.28, 0, 1)) ** 3
+    return out
+
+
 if __name__ == '__main__':
     import sys
+    if len(sys.argv) > 1 and sys.argv[1] == 'handling':
+        for k in ['select', 'draw', 'aim', 'inspect', 'melee']: write(f'gun/{k}1', gun_handling(k))
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == 'gun':
         for i in range(1, 4): write(f'gun/fire{i}', gun_fire(i))
         for k in ['dry', 'out', 'in', 'slide']: write(f'gun/{k}1', gun_click(k))

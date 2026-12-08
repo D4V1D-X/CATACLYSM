@@ -540,5 +540,50 @@
         "volume": 1.0
       }
     ]
+  },
+  "gun.select": {
+    "subtitle": "subtitles.cataclysmx.fire_mode",
+    "sounds": [
+      {
+        "name": "cataclysmx:gun/select1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "gun.draw": {
+    "subtitle": "subtitles.cataclysmx.draw",
+    "sounds": [
+      {
+        "name": "cataclysmx:gun/draw1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "gun.aim": {
+    "subtitle": "subtitles.cataclysmx.aim",
+    "sounds": [
+      {
+        "name": "cataclysmx:gun/aim1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "gun.inspect": {
+    "subtitle": "subtitles.cataclysmx.inspect",
+    "sounds": [
+      {
+        "name": "cataclysmx:gun/inspect1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "gun.melee": {
+    "subtitle": "subtitles.cataclysmx.melee",
+    "sounds": [
+      {
+        "name": "cataclysmx:gun/melee1",
+        "attenuation_distance": 10
+      }
+    ]
   }
 }

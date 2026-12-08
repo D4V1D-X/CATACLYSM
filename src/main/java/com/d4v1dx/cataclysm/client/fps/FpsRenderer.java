@@ -39,12 +39,15 @@ public final class FpsRenderer {
         if (rig == null) return; // fall back to vanilla rendering
         event.setCanceled(true);
 
+        float pt = event.getPartialTick();
         float[] pose = FpsAnimator.INSTANCE.update(rig, mc.player);
+        GunMotion.INSTANCE.update(mc.player, pt, com.d4v1dx.cataclysm.client.GunClient.aiming(), FpsAnimator.INSTANCE.busyReloading());
+        GunMotion.INSTANCE.modifyPose(pose, rig, com.d4v1dx.cataclysm.client.GunClient.slideLocked());
         rig.skin(pose);
 
         PoseStack ps = event.getPoseStack();
         ps.pushPose();
-        ps.translate(0, -event.getEquipProgress() * 0.6f, 0);
+        GunMotion.INSTANCE.apply(ps, rig, mc.player, pt);
         ps.translate(OFFSET_X, OFFSET_Y, OFFSET_Z);
         ps.mulPose(Axis.YP.rotationDegrees(180f));
         PoseStack.Pose last = ps.last();

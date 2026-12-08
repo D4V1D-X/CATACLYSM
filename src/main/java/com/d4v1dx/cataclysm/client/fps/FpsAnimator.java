@@ -34,6 +34,14 @@ public final class FpsAnimator {
         start(rig.clip(empty ? "Reload_full" : "Reload_easy"));
     }
 
+    public boolean playingFullReload() {
+        return action != null && action.name().endsWith("Reload_full") && actionTime < action.duration();
+    }
+
+    public void cancelReload() {
+        if (action != null && action.name().contains("Reload")) action = null;
+    }
+
     public boolean busyReloading() {
         return action != null && action.name().contains("Reload") && actionTime < action.duration();
     }
@@ -71,6 +79,7 @@ public final class FpsAnimator {
         }
         float speed = (float) player.getDeltaMovement().horizontalDistance();
         float targetWalk = player.onGround() && speed > 0.03f ? Math.min(1f, speed / 0.12f) : 0f;
+        targetWalk *= 1f - 0.75f * GunMotion.INSTANCE.aim - 0.6f * GunMotion.INSTANCE.sprint; // aiming steadies, sprint uses its own pose
         walkWeight += (targetWalk - walkWeight) * Math.min(1f, dt * 6f);
         baseTime += dt * (0.8f + 0.6f * walkWeight);
 

@@ -24,5 +24,14 @@
   "item.cataclysmx.pistol_ammo": "9mm Rounds",
   "key.cataclysmx.reload": "Reload",
   "subtitles.cataclysmx.bodycam": "Bodycam beeps",
-  "key.cataclysmx.bodycam": "Toggle bodycam"
+  "key.cataclysmx.bodycam": "Toggle bodycam",
+  "subtitles.cataclysmx.fire_mode": "Fire mode switched",
+  "subtitles.cataclysmx.draw": "Gun drawn",
+  "subtitles.cataclysmx.aim": "Gun raised",
+  "subtitles.cataclysmx.inspect": "Gun inspected",
+  "subtitles.cataclysmx.melee": "Gun swung",
+  "key.cataclysmx.fire_mode": "Switch fire mode",
+  "key.cataclysmx.inspect": "Inspect weapon",
+  "key.cataclysmx.melee": "Weapon melee",
+  "itemGroup.cataclysmx": "CATACLYSM"
 }

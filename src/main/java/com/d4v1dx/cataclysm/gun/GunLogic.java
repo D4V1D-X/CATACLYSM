@@ -32,7 +32,81 @@ public final class GunLogic {
     public static final double RANGE = 128;
     public static final float DAMAGE = 7f;
 
+    private static final java.util.Map<java.util.UUID, float[]> BUCKET = new java.util.HashMap<>(); // tokens, last tick
+    private static final java.util.Set<java.util.UUID> AIMING = new java.util.HashSet<>();
+    private static final java.util.Map<java.util.UUID, Long> LAST_MELEE = new java.util.HashMap<>();
+
     private GunLogic() {
+    }
+
+    public static boolean isAiming(ServerPlayer p) {
+        return AIMING.contains(p.getUUID());
+    }
+
+    /** Input from the client; every action is checked here (held item, reload state, rate of fire, ammo). */
+    public static void handle(ServerPlayer p, byte action) {
+        ItemStack stack = p.getMainHandItem();
+        if (!(stack.getItem() instanceof PistolItem) || p.isSpectator()) {
+            AIMING.remove(p.getUUID());
+            return;
+        }
+        ServerLevel level = p.serverLevel();
+        switch (action) {
+            case com.d4v1dx.cataclysm.network.GunActionPacket.FIRE -> {
+                if (PistolItem.isReloading(stack, level) || !takeToken(p, level.getGameTime())) return;
+                if (PistolItem.ammo(stack) <= 0) {
+                    level.playSound(p, p.getX(), p.getEyeY(), p.getZ(), ModSounds.GUN_DRY.get(), SoundSource.PLAYERS, 0.8f, 1f);
+                    return;
+                }
+                p.setSprinting(false);
+                fire(p, stack);
+            }
+            case com.d4v1dx.cataclysm.network.GunActionPacket.DRY ->
+                    level.playSound(p, p.getX(), p.getEyeY(), p.getZ(), ModSounds.GUN_DRY.get(), SoundSource.PLAYERS, 0.8f, 1f);
+            case com.d4v1dx.cataclysm.network.GunActionPacket.AIM_ON -> AIMING.add(p.getUUID());
+            case com.d4v1dx.cataclysm.network.GunActionPacket.AIM_OFF -> AIMING.remove(p.getUUID());
+            case com.d4v1dx.cataclysm.network.GunActionPacket.FIRE_MODE -> {
+                PistolItem.setFireMode(stack, (PistolItem.fireMode(stack) + 1) % PistolItem.MODE_NAMES.length);
+                level.playSound(p, p.getX(), p.getEyeY(), p.getZ(), ModSounds.GUN_SELECT.get(), SoundSource.PLAYERS, 0.6f, 1f);
+            }
+            case com.d4v1dx.cataclysm.network.GunActionPacket.MELEE -> melee(p);
+            default -> {
+            }
+        }
+    }
+
+    /** Rate limit: about 15 shots a second sustained (bursts), a few in hand for network jitter. */
+    private static boolean takeToken(ServerPlayer p, long tick) {
+        float[] b = BUCKET.computeIfAbsent(p.getUUID(), k -> new float[]{3f, tick});
+        b[0] = Math.min(3f, b[0] + (tick - (long) b[1]) * 0.8f);
+        b[1] = tick;
+        if (b[0] < 1f) return false;
+        b[0] -= 1f;
+        return true;
+    }
+
+    /** Pistol whip: short reach, knockback, a little damage. */
+    public static void melee(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        long now = level.getGameTime();
+        Long last = LAST_MELEE.get(p.getUUID());
+        if (last != null && now - last < 10) return;
+        LAST_MELEE.put(p.getUUID(), now);
+        level.playSound(p, p.getX(), p.getEyeY(), p.getZ(), ModSounds.GUN_MELEE.get(), SoundSource.PLAYERS, 0.7f, 1f);
+        Vec3 eye = p.getEyePosition();
+        Vec3 look = p.getLookAngle();
+        double reach = 2.8;
+        Vec3 end = eye.add(look.scale(reach));
+        BlockHitResult bh = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+        Vec3 lim = bh.getType() != HitResult.Type.MISS ? bh.getLocation() : end;
+        EntityHitResult eh = ProjectileUtil.getEntityHitResult(level, p, eye, lim, p.getBoundingBox().expandTowards(look.scale(reach)).inflate(1.0),
+                e -> !e.isSpectator() && e.isPickable() && e != p);
+        if (eh != null) {
+            Entity target = eh.getEntity();
+            target.hurt(p.damageSources().playerAttack(p), 4.5f);
+            if (target instanceof LivingEntity le) le.knockback(0.55, -look.x, -look.z);
+            level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.8f, 0.9f);
+        }
     }
 
     public static void fire(ServerPlayer p, ItemStack stack) {
@@ -41,7 +115,8 @@ public final class GunLogic {
         Vec3 eye = p.getEyePosition();
         Vec3 look = p.getLookAngle();
         boolean moving = p.getDeltaMovement().horizontalDistanceSqr() > 0.003;
-        double spread = (p.isCrouching() ? 0.004 : 0.01) + (moving ? 0.012 : 0) + (p.onGround() ? 0 : 0.03);
+        boolean aim = isAiming(p);
+        double spread = (aim ? 0.0025 : 0.012) * (p.isCrouching() ? 0.6 : 1.0) + (moving ? (aim ? 0.006 : 0.014) : 0) + (p.onGround() ? 0 : 0.03);
         look = look.add(p.getRandom().nextGaussian() * spread, p.getRandom().nextGaussian() * spread, p.getRandom().nextGaussian() * spread).normalize();
         Vec3 end = eye.add(look.scale(RANGE));
         BlockHitResult bh = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
@@ -99,7 +174,7 @@ public final class GunLogic {
         if (!(stack.getItem() instanceof PistolItem)) return;
         ServerLevel level = p.serverLevel();
         int ammo = PistolItem.ammo(stack);
-        if (ammo >= PistolItem.MAG || PistolItem.isReloading(stack, level)) return;
+        if (ammo >= PistolItem.MAG + 1 || PistolItem.isReloading(stack, level)) return;
         if (!p.getAbilities().instabuild && countAmmo(p) <= 0) {
             p.displayClientMessage(Component.literal("No 9mm Rounds").withStyle(ChatFormatting.RED), true);
             return;
@@ -112,10 +187,12 @@ public final class GunLogic {
 
     public static void finishReload(ServerPlayer p, ItemStack stack) {
         stack.getOrCreateTag().remove("ReloadEnd");
-        int need = PistolItem.MAG - PistolItem.ammo(stack);
+        // tactical reload keeps the round in the chamber: 12 + 1
+        int full = PistolItem.ammo(stack) > 0 ? PistolItem.MAG + 1 : PistolItem.MAG;
+        int need = full - PistolItem.ammo(stack);
         if (need <= 0) return;
         if (p.getAbilities().instabuild) {
-            PistolItem.setAmmo(stack, PistolItem.MAG);
+            PistolItem.setAmmo(stack, full);
             return;
         }
         int taken = 0;
