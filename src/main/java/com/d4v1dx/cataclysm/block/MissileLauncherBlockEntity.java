@@ -117,7 +117,7 @@ public class MissileLauncherBlockEntity extends BlockEntity implements MenuProvi
                 ? sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, targetX, targetZ)
                 : worldPosition.getY();
         MissileEntity m = new MissileEntity(sl, start, new Vec3(targetX + 0.5, ty, targetZ + 0.5), mi.kind);
-        sl.addFreshEntity(m);
+        com.d4v1dx.cataclysm.missile.MissileManager.launch(sl, m);
         st.shrink(1);
         changed();
         sl.playSound(null, worldPosition, ModSounds.MISSILE_LAUNCH.get(), SoundSource.BLOCKS, 8f, 1f);

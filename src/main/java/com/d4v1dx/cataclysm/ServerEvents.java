@@ -40,6 +40,7 @@ public final class ServerEvents {
         BlockDamageManager.get(level).tick(level);
         com.d4v1dx.cataclysm.strike.StrikeManager.tick(level);
         com.d4v1dx.cataclysm.missile.NukeManager.tick(level);
+        com.d4v1dx.cataclysm.missile.MissileManager.tick(level);
         com.d4v1dx.cataclysm.destruction.ServerTasks.tick(level);
         SelfTest.tick(level);
     }
@@ -99,6 +100,7 @@ public final class ServerEvents {
         FireManager.clear();
         com.d4v1dx.cataclysm.strike.StrikeManager.clear();
         com.d4v1dx.cataclysm.missile.NukeManager.clear();
+        com.d4v1dx.cataclysm.missile.MissileManager.clear();
         com.d4v1dx.cataclysm.destruction.ServerTasks.clear();
     }
 

@@ -66,6 +66,10 @@ public class MissileEntity extends Entity {
         entityData.define(LAUNCH, 0);
     }
 
+    public void setTarget(Vec3 t) {
+        entityData.set(TARGET, new Vector3f((float) t.x, (float) t.y, (float) t.z));
+    }
+
     public int kind() {
         return entityData.get(KIND);
     }
@@ -140,49 +144,9 @@ public class MissileEntity extends Entity {
             com.d4v1dx.cataclysm.client.missile.MissileClient.tick(this);
             return;
         }
-        ServerLevel sl = (ServerLevel) level();
-        int flight = flightTicks();
-        // keep the chunks under the missile (and ahead) and around the target loaded
-        if (age % 10 == 0) {
-            ChunkPos here = new ChunkPos(BlockPos.containing(p));
-            sl.getChunkSource().addRegionTicket(TICKET, here, 2, here);
-            Vec3 ahead = posAt(age + 20);
-            ChunkPos next = new ChunkPos(BlockPos.containing(ahead));
-            sl.getChunkSource().addRegionTicket(TICKET, next, 2, next);
-            if (age > IGNITION + flight - 120) {
-                Vec3 t = target();
-                ChunkPos tc = new ChunkPos(BlockPos.containing(t));
-                sl.getChunkSource().addRegionTicket(TICKET, tc, 3, tc);
-            }
-        }
-        // the target's ground height once its chunk is loaded (it may not have been at launch)
-        if (!targetResolved && age > IGNITION + flight - 60) {
-            Vec3 t = target();
-            BlockPos tp = BlockPos.containing(t);
-            if (sl.isLoaded(tp)) {
-                targetResolved = true;
-                int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tp.getX(), tp.getZ());
-                if (Math.abs(y - t.y) > 0.5) entityData.set(TARGET, new Vector3f((float) t.x, y, (float) t.z));
-            }
-        }
-        if (age > IGNITION + 6) {
-            BlockPos bp = blockPosition();
-            boolean hit = p.distanceToSqr(start()) > 64 && sl.isLoaded(bp) && !sl.getBlockState(bp).getCollisionShape(sl, bp).isEmpty();
-            if (hit || age >= IGNITION + flight) detonate(sl, hit ? p : target());
-        }
-        if (age > IGNITION + flight + 200) discard();
-    }
-
-    private void detonate(ServerLevel sl, Vec3 at) {
-        if (exploded) return;
-        exploded = true;
-        discard();
-        if (kind() == MissileItem.NUCLEAR && CataclysmConfig.getB(CataclysmConfig.COMMON.nukesEnabled)) {
-            NukeManager.detonate(sl, at);
-        } else {
-            float power = (float) CataclysmConfig.getD(CataclysmConfig.COMMON.missilePower);
-            sl.explode(this, at.x, at.y + 0.5, at.z, power, false, Level.ExplosionInteraction.TNT);
-        }
+        // the server side flight (chunk loading, impact) is run by MissileManager; an orphan (e.g. reloaded from
+        // disk after a restart) is removed instead of flying a second time
+        if (!com.d4v1dx.cataclysm.missile.MissileManager.isTracked(getUUID())) discard();
     }
 
     @Override
