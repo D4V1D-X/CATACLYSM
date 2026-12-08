@@ -299,6 +299,22 @@ public final class NukeEffect implements FxEffect {
                 }
             }
         }
+        if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED && (age == 150 || age == 300)) {
+            int cnt = 0, sample = -1;
+            double top = cy - rm * 0.55;
+            for (int i = 0; i < p.n; i++) {
+                double dx = p.x[i] - x, dz = p.z[i] - z;
+                if (dx * dx + dz * dz < (fb * 0.6) * (fb * 0.6) && p.y[i] > y + 25 && p.y[i] < top) {
+                    cnt++;
+                    if (sample < 0) sample = i;
+                }
+            }
+            String info = sample < 0 ? "none" : String.format("kind %d pos %.1f %.1f %.1f v %.3f %.3f %.3f a %.2f light %.2f shadow %.2f age %.0f/%.0f size %.1f",
+                    p.kind[sample], p.x[sample], p.y[sample], p.z[sample], p.vx[sample], p.vy[sample], p.vz[sample], p.a[sample],
+                    p.light[sample], p.shadow[sample], p.age[sample], p.life[sample], p.s0[sample]);
+            com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke t{} stem particles {} (cap y {}, top {}) sample {}", age, cnt,
+                    (int) cy, (int) top, info);
+        }
         return age < LIFE;
     }
 
