@@ -227,6 +227,7 @@ public final class SmokeVolume {
         age++;
         float dt = 0.05f / SUB;
         applyInjections();
+        turbulence(0.05f);
         for (int s = 0; s < SUB; s++) substep(dt);
         dissipate(0.05f);
         writeOutput();
@@ -269,6 +270,52 @@ public final class SmokeVolume {
             if (left - 1 <= 0) injections.remove(k);
             else injections.set(k, new Injection(in.cx, in.cy, in.cz, in.radius * 1.02f, in.massPerTick, left - 1, in.heat * 0.97f, in.seed));
         }
+    }
+
+    /**
+     * Turbulent eddies: a slowly evolving 3D noise field kicks the face flows, stronger while the gas is hot, so the
+     * cloud boils into lumps and billows instead of expanding as a smooth ball.
+     */
+    private void turbulence(float dt) {
+        float tt = age * 0.06f;
+        float sc = 0.22f * h; // eddies about 4-5 blocks across
+        long seed = (long) (ox * 7 + oz * 13);
+        for (int z = 0; z < nz; z++) for (int y = 0; y < ny; y++) {
+            int row = nx * (y + ny * z);
+            for (int x = 0; x < nx; x++) {
+                int i = row + x;
+                float dv = d[i];
+                if (dv < 0.03f || solid[i] != 0) continue;
+                float amp = (2.2f + 5.5f * Math.min(1.5f, heat[i])) * dv / h;
+                float px = x * sc, py = y * sc, pz = z * sc;
+                fx[i] += dt * amp * (vnoise(px + 11.3f, py + tt, pz, seed) - 0.5f) * 2f;
+                fy[i] += dt * amp * (vnoise(px, py + 5.1f + tt, pz + 3.7f, seed + 1) - 0.5f) * 2f;
+                fz[i] += dt * amp * (vnoise(px + 2.9f, py + tt, pz + 17.1f, seed + 2) - 0.5f) * 2f;
+            }
+        }
+    }
+
+    private static float hash(int x, int y, int z, long seed) {
+        long hsh = seed + x * 374761393L + y * 668265263L + z * 2147483647L;
+        hsh = (hsh ^ (hsh >>> 13)) * 1274126177L;
+        return ((hsh ^ (hsh >>> 16)) & 0xFFFFFF) / (float) 0xFFFFFF;
+    }
+
+    static float vnoise(float x, float y, float z, long seed) {
+        int ix = (int) Math.floor(x), iy = (int) Math.floor(y), iz = (int) Math.floor(z);
+        float fx_ = x - ix, fy_ = y - iy, fz_ = z - iz;
+        fx_ = fx_ * fx_ * (3 - 2 * fx_);
+        fy_ = fy_ * fy_ * (3 - 2 * fy_);
+        fz_ = fz_ * fz_ * (3 - 2 * fz_);
+        float a = lerp(fx_, hash(ix, iy, iz, seed), hash(ix + 1, iy, iz, seed));
+        float b = lerp(fx_, hash(ix, iy + 1, iz, seed), hash(ix + 1, iy + 1, iz, seed));
+        float c = lerp(fx_, hash(ix, iy, iz + 1, seed), hash(ix + 1, iy, iz + 1, seed));
+        float e = lerp(fx_, hash(ix, iy + 1, iz + 1, seed), hash(ix + 1, iy + 1, iz + 1, seed));
+        return lerp(fz_, lerp(fy_, a, b), lerp(fy_, c, e));
+    }
+
+    private static float lerp(float t, float a, float b) {
+        return a + (b - a) * t;
     }
 
     private static float sq(float v) {

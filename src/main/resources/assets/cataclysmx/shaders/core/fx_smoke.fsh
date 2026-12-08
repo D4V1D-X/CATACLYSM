@@ -79,7 +79,9 @@ void main() {
     float len = t1 - t0;
     int steps = int(clamp(len / (CellSize * 0.55), 6.0, Steps));
     float dt = len / float(steps);
-    float t = t0 + dt * hash3(vec3(gl_FragCoord.xy, Time * 7.0));
+    // interleaved gradient noise: per-pixel start offset that hides step slicing completely
+    float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy + vec2(Time * 47.0, Time * 23.0), vec2(0.06711056, 0.00583715))));
+    float t = t0 + dt * ign;
     float T = 1.0;
     vec3 col = vec3(0.0);
     float cosSun = dot(rd, SunDir);
@@ -100,8 +102,9 @@ void main() {
             vec3 wp = pos - BoxMin + NoiseOrigin;
             // billows: large slow lumps plus finer erosion at the edges of the cloud
             float n = fbm(wp * 0.33 + vec3(Time * 0.04, -Time * 0.18, Time * 0.06));
-            float edge = smoothstep(0.0, 0.6, d);
-            d = max(0.0, d * (0.3 + 1.4 * n) - 0.1 * (1.0 - edge) * (1.0 - n));
+            float fine = vnoise(wp * 1.3 + vec3(0.0, -Time * 0.4, 0.0));
+            float edge = smoothstep(0.0, 0.7, d);
+            d = max(0.0, d * (0.25 + 1.5 * n) * (0.75 + 0.5 * fine) - 0.14 * (1.0 - edge) * (1.2 - n));
             if (d > 0.0) {
                 float od = dens(uvw + sunStep * 1.5) + dens(uvw + sunStep * 3.5) + dens(uvw + sunStep * 7.0);
                 float sunT = exp(-od * Ext * CellSize * 1.7);
@@ -110,7 +113,7 @@ void main() {
                 vec3 lum = SunColor * sunT * phase * lightLv * lightLv
                          + Ambient * (0.35 + 0.65 * ambT) * max(lightLv, 0.05);
                 float heat = c.g * 2.0;
-                vec3 emit = vec3(1.0, 0.45, 0.14) * pow(clamp(heat - 0.6, 0.0, 1.4), 2.0) * 1.6;
+                vec3 emit = vec3(1.0, 0.42, 0.12) * pow(clamp(heat - 1.45, 0.0, 0.55), 2.0) * 6.0; // only the first instant
                 float a = 1.0 - exp(-d * Ext * dt);
                 col += T * a * (lum * SmokeColor + emit);
                 T *= 1.0 - a;
