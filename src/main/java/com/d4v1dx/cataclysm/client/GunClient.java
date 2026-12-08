@@ -299,8 +299,13 @@ public final class GunClient {
 
     /** No crosshair while aiming or on the bodycam: you aim with the sights (or by feel), like TaCZ / Bodycam. */
     public static void onOverlay(RenderGuiOverlayEvent.Pre e) {
-        if (!e.getOverlay().id().equals(VanillaGuiOverlay.CROSSHAIR.id())) return;
         Minecraft mc = Minecraft.getInstance();
+        // the bodycam lens has its own vignette
+        if (e.getOverlay().id().equals(VanillaGuiOverlay.VIGNETTE.id()) && com.d4v1dx.cataclysm.client.render.BodyCamPost.active()) {
+            e.setCanceled(true);
+            return;
+        }
+        if (!e.getOverlay().id().equals(VanillaGuiOverlay.CROSSHAIR.id())) return;
         if (holdingGun(mc.player) && (GunMotion.INSTANCE.aim > 0.05f || BodyCam.active() || GunMotion.INSTANCE.sprint > 0.3f)) e.setCanceled(true);
     }
 

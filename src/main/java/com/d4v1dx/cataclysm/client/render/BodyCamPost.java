@@ -82,6 +82,14 @@ public final class BodyCamPost {
         BUFFER.vertex(0, 1, 0).uv(0, 1).endVertex();
         BufferUploader.drawWithShader(BUFFER.end());
         int err2 = GL11.glGetError();
+        // leave no lens textures bound: the HUD (vignette, hotbar) must sample its own textures
+        RenderSystem.setShaderTexture(0, 0);
+        RenderSystem.setShaderTexture(1, 0);
+        for (int unit = 1; unit >= 0; unit--) {
+            RenderSystem.activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0 + unit);
+            RenderSystem.bindTexture(0);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
+        }
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
