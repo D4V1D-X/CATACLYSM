@@ -51,7 +51,7 @@ jobs:
           mkdir -p run/saves
           cp -r run/world run/saves/trailer
           rm -f run/saves/trailer/session.lock
-          printf 'onboardAccessibility:false\nrenderDistance:10\nsimulationDistance:8\nsoundCategory_music:0.0\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\nguiScale:2\nentityShadows:true\n' > run/options.txt
+          printf 'onboardAccessibility:false\nrenderDistance:10\nsimulationDistance:8\nsoundCategory_music:0.0\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\nguiScale:2\nentityShadows:true\nrenderClouds:"false"\n' > run/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1
           set -o pipefail
           timeout 5400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Ptrailer=true 2>&1 | tee logs/client.log

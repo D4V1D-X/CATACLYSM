@@ -131,6 +131,11 @@ public final class TrailerScenes {
     public static void setup(int scene) {
         try {
             int x = spawn.getX() + OFFSET[scene][0], z = spawn.getZ() + OFFSET[scene][1];
+            if (scene != OVERTURE && scene != NUKE) {
+                int[] land = findLand(x, z);
+                x = land[0];
+                z = land[1];
+            }
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             ANCHOR[scene][0] = x;
             ANCHOR[scene][1] = y;
@@ -151,6 +156,42 @@ public final class TrailerScenes {
             CataclysmMod.LOGGER.error("[cataclysmx trailer] scene setup failed", t);
         }
         ready = scene;
+    }
+
+    /** Nearest dry, fairly level spot (no water, no tree canopy) within the forced chunks around (x, z). */
+    private static int[] findLand(int x, int z) {
+        int[] best = {x, z};
+        double bestScore = Double.MAX_VALUE;
+        for (int dx = -32; dx <= 32; dx += 4) for (int dz = -32; dz <= 32; dz += 4) {
+            int px = x + dx, pz = z + dz;
+            double score = Math.sqrt(dx * dx + dz * dz) * 0.1;
+            int h0 = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz);
+            int lo = h0, hi = h0;
+            boolean wet = false;
+            for (int ox = -8; ox <= 8; ox += 4) for (int oz = -8; oz <= 8; oz += 4) {
+                int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px + ox, pz + oz);
+                int f = level.getHeight(Heightmap.Types.OCEAN_FLOOR, px + ox, pz + oz);
+                if (h != f) wet = true;
+                lo = Math.min(lo, h);
+                hi = Math.max(hi, h);
+            }
+            if (wet) continue;
+            score += (hi - lo) * 2.0;
+            if (score < bestScore) {
+                bestScore = score;
+                best = new int[]{px, pz};
+            }
+        }
+        return best;
+    }
+
+    /** Clears tree trunks and canopies in a box (keeps the ground). */
+    private static void clearTrees(int x0, int z0, int x1, int z1, int y0, int y1) {
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) for (int y = y0; y <= y1; y++) {
+            BlockPos p = new BlockPos(x, y, z);
+            BlockState st = level.getBlockState(p);
+            if (st.is(net.minecraft.tags.BlockTags.LEAVES) || st.is(net.minecraft.tags.BlockTags.LOGS)) set(x, y, z, Blocks.AIR.defaultBlockState());
+        }
     }
 
     /** A cue during recording. */
@@ -200,9 +241,10 @@ public final class TrailerScenes {
     /** Levels the ground: solid below y, clear above (up to `clear` blocks). */
     private static void pad(int x0, int z0, int x1, int z1, int y, int clear) {
         for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
-            for (int dy = 1; dy <= 5; dy++) {
+            for (int dy = 1; dy <= 24; dy++) {
                 BlockPos p = new BlockPos(x, y - dy, z);
-                if (!level.getBlockState(p).isSolidRender(level, p)) set(x, y - dy, z, Blocks.DIRT.defaultBlockState());
+                if (level.getBlockState(p).isSolidRender(level, p) && dy > 2) break;
+                set(x, y - dy, z, dy == 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState());
             }
             set(x, y - 1, z, Blocks.GRASS_BLOCK.defaultBlockState());
             for (int dy = 0; dy < clear; dy++) set(x, y + dy, z, Blocks.AIR.defaultBlockState());
@@ -291,6 +333,7 @@ public final class TrailerScenes {
     // three buildings to blow up
     private static void destruction(int x, int y, int z) {
         pad(x - 18, z - 18, x + 18, z + 18, y, 14);
+        clearTrees(x - 44, z + 10, x + 24, z + 48, y - 4, y + 30);
         // stone house
         BlockState sb = Blocks.STONE_BRICKS.defaultBlockState(), planks = Blocks.SPRUCE_PLANKS.defaultBlockState();
         house(x - 11, y, z - 3, 7, 7, 4, sb, planks);
@@ -346,7 +389,7 @@ public final class TrailerScenes {
         for (int yy = y; yy < top; yy++) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
             boolean corner = Math.abs(dx) == 2 && Math.abs(dz) == 2;
             if (Math.abs(dx) == 2 || Math.abs(dz) == 2)
-                set(x + dx, yy, z + dz, corner ? b(BunkerBlocks.STEEL_BEAM) : (yy - y) % 6 == 5 ? b(BunkerBlocks.STEEL_PLATE) : b(BunkerBlocks.BLAST_GLASS));
+                set(x + dx, yy, z + dz, corner ? b(BunkerBlocks.STEEL_BEAM) : (yy - y) % 8 == 7 ? b(BunkerBlocks.STEEL_PLATE) : b(BunkerBlocks.BLAST_GLASS));
         }
         // deck around the top
         fill(x - 5, top - 1, z - 5, x + 5, top - 1, z + 5, b(BunkerBlocks.STEEL_CATWALK).setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
@@ -369,5 +412,15 @@ public final class TrailerScenes {
         for (CargoElevatorEntity old : level.getEntitiesOfClass(CargoElevatorEntity.class, new net.minecraft.world.phys.AABB(x - 4, y - 4, z - 4, x + 5, top + 4, z + 5))) old.discard();
         CargoElevatorEntity car = new CargoElevatorEntity(level, x + 0.5, y - CargoElevatorEntity.HEIGHT + 0.02, z + 0.5);
         level.addFreshEntity(car);
+        // a passenger in iron armour
+        for (net.minecraft.world.entity.decoration.ArmorStand old : level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class,
+                new net.minecraft.world.phys.AABB(x - 4, y - 4, z - 4, x + 5, top + 4, z + 5))) old.discard();
+        net.minecraft.world.entity.decoration.ArmorStand soldier = new net.minecraft.world.entity.decoration.ArmorStand(level, x + 0.5, y + 0.05, z + 0.5);
+        soldier.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+        soldier.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+        soldier.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(net.minecraft.world.item.Items.IRON_LEGGINGS));
+        soldier.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
+        soldier.setYRot(200f);
+        level.addFreshEntity(soldier);
     }
 }

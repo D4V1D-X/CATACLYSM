@@ -30,7 +30,7 @@ import java.lang.reflect.Modifier;
  */
 @Mod.EventBusSubscriber(modid = CataclysmMod.MODID, value = Dist.CLIENT)
 public final class TrailerDirector {
-    private static final int[] FRAMES = {210, 210, 330, 360, 180, 240, 540};
+    private static final int[] FRAMES = {210, 210, 330, 360, 180, 230, 540};
     private static final int[][] CUES = {{}, {}, {15, 75}, {30, 140, 230}, {10}, {10}, {20}};
     private static final float TICKS_PER_FRAME = 20f / 30f;
 
@@ -202,18 +202,22 @@ public final class TrailerDirector {
                 fov = 70f;
             }
             case TrailerScenes.SILO -> {
-                pos = lerp(new Vec3(ax - 17, ay + 2.2, az + 13), new Vec3(ax - 12, ay + 4.5, az + 9), t);
-                look = new Vec3(ax, ay - 1, az);
-                Entity m = nearest(mc, MissileEntity.class, ax, ay, az, 400);
-                if (m != null && frame > 120) {
+                // swing up and over the door as it opens, look down the shaft, then follow the missile out
+                double k1 = ease(f / 110.0);
+                pos = lerp(new Vec3(ax - 15, ay + 3, az + 13), new Vec3(ax - 8, ay + 11, az + 8), k1);
+                look = lerp(new Vec3(ax, ay, az), new Vec3(ax, ay - 7, az), k1);
+                Entity m = nearest(mc, MissileEntity.class, ax, ay, az, 600);
+                if (m != null && frame > 135) {
                     Vec3 mp = m.getPosition(partial);
-                    double k = Mth.clamp((frame - 120) / 40.0, 0, 1);
+                    double k = Mth.clamp((frame - 135) / 25.0, 0, 1);
                     look = lerp(look, mp, k);
+                    fov = (float) (60 - 26 * ease((frame - 150) / 90.0));
+                } else {
+                    fov = 60f;
                 }
-                fov = 58f;
             }
             case TrailerScenes.DESTRUCTION -> {
-                pos = lerp(new Vec3(ax - 32, ay + 9, az + 27), new Vec3(ax - 8, ay + 14, az + 36), t);
+                pos = lerp(new Vec3(ax - 30, ay + 11, az + 28), new Vec3(ax - 8, ay + 16, az + 37), t);
                 look = lerp(new Vec3(ax - 6, ay + 3, az), new Vec3(ax + 2, ay + 5, az - 3), t);
                 fov = 64f;
             }
@@ -223,12 +227,13 @@ public final class TrailerDirector {
                 fov = 66f;
             }
             case TrailerScenes.ELEVATOR -> {
+                // orbit the glass tower, rising with the car
                 Entity car = nearest(mc, CargoElevatorEntity.class, ax, ay + 12, az, 40);
                 double cy = car != null ? Mth.lerp(partial, car.yo, car.getY()) + CargoElevatorEntity.HEIGHT : ay;
-                pos = new Vec3(ax - 0.6, cy + 1.62, az - 0.6);
-                double yaw = Math.toRadians(205 + 70 * t);
-                look = pos.add(-Math.sin(yaw) * 10, -2.5 + 1.5 * t, Math.cos(yaw) * 10);
-                fov = 74f;
+                double ang = Math.toRadians(150 + 70 * t);
+                pos = new Vec3(ax + Math.cos(ang) * 11, cy + 3.5, az + Math.sin(ang) * 11);
+                look = new Vec3(ax, cy + 0.6, az);
+                fov = 62f;
             }
             default -> { // nuke, seen from 470 blocks away
                 double cx = ax - 70, cz = az + 470;
