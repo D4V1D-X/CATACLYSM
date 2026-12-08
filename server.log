@@ -1,0 +1,203 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Java: 17.0.21.1, JVM: 17.0.21.1+2 (Eclipse Adoptium), Arch: amd64
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadMcpConfig
+> Task :extractSrg UP-TO-DATE
+> Task :createSrgToMcp
+> Task :downloadMCMeta
+> Task :downloadAssets
+> Task :extractNatives
+> Task :makeSrcDirs
+> Task :prepareRuns
+> Task :prepareRunServer
+> Task :prepareRunServerCompile UP-TO-DATE
+
+> Task :runServer
+2026-12-08 11:34:37,250 main WARN Advanced terminal features are not available in this environment
+[11:34:37] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserveruserdev, --gameDir, ., --fml.forgeVersion, 47.3.0, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, --nogui]
+[11:34:37] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.21.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1020-azure
+[11:34:37] [main/WARN] [ne.mi.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/CATACLYSM/CATACLYSM/run/config/fml.toml is not correct. Correcting
+[11:34:37] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[11:34:37] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[11:34:37] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowShowCPU] was corrected from null to false
+[11:34:37] [main/INFO] [ne.mi.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserveruserdev
+[11:34:37] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/org.spongepowered/mixin/0.8.5/9d1c0c3a304ae6697ecd477218fa61b850bf57fc/mixin-0.8.5.jar%23116!/ Service=ModLauncher Env=SERVER
+[11:34:37] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/javafmllanguage/1.20.1-47.3.0/d7ebc62120f202109e300e084ca1a31a7b946a62/javafmllanguage-1.20.1-47.3.0.jar is missing mods.toml file
+[11:34:37] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/lowcodelanguage/1.20.1-47.3.0/1bf3e845ea0ce750096da8c71c8364b188ab74d4/lowcodelanguage-1.20.1-47.3.0.jar is missing mods.toml file
+[11:34:37] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/mclanguage/1.20.1-47.3.0/6093682e943ddccbabf70539319d7f2fe64db2e7/mclanguage-1.20.1-47.3.0.jar is missing mods.toml file
+[11:34:37] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/fmlcore/1.20.1-47.3.0/3b6be96aba3e323f3c918e8ef6a96312d82d76ad/fmlcore-1.20.1-47.3.0.jar is missing mods.toml file
+[11:34:38] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/]: No dependencies to load found. Skipping!
+[11:34:39] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserveruserdev' with arguments [--gameDir, ., --nogui]
+[11:34:45] [modloading-worker-0/INFO] [ne.mi.co.ForgeMod/FORGEMOD]: Forge mod loading, version 47.3.0, for MC 1.20.1 with MCP 20230612.114412
+[11:34:45] [modloading-worker-0/INFO] [ne.mi.co.MinecraftForge/FORGE]: MinecraftForge v47.3.0 Initialized
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/CATACLYSM/CATACLYSM/run/config/cataclysm-common.toml is not correct. Correcting
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.enableDestruction was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.destructionIntensity was corrected from null to its default, 1.0. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.blockResistanceMultiplier was corrected from null to its default, 1.0. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.craterIrregularity was corrected from null to its default, 0.6. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.progressiveDestructionTicks was corrected from null to its default, 6. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.maxBlocksPerExplosion was corrected from null to its default, 16000. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.blockOpsPerTick was corrected from null to its default, 1500. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.crackDamage was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.crackDamageMultiplier was corrected from null to its default, 1.0. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.persistentDamage was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.damageRepairMinutes was corrected from null to its default, 0. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.maxTrackedDamagedBlocks was corrected from null to its default, 40000. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.structuralCollapse was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.maxCollapseBlocks was corrected from null to its default, 768. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.collapseRegionSize was corrected from null to its default, 48. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.craterEjecta was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.ejectaAmount was corrected from null to its default, 0.35. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.realisticDamage was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.materialOverrides was corrected from null to its default, []. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.environmentalDamage was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.overpressureRange was corrected from null to its default, 2.6. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.vegetationDamage was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.scorchTerrain was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.evaporateWater was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.lightFlash was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire.explosionIgnition was corrected from null to its default, 0.25. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire.fireSpreadMultiplier was corrected from null to its default, 1.0. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire.fireDamageMultiplier was corrected from null to its default, 1.0. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire.burningRemnantSeconds was corrected from null to its default, 45. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire.rainExtinguishes was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.missileMaxRange was corrected from null to its default, 1500. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.missilePower was corrected from null to its default, 10.0. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.nukesEnabled was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.nuclearPower was corrected from null to its default, 48.0. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.nuclearBlastRadius was corrected from null to its default, 260. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.nukeBlockOpsPerTick was corrected from null to its default, 14000. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.nukeBlastWave was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.blastShove was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.blastShoveMax was corrected from null to its default, 40. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.bonusKnockback was corrected from null to its default, 0.6. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tnt was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tnt.tntClustering was corrected from null to its default, true. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tnt.tntClusterRadius was corrected from null to its default, 4. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tnt.tntClusterExponent was corrected from null to its default, 0.42. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tnt.tntClusterMaxPower was corrected from null to its default, 64.0. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key strike was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key strike.strikeCountdownSeconds was corrected from null to its default, 5. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key strike.strikeMaxActive was corrected from null to its default, 4. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key strike.strikeRange was corrected from null to its default, 256. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key network was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:34:46] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key network.effectRange was corrected from null to its default, 224. 
+[11:34:46] [main/INFO] [co.d4.ca.CataclysmMod/]: CATACLYSM material registry ready: 13 materials, 0 block assignments, 0 rules
+[11:34:46] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[11:34:46] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Found status: OUTDATED Current: 47.3.0 Target: 47.4.28
+[11:34:47] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[11:34:47] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar%23181!/assets/.mcassetsroot' uses unexpected schema
+[11:34:47] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar%23181!/data/.mcassetsroot' uses unexpected schema
+[11:34:49] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[11:34:49] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[11:34:50] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[11:34:50] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[11:34:50] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[11:34:50] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[11:34:50] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[11:34:50] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[11:34:50] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[11:34:50] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[11:34:50] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[11:34:50] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[11:34:50] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./world/serverconfig/forge-server.toml is not correct. Correcting
+[11:34:50] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:34:50] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[11:34:50] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[11:34:50] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[11:34:50] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[11:34:50] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[11:34:50] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[11:34:50] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[11:34:50] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[11:34:56] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[11:34:57] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[11:34:57] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[11:34:57] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[11:34:58] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[11:34:58] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[11:34:59] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 1%
+[11:34:59] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 1%
+[11:35:00] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 1%
+[11:35:00] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[11:35:01] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 3%
+[11:35:01] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 4%
+[11:35:02] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 5%
+[11:35:02] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 6%
+[11:35:03] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 7%
+[11:35:03] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 9%
+[11:35:04] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 10%
+[11:35:04] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 12%
+[11:35:05] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 14%
+[11:35:05] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[11:35:06] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 19%
+[11:35:06] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 21%
+[11:35:07] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 23%
+[11:35:07] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 24%
+[11:35:08] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 26%
+[11:35:08] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 28%
+[11:35:09] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 31%
+[11:35:09] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 33%
+[11:35:10] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 36%
+[11:35:10] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 39%
+[11:35:11] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 42%
+[11:35:11] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 44%
+[11:35:12] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 47%
+[11:35:12] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 49%
+[11:35:13] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 52%
+[11:35:13] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 54%
+[11:35:14] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 55%
+[11:35:14] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 58%
+[11:35:15] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 61%
+[11:35:15] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 64%
+[11:35:16] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 67%
+[11:35:16] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 69%
+[11:35:17] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 71%
+[11:35:17] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 74%
+[11:35:18] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 75%
+[11:35:18] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 75%
+[11:35:19] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 77%
+[11:35:19] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 80%
+[11:35:20] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 83%
+[11:35:20] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 86%
+[11:35:21] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 87%
+[11:35:21] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 89%
+[11:35:22] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 91%
+[11:35:22] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 95%
+[11:35:23] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 98%
+[11:35:23] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 26642 ms
+[11:35:23] [Server thread/INFO] [minecraft/DedicatedServer]: Done (32.536s)! For help, type "help"
+[11:35:23] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: []
+[11:35:23] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[11:35:26] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx trailer] started (dedicated=true), spawn BlockPos{x=0, y=94, z=0}
+[11:35:31] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx trailer] pregen done
+[11:35:31] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[11:35:31] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[11:35:31] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[11:35:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[11:35:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[11:35:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[11:35:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[11:35:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:35:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:35:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796729666483.json
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.8/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 12s
+10 actionable tasks: 7 executed, 3 up-to-date
