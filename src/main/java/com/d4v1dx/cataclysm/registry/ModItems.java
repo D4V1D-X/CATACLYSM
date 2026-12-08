@@ -27,6 +27,26 @@ public final class ModItems {
             () -> new com.d4v1dx.cataclysm.item.MissileItem(com.d4v1dx.cataclysm.item.MissileItem.HE, new Item.Properties().stacksTo(4)));
     public static final RegistryObject<Item> NUCLEAR_MISSILE = ITEMS.register("nuclear_missile",
             () -> new com.d4v1dx.cataclysm.item.MissileItem(com.d4v1dx.cataclysm.item.MissileItem.NUCLEAR, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> INCENDIARY_MISSILE = missile("incendiary_missile", com.d4v1dx.cataclysm.item.MissileItem.INCENDIARY, 4, Rarity.UNCOMMON);
+    public static final RegistryObject<Item> CLUSTER_MISSILE = missile("cluster_missile", com.d4v1dx.cataclysm.item.MissileItem.CLUSTER, 4, Rarity.UNCOMMON);
+    public static final RegistryObject<Item> BUNKER_BUSTER = missile("bunker_buster", com.d4v1dx.cataclysm.item.MissileItem.BUNKER_BUSTER, 4, Rarity.UNCOMMON);
+    public static final RegistryObject<Item> THERMOBARIC_MISSILE = missile("thermobaric_missile", com.d4v1dx.cataclysm.item.MissileItem.THERMOBARIC, 4, Rarity.RARE);
+    public static final RegistryObject<Item> SMOKE_MISSILE = missile("smoke_missile", com.d4v1dx.cataclysm.item.MissileItem.SMOKE, 4, Rarity.COMMON);
+    public static final RegistryObject<Item> TACTICAL_NUKE = missile("tactical_nuke", com.d4v1dx.cataclysm.item.MissileItem.TACTICAL_NUKE, 1, Rarity.EPIC);
+
+    private static RegistryObject<Item> missile(String id, int kind, int stack, Rarity rarity) {
+        return ITEMS.register(id, () -> new com.d4v1dx.cataclysm.item.MissileItem(kind, new Item.Properties().stacksTo(stack).rarity(rarity)));
+    }
+
+    public static final RegistryObject<Item> SILO_HATCH = block("silo_hatch", ModBlocks.SILO_HATCH);
+    public static final RegistryObject<Item> CAUTION_TAPE = block("caution_tape", ModBlocks.CAUTION_TAPE);
+    public static final RegistryObject<Item> HAZARD_BLOCK = block("hazard_block", ModBlocks.HAZARD_BLOCK);
+    public static final RegistryObject<Item> REINFORCED_CONCRETE = block("reinforced_concrete", ModBlocks.REINFORCED_CONCRETE);
+
+    private static RegistryObject<Item> block(String id, RegistryObject<net.minecraft.world.level.block.Block> b) {
+        return ITEMS.register(id, () -> new net.minecraft.world.item.BlockItem(b.get(), new Item.Properties()));
+    }
+
     public static final RegistryObject<Item> MISSILE_LAUNCHER = ITEMS.register("missile_launcher",
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.MISSILE_LAUNCHER.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> PISTOL_AMMO = ITEMS.register("pistol_ammo", () -> new Item(new Item.Properties()));
@@ -42,7 +62,17 @@ public final class ModItems {
                 out.accept(PISTOL_AMMO.get());
                 out.accept(STRIKE_DESIGNATOR.get());
                 out.accept(MISSILE_LAUNCHER.get());
+                out.accept(SILO_HATCH.get());
+                out.accept(REINFORCED_CONCRETE.get());
+                out.accept(HAZARD_BLOCK.get());
+                out.accept(CAUTION_TAPE.get());
                 out.accept(MISSILE.get());
+                out.accept(INCENDIARY_MISSILE.get());
+                out.accept(CLUSTER_MISSILE.get());
+                out.accept(BUNKER_BUSTER.get());
+                out.accept(THERMOBARIC_MISSILE.get());
+                out.accept(SMOKE_MISSILE.get());
+                out.accept(TACTICAL_NUKE.get());
                 out.accept(NUCLEAR_MISSILE.get());
                 out.accept(Items.TNT);
                 out.accept(Items.TNT_MINECART);

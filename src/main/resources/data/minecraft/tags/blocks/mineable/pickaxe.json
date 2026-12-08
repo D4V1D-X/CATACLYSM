@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "cataclysmx:missile_launcher"
+    "cataclysmx:missile_launcher",
+    "cataclysmx:silo_hatch",
+    "cataclysmx:hazard_block",
+    "cataclysmx:reinforced_concrete"
   ]
 }

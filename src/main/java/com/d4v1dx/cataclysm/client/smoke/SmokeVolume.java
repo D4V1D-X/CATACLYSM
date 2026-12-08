@@ -39,6 +39,10 @@ public final class SmokeVolume {
     private int scanLayer;
     private final java.util.ArrayList<Injection> injections = new java.util.ArrayList<>();
     float totalMass;
+    /** 0 while the cloud is fresh, rising to 1 as it frays and fades away (then the volume is removed) */
+    public float fade;
+    private int lastInject;
+    private float outdoorFrac = 1f;
     float windX, windZ;
     // GL state (render thread only)
     int texA = -1, texB = -1;
@@ -419,11 +423,17 @@ public final class SmokeVolume {
     }
 
     private void dissipate(float dt) {
-        // outdoors the wind tears smoke apart; in a closed room it hangs for a long time; old smoke thins faster
-        float ageMul = age > 600 ? 1f + (age - 600) / 300f : 1f;
+        // the cloud's life: fresh for a while, then it thins and frays away. Outdoors the wind takes it after about
+        // half a minute; smoke trapped in a closed room hangs much longer
+        if (!injections.isEmpty()) lastInject = age;
+        float since = (age - lastInject) / 20f;
+        float start = 22f + 40f * (1f - outdoorFrac), len = 32f + 50f * (1f - outdoorFrac);
+        float target = Math.max(0f, Math.min(1f, (since - start) / len));
+        fade = Math.max(fade, target);
+        float ageMul = 1f + 3.5f * fade;
         float in = (float) Math.exp(-dt * 0.012f * ageMul), outd = (float) Math.exp(-dt * 0.05f * ageMul);
         float cool = (float) Math.exp(-dt / 2.5f);
-        float mass = 0f;
+        float mass = 0f, outMass = 0f;
         for (int i = 0; i < n; i++) {
             if (solid[i] != 0) continue;
             float v = d[i] * (outdoor[i] != 0 ? outd : in);
@@ -431,8 +441,10 @@ public final class SmokeVolume {
             d[i] = v;
             heat[i] *= cool;
             mass += v;
+            if (outdoor[i] != 0) outMass += v;
         }
         totalMass = mass;
+        if (mass > 1e-3f) outdoorFrac = outMass / mass;
     }
 
     private void writeOutput() {
@@ -455,7 +467,7 @@ public final class SmokeVolume {
     }
 
     public boolean finished() {
-        return injections.isEmpty() && age > 40 && totalMass < 0.5f / (h * h * h);
+        return injections.isEmpty() && age > 40 && (fade >= 1f || totalMass < 0.5f / (h * h * h));
     }
 
     public boolean injecting() {

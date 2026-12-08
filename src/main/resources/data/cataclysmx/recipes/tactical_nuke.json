@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "combat",
+  "pattern": [
+    "TET",
+    "EME",
+    "TET"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:tnt"
+    },
+    "E": {
+      "item": "minecraft:end_crystal"
+    },
+    "M": {
+      "item": "cataclysmx:missile"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:tactical_nuke",
+    "count": 1
+  }
+}

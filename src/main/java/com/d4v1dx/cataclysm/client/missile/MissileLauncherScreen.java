@@ -185,8 +185,9 @@ public class MissileLauncherScreen extends AbstractContainerScreen<MissileLaunch
         if (menu.hasTarget()) {
             double tx = ox + MAP / 2.0 + (menu.targetX() + 0.5 - centerX()) * ppb, tz = oy + MAP / 2.0 + (menu.targetZ() + 0.5 - centerZ()) * ppb;
             int ix = (int) tx, iz = (int) tz;
-            boolean nuke = menu.missile().getItem() instanceof MissileItem mi && mi.kind == MissileItem.NUCLEAR;
-            int radius = nuke ? CataclysmConfig.getI(CataclysmConfig.COMMON.nukeBlastRadius) : (int) (CataclysmConfig.getD(CataclysmConfig.COMMON.missilePower) * 1.3);
+            int kind = menu.missile().getItem() instanceof MissileItem mi ? mi.kind : MissileItem.HE;
+            boolean nuke = MissileItem.nuclear(kind);
+            int radius = MissileItem.blastRadius(kind);
             double br = Math.max(3, radius * ppb);
             for (int i = 0; i < 120; i++) {
                 double a = i * Math.PI / 60;

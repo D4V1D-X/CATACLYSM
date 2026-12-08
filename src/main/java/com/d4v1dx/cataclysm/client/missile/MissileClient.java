@@ -39,8 +39,8 @@ public final class MissileClient {
         Minecraft mc = Minecraft.getInstance();
         Particles p = FxEngine.INSTANCE.particles;
         float age = m.age(0f);
-        boolean nuke = m.kind() == MissileItem.NUCLEAR;
-        float scale = nuke ? 1.35f : 1f;
+        boolean nuke = MissileItem.nuclear(m.kind());
+        float scale = m.kind() == MissileItem.NUCLEAR ? 1.7f : nuke ? 1.25f : 1f;
         Vec3 start = m.start();
         if (ACTIVE.add(m)) {
             mc.getSoundManager().play(new EngineSound(m));

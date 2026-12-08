@@ -35,7 +35,8 @@ public final class ClientSelfTest {
         explosions++;
         lastExplosionTick = ticks;
         if (explosions == 8) smokeCenter = new double[]{pkt.x, pkt.y, pkt.z, ticks};
-        if (explosions == 10) {
+        if (pkt.power >= 40 && !nukeShots) {
+            nukeShots = true;
             for (int off : new int[]{200, 320, 480, 640}) SHOTS.add(new Shot(ticks + off, String.format("nuke_t%03d.png", off)));
             SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
         }
@@ -97,6 +98,7 @@ public final class ClientSelfTest {
     }
 
     private static double[] smokeCenter;
+    private static boolean nukeShots;
 
     /**
      * Smoke containment check for the obsidian bunker (7x4x7 room, one doorway in the +Z wall): the room should hold

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_glass_pane_post",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "pane": "cataclysmx:block/caution_tape",
+    "edge": "cataclysmx:block/caution_tape_edge"
+  }
+}

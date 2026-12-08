@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "cataclysmx:missile_launcher"
+    "cataclysmx:missile_launcher",
+    "cataclysmx:hazard_block"
   ]
 }

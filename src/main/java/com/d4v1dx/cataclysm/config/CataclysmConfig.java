@@ -115,6 +115,7 @@ public final class CataclysmConfig {
         public final DoubleValue nukePower;
         public final IntValue nukeBlastRadius;
         public final BooleanValue nukeBlastWave;
+        public final IntValue nukeBlockOpsPerTick;
 
         Common(ForgeConfigSpec.Builder b) {
             b.comment("World destruction. These settings are used by the server (or by your single-player world).").push("destruction");
@@ -162,8 +163,9 @@ public final class CataclysmConfig {
             missileMaxRange = b.comment("Furthest a Missile Launcher can send a missile (blocks).").defineInRange("missileMaxRange", 1500, 32, 30000);
             missilePower = b.comment("Explosion power of a conventional missile (TNT = 4).").defineInRange("missilePower", 10.0, 1.0, 60.0);
             nukesEnabled = b.comment("Allow nuclear missiles to detonate (if false they explode like a conventional missile).").define("nukesEnabled", true);
-            nukePower = b.comment("Power of the nuclear fireball's central explosion (the crater).").defineInRange("nukePower", 40.0, 8.0, 120.0);
-            nukeBlastRadius = b.comment("Radius of the nuclear blast wave that shatters glass, strips trees, flattens wood and sets fires (blocks).").defineInRange("nukeBlastRadius", 110, 16, 400);
+            nukePower = b.comment("Power of the nuclear fireball's central explosion (the crater).").defineInRange("nuclearPower", 48.0, 8.0, 120.0);
+            nukeBlastRadius = b.comment("Radius of the nuclear blast wave that shatters glass, strips trees, flattens wood and sets fires (blocks).").defineInRange("nuclearBlastRadius", 260, 32, 800);
+            nukeBlockOpsPerTick = b.comment("Block changes the nuclear blast wave may make per tick (higher = faster, heavier).").defineInRange("nukeBlockOpsPerTick", 14000, 1000, 200000);
             nukeBlastWave = b.comment("Run the nuclear blast wave over the surroundings (block changes + damage).").define("nukeBlastWave", true);
             blastShove = b.comment("Loose blocks around the crater that survive the blast are torn free and thrown by it as falling blocks (physics), landing somewhere else.").define("blastShove", true);
             blastShoveMax = b.comment("Most blocks one explosion can throw (scaled by power).").defineInRange("blastShoveMax", 40, 0, 400);

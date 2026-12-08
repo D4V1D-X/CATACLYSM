@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "combat",
+  "pattern": [
+    "C",
+    "M",
+    "C"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:campfire"
+    },
+    "M": {
+      "item": "cataclysmx:missile"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:smoke_missile",
+    "count": 1
+  }
+}

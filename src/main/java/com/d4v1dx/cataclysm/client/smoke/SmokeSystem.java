@@ -352,6 +352,7 @@ public final class SmokeSystem {
                 sh.safeGetUniform("CellSize").set(v.h);
                 sh.safeGetUniform("NoiseOrigin").set((float) (v.ox % 512.0), (float) (v.oy % 512.0), (float) (v.oz % 512.0));
                 sh.safeGetUniform("SmokeColor").set(v.r, v.g, v.b);
+                sh.safeGetUniform("Fade").set(v.fade);
                 Long up = uploadTime.get(v);
                 float blend = up == null ? 1f : Math.min(1f, (System.nanoTime() - up) / 50_000_000f);
                 sh.safeGetUniform("Blend").set(v.uploads > 1 ? blend : 1f);

@@ -28,6 +28,17 @@ public final class ModBlocks {
             () -> new MissileLauncherBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(6f, 1200f)
                     .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).noOcclusion()));
 
+    public static final RegistryObject<Block> SILO_HATCH = BLOCKS.register("silo_hatch",
+            () -> new com.d4v1dx.cataclysm.block.SiloHatchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(25f, 1200f)
+                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).noOcclusion()));
+    public static final RegistryObject<Block> CAUTION_TAPE = BLOCKS.register("caution_tape",
+            () -> new net.minecraft.world.level.block.IronBarsBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW)
+                    .strength(0.2f).sound(SoundType.WOOL).noOcclusion()));
+    public static final RegistryObject<Block> HAZARD_BLOCK = BLOCKS.register("hazard_block",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(3f, 9f).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final RegistryObject<Block> REINFORCED_CONCRETE = BLOCKS.register("reinforced_concrete",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(25f, 1200f).requiresCorrectToolForDrops().sound(SoundType.STONE)));
+
     @SuppressWarnings("ConstantConditions")
     public static final RegistryObject<BlockEntityType<MissileLauncherBlockEntity>> MISSILE_LAUNCHER_BE = BLOCK_ENTITIES.register("missile_launcher",
             () -> BlockEntityType.Builder.of(MissileLauncherBlockEntity::new, MISSILE_LAUNCHER.get()).build(null));

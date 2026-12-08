@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "combat",
+  "pattern": [
+    "BGB",
+    "GMG",
+    "BGB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:blaze_powder"
+    },
+    "G": {
+      "item": "minecraft:gunpowder"
+    },
+    "M": {
+      "item": "cataclysmx:missile"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:thermobaric_missile",
+    "count": 1
+  }
+}

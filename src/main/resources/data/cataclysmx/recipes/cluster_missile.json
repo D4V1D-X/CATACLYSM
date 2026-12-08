@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "combat",
+  "pattern": [
+    "TTT",
+    "TMT"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:tnt"
+    },
+    "M": {
+      "item": "cataclysmx:missile"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:cluster_missile",
+    "count": 1
+  }
+}

@@ -41,5 +41,15 @@
   "subtitles.cataclysmx.missile_launch": "Missile launches",
   "subtitles.cataclysmx.missile_flight": "Rocket engine roars",
   "subtitles.cataclysmx.missile_incoming": "Missile incoming",
-  "subtitles.cataclysmx.nuke": "Nuclear detonation"
+  "subtitles.cataclysmx.nuke": "Nuclear detonation",
+  "block.cataclysmx.silo_hatch": "Silo Hatch",
+  "block.cataclysmx.caution_tape": "Caution Tape",
+  "block.cataclysmx.hazard_block": "Hazard Stripe Block",
+  "block.cataclysmx.reinforced_concrete": "Reinforced Concrete",
+  "item.cataclysmx.incendiary_missile": "Incendiary Missile",
+  "item.cataclysmx.cluster_missile": "Cluster Missile",
+  "item.cataclysmx.bunker_buster": "Bunker Buster",
+  "item.cataclysmx.thermobaric_missile": "Thermobaric Missile",
+  "item.cataclysmx.smoke_missile": "Smoke Missile",
+  "item.cataclysmx.tactical_nuke": "Tactical Nuke"
 }

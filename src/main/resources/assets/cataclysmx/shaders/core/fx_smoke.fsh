@@ -22,6 +22,7 @@ uniform float Time;
 uniform float Blend;
 uniform float Ext;
 uniform float Steps;
+uniform float Fade;
 
 in vec3 relPos;
 out vec4 fragColor;
@@ -104,7 +105,10 @@ void main() {
             float n = fbm(wp * 0.33 + vec3(Time * 0.04, -Time * 0.18, Time * 0.06));
             float fine = vnoise(wp * 1.3 + vec3(0.0, -Time * 0.4, 0.0));
             float edge = smoothstep(0.0, 0.7, d);
-            d = max(0.0, d * (0.25 + 1.5 * n) * (0.75 + 0.5 * fine) - 0.14 * (1.0 - edge) * (1.2 - n));
+            // fading: the thin parts erode first, so the cloud frays into wisps and holes before it is gone
+            float erode = 0.14 + 0.55 * Fade;
+            d = max(0.0, d * (0.25 + 1.5 * n) * (0.75 + 0.5 * fine) - erode * (1.0 - edge * (1.0 - Fade)) * (1.2 - n));
+            d *= 1.0 - Fade * Fade;
             if (d > 0.0) {
                 float od = dens(uvw + sunStep * 1.5) + dens(uvw + sunStep * 3.5) + dens(uvw + sunStep * 7.0);
                 float sunT = exp(-od * Ext * CellSize * 1.7);

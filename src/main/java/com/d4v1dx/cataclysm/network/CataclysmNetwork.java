@@ -14,7 +14,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
  * servers running it ({@link NetworkRegistry#acceptMissingOr}), they simply see vanilla visuals.
  */
 public final class CataclysmNetwork {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             CataclysmMod.id("fx"),
             () -> PROTOCOL,
@@ -35,6 +35,11 @@ public final class CataclysmNetwork {
                 .encoder(NukeFxPacket::encode)
                 .decoder(NukeFxPacket::decode)
                 .consumerMainThread(NukeFxPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(SmokeFxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SmokeFxPacket::encode)
+                .decoder(SmokeFxPacket::decode)
+                .consumerMainThread(SmokeFxPacket::handle)
                 .add();
         CHANNEL.messageBuilder(MissileTargetPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(MissileTargetPacket::encode)

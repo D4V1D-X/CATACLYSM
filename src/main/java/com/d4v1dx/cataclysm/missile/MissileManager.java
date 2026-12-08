@@ -91,7 +91,22 @@ public final class MissileManager {
             boolean hit = false;
             if (age > MissileEntity.IGNITION + 6 && p.distanceToSqr(m.start()) > 64) {
                 BlockPos bp = BlockPos.containing(p);
-                hit = level.isLoaded(bp) && !level.getBlockState(bp).getCollisionShape(level, bp).isEmpty();
+                if (level.isLoaded(bp)) {
+                    net.minecraft.world.phys.shapes.VoxelShape sh = level.getBlockState(bp).getCollisionShape(level, bp);
+                    // only what is actually in the way: an open hatch beside the path does not count
+                    hit = !sh.isEmpty() && sh.toAabbs().stream().anyMatch(bb -> bb.move(bp).inflate(0.1).contains(p));
+                }
+            }
+            // the cluster warhead opens in the air above the target
+            if (!hit && f.kind == MissileItem.CLUSTER && age >= MissileEntity.IGNITION + flight - 16) {
+                it.remove();
+                detonations.add(() -> {
+                    Entity e = level.getEntity(f.id);
+                    if (e != null) e.discard();
+                    m.discard();
+                    Warheads.clusterBurst(level, p, m.target());
+                });
+                continue;
             }
             if (hit || age >= MissileEntity.IGNITION + flight) {
                 it.remove();
@@ -114,11 +129,6 @@ public final class MissileManager {
     }
 
     private static void detonate(ServerLevel level, Vec3 at, int kind) {
-        if (kind == MissileItem.NUCLEAR && CataclysmConfig.getB(CataclysmConfig.COMMON.nukesEnabled)) {
-            NukeManager.detonate(level, at);
-        } else {
-            float power = (float) CataclysmConfig.getD(CataclysmConfig.COMMON.missilePower);
-            level.explode(null, at.x, at.y + 0.5, at.z, power, false, Level.ExplosionInteraction.TNT);
-        }
+        Warheads.detonate(level, at, kind);
     }
 }

@@ -85,7 +85,7 @@ public class MissileEntity extends Entity {
     }
 
     public float length() {
-        return kind() == MissileItem.NUCLEAR ? 4.4f : 3.2f;
+        return MissileItem.spec(kind()).length();
     }
 
     /** Age in ticks (with a fraction) from the shared world clock. */

@@ -48,8 +48,8 @@ public final class SelfTest {
             new Shot(860, -22, 1, 24, 16f, false, 1), // 27 grouped TNT merge into one blast
             new Shot(1080, 22, 0, 22, 16f, false, 2), // designated strike
             new Shot(1300, 25, 1, -25, 2f, false),  // small charge in a sealed obsidian bunker with one doorway (smoke test)
-            new Shot(1520, -14, 0, -27, 10f, false, 3), // cruise missile from a launcher, fired with a redstone block
-            new Shot(1760, -230, 0, 30, 40f, false, 4), // nuclear missile, far from the test site
+            new Shot(1520, -14, 0, -27, 10f, false, 3), // cluster missile out of a silo (hatch must open), fired with redstone
+            new Shot(1760, -460, 0, 40, 48f, false, 4), // strategic nuclear missile, far from the test site
     };
     private static boolean prepared5, prepared6;
 
@@ -189,6 +189,29 @@ public final class SelfTest {
         return Vec3.atCenterOf(origin.offset(s.dx, s.dy, s.dz));
     }
 
+    /** A small silo around the cluster-missile launcher: concrete walls, a closed hatch on top, caution tape. */
+    private static void buildSilo(ServerLevel l, BlockPos lp) {
+        net.minecraft.world.level.block.state.BlockState wall = com.d4v1dx.cataclysm.registry.ModBlocks.REINFORCED_CONCRETE.get().defaultBlockState();
+        for (int y = 0; y <= 6; y++) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            if (Math.abs(dx) == 2 || Math.abs(dz) == 2) l.setBlock(lp.offset(dx, y, dz), wall, Block.UPDATE_ALL);
+            else if (y > 0) l.setBlock(lp.offset(dx, y, dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        l.setBlock(lp.east(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        net.minecraft.world.level.block.state.BlockState hatch = com.d4v1dx.cataclysm.registry.ModBlocks.SILO_HATCH.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.TrapDoorBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) l.setBlock(lp.offset(dx, 6, dz), hatch, Block.UPDATE_ALL);
+        net.minecraft.world.level.block.state.BlockState tape = com.d4v1dx.cataclysm.registry.ModBlocks.CAUTION_TAPE.get().defaultBlockState();
+        for (int i = -3; i <= 3; i++) {
+            l.setBlock(lp.offset(i, 7, -3), tape, Block.UPDATE_ALL);
+            l.setBlock(lp.offset(i, 7, 3), tape, Block.UPDATE_ALL);
+            l.setBlock(lp.offset(-3, 7, i), tape, Block.UPDATE_ALL);
+            l.setBlock(lp.offset(3, 7, i), tape, Block.UPDATE_ALL);
+        }
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)
+            if (Math.abs(dx) == 2 || Math.abs(dz) == 2) l.setBlock(lp.offset(dx, 7, dz), com.d4v1dx.cataclysm.registry.ModBlocks.HAZARD_BLOCK.get().defaultBlockState(), Block.UPDATE_ALL);
+        log("silo built over {}", lp);
+    }
+
     private static BlockPos launcherPos(Shot s) {
         return origin.offset(s.kind == 4 ? 12 : 9, 0, s.kind == 4 ? -31 : -26);
     }
@@ -196,11 +219,12 @@ public final class SelfTest {
     /** Places a Missile Launcher, loads it and sets its target through the same code the GUI uses. */
     private static void prepareLauncher(ServerLevel l, Shot s) {
         BlockPos lp = launcherPos(s);
+        if (s.kind == 3) buildSilo(l, lp);
         l.setBlock(lp.east(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         l.setBlock(lp, com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER.get().defaultBlockState(), Block.UPDATE_ALL);
         if (l.getBlockEntity(lp) instanceof com.d4v1dx.cataclysm.block.MissileLauncherBlockEntity be) {
             be.items.setItem(0, new net.minecraft.world.item.ItemStack(s.kind == 4
-                    ? com.d4v1dx.cataclysm.registry.ModItems.NUCLEAR_MISSILE.get() : com.d4v1dx.cataclysm.registry.ModItems.MISSILE.get()));
+                    ? com.d4v1dx.cataclysm.registry.ModItems.NUCLEAR_MISSILE.get() : com.d4v1dx.cataclysm.registry.ModItems.CLUSTER_MISSILE.get()));
             BlockPos tp = origin.offset(s.dx, s.dy, s.dz);
             net.minecraft.network.chat.Component err = be.setTarget(tp.getX(), tp.getZ());
             log("launcher {} loaded, target {} {}", lp, tp, err == null ? "accepted" : err.getString());
@@ -210,7 +234,7 @@ public final class SelfTest {
     private static void lookAt(ServerPlayer sp, Shot s) {
         if (s.kind == 3) {
             BlockPos lp = launcherPos(s);
-            look(sp, Vec3.atCenterOf(lp).add(-10, 7, 16), Vec3.atCenterOf(lp).add(-8, 6, 0));
+            look(sp, Vec3.atCenterOf(lp).add(-12, 12, 16), Vec3.atCenterOf(lp).add(-6, 8, 0));
             return;
         }
         if (s.kind == 4) {
@@ -270,7 +294,7 @@ public final class SelfTest {
             if (t >= s.at) {
                 if (s.kind == 3 || s.kind == 4) {
                     BlockPos lp = launcherPos(s);
-                    l.setBlock(lp.east(), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+                    l.setBlock(lp.below(), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
                     log("redstone applied to launcher at {} (kind {})", lp, s.kind);
                 }
                 if (s.kind == 0) {
@@ -326,7 +350,7 @@ public final class SelfTest {
         log("cluster: merged {} TNT into power {}; strikes pending {}", com.d4v1dx.cataclysm.destruction.TntClustering.lastMerge,
                 com.d4v1dx.cataclysm.destruction.TntClustering.lastPower, com.d4v1dx.cataclysm.strike.StrikeManager.active());
         boolean clusterOk = com.d4v1dx.cataclysm.destruction.TntClustering.lastMerge >= 25 && com.d4v1dx.cataclysm.destruction.TntClustering.lastPower > 12f;
-        boolean pass = explosions == SHOTS.length && destroyed > 150 && cracked > 20 && envBlocks > 5
+        boolean pass = explosions >= SHOTS.length && destroyed > 150 && cracked > 20 && envBlocks > 5
                 && houseAir > 8 && materialsOk && queued == 0 && clusterOk && com.d4v1dx.cataclysm.strike.StrikeManager.active() == 0
                 && com.d4v1dx.cataclysm.destruction.CraterShaper.totalPlaced > 20;
         if (pass) {
