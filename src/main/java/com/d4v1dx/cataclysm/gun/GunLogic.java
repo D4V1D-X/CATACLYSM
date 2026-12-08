@@ -163,6 +163,42 @@ public final class GunLogic {
         CataclysmNetwork.sendNear(level.dimension(), eye.x, eye.y, eye.z, RANGE + 48, pkt);
     }
 
+    /** A shot from a non-player shooter (SWAT officers): same ballistics, sound, flash and effects as the player's. */
+    public static void npcFire(ServerLevel level, LivingEntity shooter, Vec3 target) {
+        Vec3 eye = shooter.getEyePosition();
+        Vec3 look = target.subtract(eye).normalize();
+        double spread = 0.006;
+        look = look.add(shooter.getRandom().nextGaussian() * spread, shooter.getRandom().nextGaussian() * spread, shooter.getRandom().nextGaussian() * spread).normalize();
+        Vec3 end = eye.add(look.scale(RANGE));
+        BlockHitResult bh = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
+        Vec3 blockEnd = bh.getType() != HitResult.Type.MISS ? bh.getLocation() : end;
+        AABB box = shooter.getBoundingBox().expandTowards(look.scale(RANGE)).inflate(1.0);
+        EntityHitResult eh = ProjectileUtil.getEntityHitResult(level, shooter, eye, blockEnd, box,
+                e -> !e.isSpectator() && e.isPickable() && e != shooter && !(e instanceof com.d4v1dx.cataclysm.entity.SwatEntity) && !(e instanceof net.minecraft.world.entity.player.Player));
+        byte kind = ShotFxPacket.MISS;
+        Vec3 hit = end;
+        int stateId = 0, face = 0;
+        if (eh != null) {
+            Entity t = eh.getEntity();
+            hit = eh.getLocation();
+            boolean head = t instanceof LivingEntity le && hit.y >= le.getEyeY() - 0.22;
+            t.invulnerableTime = 0;
+            t.hurt(level.damageSources().mobAttack(shooter), DAMAGE * (head ? 1.6f : 1f));
+            if (t instanceof LivingEntity le) le.knockback(0.12, -look.x, -look.z);
+            kind = head ? ShotFxPacket.HEADSHOT : ShotFxPacket.ENTITY;
+        } else if (bh.getType() == HitResult.Type.BLOCK) {
+            hit = bh.getLocation();
+            stateId = Block.getId(level.getBlockState(bh.getBlockPos()));
+            face = bh.getDirection().ordinal();
+            kind = ShotFxPacket.BLOCK;
+            level.playSound(null, hit.x, hit.y, hit.z, ModSounds.BULLET_IMPACT.get(), SoundSource.BLOCKS, 0.9f, 0.9f + shooter.getRandom().nextFloat() * 0.25f);
+        }
+        level.playSound(null, shooter.getX(), shooter.getEyeY(), shooter.getZ(), ModSounds.GUN_FIRE.get(), SoundSource.HOSTILE, 4f,
+                0.95f + shooter.getRandom().nextFloat() * 0.1f);
+        com.d4v1dx.cataclysm.fire.LightFlashManager.muzzle(level, eye.add(look.scale(1.2)));
+        CataclysmNetwork.sendNear(level.dimension(), eye.x, eye.y, eye.z, RANGE + 48, new ShotFxPacket(shooter.getId(), eye, hit, look, kind, stateId, face));
+    }
+
     private static int countAmmo(ServerPlayer p) {
         int n = 0;
         for (ItemStack s : p.getInventory().items) if (s.is(ModItems.PISTOL_AMMO.get())) n += s.getCount();

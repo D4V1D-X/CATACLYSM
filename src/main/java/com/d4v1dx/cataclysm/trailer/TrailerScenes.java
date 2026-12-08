@@ -44,6 +44,9 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = CataclysmMod.MODID)
 public final class TrailerScenes {
     public static final boolean ENABLED = Boolean.getBoolean("cataclysmx.trailer");
+    /** which film: "trailer" (the mod trailer) or "swat" (the SWAT village raid) */
+    public static final String PRODUCTION = System.getProperty("cataclysmx.production", "trailer");
+    public static final boolean SWAT_FILM = ENABLED && "swat".equals(PRODUCTION);
     /** real milliseconds one game tick should take while recording (0 = normal speed) */
     public static volatile float slowTickMs;
     /** id of the last scene whose set is built */
@@ -70,8 +73,21 @@ public final class TrailerScenes {
 
     // ------------------------------------------------------------------ lifecycle
 
+    /** Dedicated pregen run: stop once every forced chunk exists. */
+    public static void beginPregen(MinecraftServer s) {
+        server = s;
+        level = s.overworld();
+        pregenWait = 100;
+    }
+
     public static void onServerStarted(MinecraftServer s) {
         if (!ENABLED) return;
+        if (SWAT_FILM) {
+            server = s;
+            level = s.overworld();
+            SwatScenes.onServerStarted(s);
+            return;
+        }
         server = s;
         level = s.overworld();
         spawn = level.getSharedSpawnPos();
@@ -92,6 +108,10 @@ public final class TrailerScenes {
 
     public static void onPlayerJoin(Player p) {
         if (!ENABLED || !(p instanceof ServerPlayer sp)) return;
+        if (SWAT_FILM) {
+            SwatScenes.onPlayerJoin(sp);
+            return;
+        }
         sp.setGameMode(GameType.SPECTATOR);
         sp.teleportTo(level, spawn.getX() + 0.5, level.getHeight(Heightmap.Types.WORLD_SURFACE, spawn.getX(), spawn.getZ()) + 30, spawn.getZ() + 0.5, 0, 20);
     }

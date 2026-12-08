@@ -32,7 +32,7 @@ import java.lang.reflect.Modifier;
 public final class TrailerDirector {
     private static final int[] FRAMES = {210, 210, 330, 360, 180, 230, 540};
     private static final int[][] CUES = {{}, {}, {15, 75}, {30, 140, 230}, {10}, {10}, {20}};
-    private static final float TICKS_PER_FRAME = 20f / 30f;
+    static final float TICKS_PER_FRAME = 20f / 30f;
 
     private static int scene = -1, frame, wait, stage; // stage 0 = setup, 1 = warm-up, 2 = recording
     private static long warmUntil;
@@ -46,6 +46,14 @@ public final class TrailerDirector {
     private static Object timer;
     private static Field msPerTick, lastMs;
 
+    /** Called at the end of each recorded frame: the next frame advances exactly TICKS_PER_FRAME ticks. */
+    static void nextFrame() {
+        try {
+            lastMs.setLong(timer, Util.getMillis() - (long) (TICKS_PER_FRAME * 1000f));
+        } catch (Throwable ignored) {
+        }
+    }
+
     private TrailerDirector() {
     }
 
@@ -55,7 +63,7 @@ public final class TrailerDirector {
 
     // ------------------------------------------------------------------ game clock
 
-    private static boolean clockReady() {
+    static boolean clockReady() {
         if (timer != null) return true;
         try {
             Minecraft mc = Minecraft.getInstance();
@@ -83,7 +91,7 @@ public final class TrailerDirector {
     }
 
     /** Slow motion on: from now on every frame advances exactly TICKS_PER_FRAME ticks. */
-    private static void lockClock(boolean on) {
+    static void lockClock(boolean on) {
         try {
             msPerTick.setFloat(timer, on ? 1000f : 50f);
             lastMs.setLong(timer, Util.getMillis() - (on ? (long) (TICKS_PER_FRAME * 1000f) : 0));
@@ -97,7 +105,7 @@ public final class TrailerDirector {
 
     @SubscribeEvent
     public static void onRenderTick(TickEvent.RenderTickEvent e) {
-        if (!TrailerScenes.ENABLED || finished) return;
+        if (!TrailerScenes.ENABLED || TrailerScenes.SWAT_FILM || finished) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null || !clockReady()) return;
         if (e.phase == TickEvent.Phase.START) {
@@ -282,6 +290,6 @@ public final class TrailerDirector {
 
     @SubscribeEvent
     public static void onFov(ViewportEvent.ComputeFov e) {
-        if (TrailerScenes.ENABLED && scene >= 0 && !finished) e.setFOV(fov);
+        if (TrailerScenes.ENABLED && !TrailerScenes.SWAT_FILM && scene >= 0 && !finished) e.setFOV(fov);
     }
 }

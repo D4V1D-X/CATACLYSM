@@ -2,20 +2,23 @@ name: Film trailer
 
 on:
   push:
-    branches: [ trailer ]
+    branches: [ trailer, swat ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: trailer
+  group: film-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
+    env:
+      PROD: ${{ github.ref_name == 'swat' && 'swat' || 'trailer' }}
+      SCREEN: ${{ github.ref_name == 'swat' && '720x1280x24' || '1280x720x24' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -39,7 +42,7 @@ jobs:
           echo "eula=true" > run/eula.txt
           printf 'level-seed=cataclysm-trailer\nonline-mode=false\nspawn-protection=0\ngenerate-structures=true\nspawn-monsters=false\nview-distance=10\nsimulation-distance=8\n' > run/server.properties
           set -o pipefail
-          timeout 1500 ./gradlew runServer -Ptrailer=true 2>&1 | tee logs/server.log
+          timeout 1500 ./gradlew runServer -Ptrailer=true -Pproduction=$PROD 2>&1 | tee logs/server.log
           grep -q "pregen done" logs/server.log
 
       - name: Film
@@ -51,10 +54,10 @@ jobs:
           mkdir -p run/saves
           cp -r run/world run/saves/trailer
           rm -f run/saves/trailer/session.lock
-          printf 'onboardAccessibility:false\nrenderDistance:10\nsimulationDistance:8\nsoundCategory_music:0.0\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\nguiScale:2\nentityShadows:true\nrenderClouds:"false"\n' > run/options.txt
+          printf 'onboardAccessibility:false\nrenderDistance:10\nsimulationDistance:8\nsoundCategory_music:0.0\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\nguiScale:2\nentityShadows:true\nrenderClouds:"false"\ngamma:1.0\n' > run/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1
           set -o pipefail
-          timeout 5400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -Ptrailer=true 2>&1 | tee logs/client.log
+          timeout 6000 xvfb-run -a -s "-screen 0 $SCREEN" ./gradlew runClient -Ptrailer=true -Pproduction=$PROD 2>&1 | tee logs/client.log
           grep -q "CATACLYSM TRAILER DONE" logs/client.log
 
       - name: Encode
@@ -62,7 +65,7 @@ jobs:
         run: |
           mkdir -p out logs/frames
           ls run/screenshots | head -5 || true
-          for s in 0 1 2 3 4 5 6; do
+          for s in 0 1 2 3 4 5 6 7 8; do
             if ls run/screenshots/tr_${s}_*.png >/dev/null 2>&1; then
               ffmpeg -y -loglevel error -framerate 30 -i run/screenshots/tr_${s}_%05d.png -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p out/scene${s}.mp4
               cp "$(ls run/screenshots/tr_${s}_*.png | sort | sed -n '60p')" logs/frames/ 2>/dev/null || true
@@ -78,17 +81,17 @@ jobs:
         run: |
           cd logs
           git init -q
-          git checkout -q -b trailer-logs
+          git checkout -q -b $PROD-logs
           git add -A
           git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "Trailer logs for ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" trailer-logs
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" $PROD-logs
 
       - name: Publish footage
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete trailer-footage -y --cleanup-tag || true
+          gh release delete $PROD-footage -y --cleanup-tag || true
           if ls out/*.mp4 >/dev/null 2>&1; then
-            gh release create trailer-footage out/*.mp4 --prerelease --target "${{ github.sha }}" --title "Trailer footage" --notes "Raw scenes filmed by TrailerDirector at ${{ github.sha }}"
+            gh release create $PROD-footage out/*.mp4 --prerelease --target "${{ github.sha }}" --title "Trailer footage" --notes "Raw scenes filmed by TrailerDirector at ${{ github.sha }}"
           fi

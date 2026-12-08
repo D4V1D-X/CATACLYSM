@@ -49,6 +49,9 @@ public final class ModItems {
     public static final RegistryObject<Item> CARGO_ELEVATOR = ITEMS.register("cargo_elevator",
             () -> new com.d4v1dx.cataclysm.item.CargoElevatorItem(new Item.Properties().stacksTo(16)));
 
+    public static final RegistryObject<Item> SWAT_SPAWN_EGG = ITEMS.register("swat_spawn_egg",
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(ModBlocks.SWAT, 0x1b1d22, 0x3b4a66, new Item.Properties()));
+
     /** Bunker building: the silo doors, the elevator and the whole bunker block set. */
     public static final RegistryObject<CreativeModeTab> BUNKER_TAB = TABS.register("cataclysmx_bunker", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.cataclysmx_bunker"))
@@ -57,6 +60,7 @@ public final class ModItems {
                 out.accept(SILO_BLAST_DOOR.get());
                 out.accept(SILO_HATCH.get());
                 out.accept(CARGO_ELEVATOR.get());
+                out.accept(SWAT_SPAWN_EGG.get());
                 out.accept(ELEVATOR_CALL_PANEL.get());
                 out.accept(REINFORCED_CONCRETE.get());
                 out.accept(HAZARD_BLOCK.get());

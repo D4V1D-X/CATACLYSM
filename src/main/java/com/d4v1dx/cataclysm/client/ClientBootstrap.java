@@ -51,5 +51,6 @@ public final class ClientBootstrap {
         event.registerBlockEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER_BE.get(), com.d4v1dx.cataclysm.client.missile.LauncherRenderer::new);
         event.registerBlockEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.SILO_BLAST_DOOR_BE.get(), com.d4v1dx.cataclysm.client.bunker.SiloBlastDoorRenderer::new);
         event.registerEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.CARGO_ELEVATOR.get(), com.d4v1dx.cataclysm.client.bunker.CargoElevatorRenderer::new);
+        event.registerEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.SWAT.get(), com.d4v1dx.cataclysm.client.swat.SwatRenderer::new);
     }
 }

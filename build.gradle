@@ -35,6 +35,7 @@ minecraft {
             }
             if (trailer) {
                 property 'cataclysmx.trailer', 'true'
+                property 'cataclysmx.production', project.findProperty('production') ?: 'trailer'
             }
             mods {
                 "${mod_id}" {
@@ -48,7 +49,8 @@ minecraft {
                 args '--quickPlaySingleplayer', 'selftest', '--width', '1280', '--height', '720'
             }
             if (trailer) {
-                args '--quickPlaySingleplayer', 'trailer', '--width', '1280', '--height', '720'
+                def portrait = (project.findProperty('production') ?: 'trailer') == 'swat'
+                args '--quickPlaySingleplayer', 'trailer', '--width', portrait ? '720' : '1280', '--height', portrait ? '1280' : '720'
             }
         }
 

@@ -50,7 +50,7 @@ public final class GunClient {
     private static final FastRand RAND = new FastRand(0x6A11);
 
     /** self test: hold the aim / queue shots without real input */
-    public static boolean forceAim, forceSprint;
+    public static boolean forceAim, forceSprint, hideHud;
     private static boolean aiming;
     private static int clicks;
     private static long clickTime, lastShot, lastHeldSlot = -1;
@@ -372,7 +372,7 @@ public final class GunClient {
     /** Ammo counter, bottom right, while holding a gun: magazine, reserve, fire mode. */
     public static void renderHud(RenderGuiEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) return;
+        if (mc.player == null || mc.options.hideGui || hideHud) return;
         ItemStack s = mc.player.getMainHandItem();
         if (!(s.getItem() instanceof PistolItem)) return;
         GuiGraphics g = e.getGuiGraphics();
