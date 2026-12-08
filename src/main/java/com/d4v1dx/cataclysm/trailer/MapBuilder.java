@@ -60,6 +60,7 @@ public final class MapBuilder {
     }
 
     static void onServerStarted(MinecraftServer s) {
+        if (!s.isDedicatedServer()) return; // the client tour only looks at the finished map
         server = s;
         level = s.overworld();
         spawn = level.getSharedSpawnPos();
@@ -196,7 +197,12 @@ public final class MapBuilder {
     private static void build() {
         X = spawn.getX();
         Z = spawn.getZ();
-        Y = Math.max(level.getSeaLevel() + 2, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, X, Z + 20));
+        // the compound sits at the median ground height of its footprint
+        java.util.List<Integer> hs = new java.util.ArrayList<>();
+        for (int dx = -20; dx <= 32; dx += 4) for (int dz = -16; dz <= 64; dz += 4)
+            hs.add(level.getHeight(Heightmap.Types.OCEAN_FLOOR, X + dx, Z + dz));
+        java.util.Collections.sort(hs);
+        Y = Math.max(level.getSeaLevel() + 2, hs.get(hs.size() / 2));
         L = Y - 24;
         BlockState conc = b(BunkerBlocks.BUNKER_CONCRETE), bricks = b(BunkerBlocks.BUNKER_CONCRETE_BRICKS), rc = b(ModBlocks.REINFORCED_CONCRETE),
                 tread = b(BunkerBlocks.TREAD_PLATE), tiles = b(BunkerBlocks.BUNKER_CONCRETE_TILES), green = b(BunkerBlocks.MILITARY_GREEN_CONCRETE),
@@ -206,10 +212,10 @@ public final class MapBuilder {
         // ---- the compound: flattened ground
         for (int dx = -22; dx <= 34; dx++) for (int dz = -18; dz <= 66; dz++) {
             for (int y = Y + 1; y <= Y + 30; y++) set(dx, y - 1, dz, air);
-            for (int y = Y - 1; y >= Y - 8; y--) {
+            for (int y = Y - 1; y >= Y - 60; y--) {
                 BlockState s = get(dx, y, dz);
-                if (s.isSolidRender(level, new BlockPos(X + dx, y, Z + dz)) && y < Y - 2) break;
-                set(dx, y, dz, y == Y - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState());
+                if (s.isSolidRender(level, new BlockPos(X + dx, y, Z + dz)) && y < Y - 3) break;
+                set(dx, y, dz, y == Y - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : y > Y - 5 ? Blocks.DIRT.defaultBlockState() : Blocks.STONE.defaultBlockState());
             }
         }
         // gravel roads to the silos and the entrance

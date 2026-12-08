@@ -66,7 +66,8 @@ public final class MapTour {
                     l.getEntitiesOfClass(CargoElevatorEntity.class, box).size(), l.getEntitiesOfClass(SwatEntity.class, box).size(),
                     l.getBlockState(new BlockPos(X + 2, Y - 1, Z - 2)));
         });
-        int i = (ticks - 140) / 70, phase = (ticks - 140) % 70;
+        BodyCam.forceOff = true;
+        int i = (ticks - 140) / 200, phase = (ticks - 140) % 200;
         if (ticks < 140 || i > SHOTS.length) return;
         if (i == SHOTS.length) {
             if (phase == 0) {
@@ -92,7 +93,7 @@ public final class MapTour {
                 }
             });
         }
-        int at = i == SHOTS.length - 1 ? 66 : 50;
+        int at = i == SHOTS.length - 1 ? 70 : 180;
         if (phase == at) {
             try {
                 Screenshot.grab(mc.gameDirectory, String.format("map_%02d.png", i), mc.getMainRenderTarget(), msg -> {
