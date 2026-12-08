@@ -37,7 +37,7 @@ public final class ClientSelfTest {
         if (explosions == 8) smokeCenter = new double[]{pkt.x, pkt.y, pkt.z, ticks};
         if (pkt.power >= 40 && !nukeShots) {
             nukeShots = true;
-            for (int off : new int[]{200, 320, 480, 640}) SHOTS.add(new Shot(ticks + off, String.format("nuke_t%03d.png", off)));
+            for (int off : new int[]{14, 22, 200, 320, 480, 640}) SHOTS.add(new Shot(ticks + off, String.format("nuke_t%03d.png", off)));
             SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
         }
         if (explosions == 1 || explosions == 5) {
