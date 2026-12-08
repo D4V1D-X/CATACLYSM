@@ -177,3 +177,16 @@ Every push to `main` runs [GitHub Actions](.github/workflows/build.yml):
 
 ## License
 MIT. See [LICENSE](LICENSE). All textures are generated procedurally at runtime and all sounds are synthesised by `tools/gen_sounds.py`, so the mod contains no third-party assets.
+
+## Volumetric smoke & blast physics
+
+- **Volumetric smoke** — every explosion releases a real, simulated 3D smoke volume (a voxel gas grid aligned to the
+  blocks, ray-marched on the GPU against the scene depth). How much smoke there is depends on the blast size; where it
+  goes depends on the space around it. Smoke respects blocks: inside a house it fills the room, rolls along the ceiling
+  and only escapes through openings — a doorway, a blown-out wall, a smashed window. It never passes through solid
+  walls, closed doors or glass. Hot gas rises and boils, cools and hangs, drifts with the wind outdoors, and is shoved
+  around by later blasts; a blast inside an existing cloud feeds the same cloud.
+- **Blast physics** — loose blocks the blast reaches but doesn't destroy are torn free and thrown as falling-block
+  physics objects that land somewhere else; debris, knockback and crater shape are randomised per blast, so no two
+  explosions look the same.
+- Config: `volumetricSmoke` (client), `blastShove` / `blastShoveMax` (common).
