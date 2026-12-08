@@ -242,6 +242,14 @@
             "values": [
                 1.0
             ]
+        },
+        {
+            "name": "Inside",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
         }
     ]
 }

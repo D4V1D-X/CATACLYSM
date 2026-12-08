@@ -374,6 +374,8 @@ public final class SmokeSystem {
                 float sx = v.nx * v.h, sy = v.ny * v.h, sz = v.nz * v.h;
                 sh.safeGetUniform("BoxMin").set(bx, by, bz);
                 sh.safeGetUniform("BoxSize").set(sx, sy, sz);
+                boolean inside = bx < 1f && by < 1f && bz < 1f && bx + sx > -1f && by + sy > -1f && bz + sz > -1f;
+                sh.safeGetUniform("Inside").set(inside ? 1f : 0f);
                 sh.safeGetUniform("CellSize").set(v.h);
                 sh.safeGetUniform("NoiseOrigin").set((float) (v.ox % 512.0), (float) (v.oy % 512.0), (float) (v.oz % 512.0));
                 sh.safeGetUniform("SmokeColor").set(v.r, v.g, v.b);

@@ -25,6 +25,7 @@ uniform float Steps;
 uniform float Fade;
 uniform float Procedural; // 1 = authored cloud: b = whiteness, a = inner glow
 uniform float NoiseScale;
+uniform float Inside; // camera inside the box: shade its far faces, else its near faces (far ones may lie past the far plane)
 
 in vec3 relPos;
 out vec4 fragColor;
@@ -66,9 +67,10 @@ void main() {
     vec3 tmn = min(ta, tb), tmx = max(ta, tb);
     float tNear = max(max(tmn.x, tmn.y), tmn.z);
     float tFar = min(min(tmx.x, tmx.y), tmx.z);
-    // shade only the far side of the box (each pixel exactly once, from inside or outside)
+    // shade each pixel exactly once: on the far side of the box from inside it, on the near side from outside
     float here = length(relPos);
-    if (abs(here - tFar) > 0.002 * tFar + 0.02) discard;
+    float want = Inside > 0.5 ? tFar : tNear;
+    if (abs(here - want) > 0.002 * want + 0.02) discard;
 
     vec2 suv = gl_FragCoord.xy / ScreenSize;
     float z = texture(Sampler0, suv).r;
