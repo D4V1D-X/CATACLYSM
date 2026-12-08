@@ -177,6 +177,9 @@ public final class NukeEffect implements FxEffect {
                 // bright limb of the condensation shell...
                 float d0 = 2.44f * shockR, d1 = 2.44f * (shockR + 17f);
                 int b = p.spawn(Particles.SHELL, x, y, z, 0, 0, 0, 2, d0, d1, FxAtlas.SHELL, 1f);
+                if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED && (age == 8 || age == 14)) {
+                    com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke t{} dome shell idx {} size {} alpha {} dist {} pool {}", age, b, d0, alpha, (int) dist, p.n);
+                }
                 if (b >= 0) {
                     p.color(b, 0.98f, 0.98f, 1f, alpha);
                     p.flags[b] |= Particles.F_NOSHADOW;
@@ -191,18 +194,18 @@ public final class NukeEffect implements FxEffect {
                 }
             }
             // cloudy texture on the hemisphere surface, riding the front
-            int puffs = shockR < R ? 60 : 30;
+            int puffs = shockR < R ? 150 : 80;
             for (int i = 0; i < puffs; i++) {
                 float[] u = unit();
                 u[1] = Math.abs(u[1]);
                 double px = x + u[0] * shockR, py = y + u[1] * shockR, pz = z + u[2] * shockR;
                 double cdx = px - cam.x, cdy = py - cam.y, cdz = pz - cam.z;
                 if (cdx * cdx + cdy * cdy + cdz * cdz < 900) continue; // never right in your face
-                float sz = Math.max(6f, shockR * 0.16f);
+                float sz = Math.max(8f, shockR * 0.24f);
                 int k = p.spawn(Particles.STEAM, px, py, pz, u[0] * 17f, u[1] * 17f, u[2] * 17f,
                         3 + r.f() * 3, sz, sz * 1.3f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.75f);
                 if (k >= 0) {
-                    p.color(k, 0.98f, 0.98f, 1f, 0.5f * fade);
+                    p.color(k, 1f, 1f, 1f, 0.8f * fade);
                     p.drag[k] = 0f;
                     p.buoy[k] = 0f;
                     p.grav[k] = 0f;

@@ -149,13 +149,13 @@ final class NukeCloud {
                     if (q0 < 1.45f) {
                         float n = Noise.fbm3(wx * fs, dvy * fs * 0.85f - scroll, wz * fs, 3, 7101);
                         float q = q0 + (n - 0.5f) * 0.85f;
-                        float d = 0.34f * smooth(1.0f, 0.45f, q) * fadeIn;
+                        float d = 0.22f * smooth(1.05f, 0.35f, q) * fadeIn;
                         if (d > 0f) {
                             // condensation-white on top, dirtier and darker underneath
                             float wcap = whiteTop * (0.08f + 0.92f * smooth(-0.4f * rm, 0.8f * rm, dvy));
                             dTot += d;
                             wSum += d * wcap;
-                            glow = Math.max(glow, glowT * smooth(1.0f, 0.15f, q) * (0.45f + 0.55f * smooth(0.6f * rm, -0.7f * rm, dvy)));
+                            glow = Math.max(glow, glowT * smooth(1.2f, 0.45f, q) * (0.4f + 0.6f * smooth(0.6f * rm, -0.7f * rm, dvy)));
                         }
                     }
 

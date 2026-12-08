@@ -122,15 +122,15 @@ void main() {
                 float lightLv = mix(c.b, 1.0, Procedural);
                 vec3 tint = mix(SmokeColor, mix(SmokeColor, vec3(0.97, 0.97, 0.99), c.b), Procedural);
                 // multiple scattering: sunlight leaking deep into a thick cloud keeps it from going flat grey
-                float msT = exp(-od * Ext * CellSize * 0.25) * Procedural;
-                vec3 lum = SunColor * (sunT * phase + 0.35 * msT) * lightLv * lightLv
+                float msT = exp(-od * Ext * CellSize * 0.12) * Procedural;
+                vec3 lum = SunColor * (sunT * phase + 0.6 * msT) * lightLv * lightLv
                          + Ambient * (0.35 + 0.65 * ambT) * max(lightLv, 0.05);
                 // light scattered up from sunlit dust and ground warms the underside of an authored cloud
                 lum += vec3(0.55, 0.45, 0.36) * (0.2 + 0.25 * ambT) * Procedural * (SunColor.r + SunColor.g + SunColor.b) * 0.33;
                 float heat = c.g * 2.0;
                 vec3 emit = vec3(1.0, 0.42, 0.12) * pow(clamp(heat - 1.45, 0.0, 0.55), 2.0) * 6.0 * (1.0 - Procedural); // only the first instant
                 float glow = c.a * Procedural;
-                emit += vec3(1.0, 0.5, 0.24) * glow * glow * 2.2 + vec3(1.0, 0.85, 0.6) * pow(glow, 6.0) * 3.0;
+                emit += vec3(1.0, 0.45, 0.2) * glow * 1.7 + vec3(1.0, 0.85, 0.6) * pow(glow, 4.0) * 2.5;
                 float a = 1.0 - exp(-d * Ext * dt);
                 col += T * a * (lum * tint + emit);
                 T *= 1.0 - a;
