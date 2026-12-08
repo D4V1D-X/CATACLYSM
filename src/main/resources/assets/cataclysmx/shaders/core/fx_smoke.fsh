@@ -69,8 +69,8 @@ void main() {
     float tFar = min(min(tmx.x, tmx.y), tmx.z);
     // shade each pixel exactly once: on the far side of the box from inside it, on the near side from outside
     float here = length(relPos);
-    float want = Inside > 0.5 ? tFar : tNear;
-    if (abs(here - want) > 0.002 * want + 0.02) discard;
+    // from inside the volume a screen quad is drawn instead of the box faces: every pixel marches once
+    if (Inside < 0.5 && abs(here - tNear) > 0.002 * tNear + 0.02) discard;
 
     vec2 suv = gl_FragCoord.xy / ScreenSize;
     float z = texture(Sampler0, suv).r;
@@ -111,7 +111,7 @@ void main() {
             float fine = vnoise(np * 1.3 + vec3(0.0, -Time * 0.4, 0.0) * NoiseScale);
             float edge = smoothstep(0.0, 0.7, d);
             // fading: the thin parts erode first, so the cloud frays into wisps and holes before it is gone
-            float erode = (0.14 + 0.55 * Fade) * (1.0 - 0.97 * Procedural);
+            float erode = (0.14 + 0.55 * Fade) * mix(1.0, 0.3 * clamp(d * 15.0, 0.0, 1.0), Procedural);
             float lumps = mix((0.25 + 1.5 * n) * (0.75 + 0.5 * fine), (0.55 + 0.9 * n) * (0.85 + 0.3 * fine), Procedural);
             d = max(0.0, d * lumps - erode * (1.0 - edge * (1.0 - Fade)) * (1.2 - n));
             d *= 1.0 - Fade * Fade;

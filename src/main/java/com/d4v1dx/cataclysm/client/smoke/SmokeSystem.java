@@ -396,7 +396,18 @@ public final class SmokeSystem {
                 GlStateManager._activeTexture(GL13.GL_TEXTURE0);
 
                 buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-                box(buffer, bx, by, bz, bx + sx, by + sy, bz + sz);
+                if (inside) {
+                    // from inside, the far faces of a big volume can lie past the far plane: march from a screen quad
+                    org.joml.Vector3f f = camera.getLookVector(), rt = new org.joml.Vector3f(1f, 0f, 0f).rotate(camera.rotation()),
+                            u = new org.joml.Vector3f(0f, 1f, 0f).rotate(camera.rotation());
+                    float e = 6f;
+                    quad(buffer, f.x() - rt.x() * e - u.x() * e, f.y() - rt.y() * e - u.y() * e, f.z() - rt.z() * e - u.z() * e,
+                            f.x() + rt.x() * e - u.x() * e, f.y() + rt.y() * e - u.y() * e, f.z() + rt.z() * e - u.z() * e,
+                            f.x() + rt.x() * e + u.x() * e, f.y() + rt.y() * e + u.y() * e, f.z() + rt.z() * e + u.z() * e,
+                            f.x() - rt.x() * e + u.x() * e, f.y() - rt.y() * e + u.y() * e, f.z() - rt.z() * e + u.z() * e);
+                } else {
+                    box(buffer, bx, by, bz, bx + sx, by + sy, bz + sz);
+                }
                 BufferUploader.drawWithShader(buffer.end());
             }
         } finally {

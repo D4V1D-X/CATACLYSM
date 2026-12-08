@@ -34,7 +34,7 @@ public final class ClientSelfTest {
     public static void onNuke() {
         if (!SelfTest.ENABLED || done || nukeShots) return;
         nukeShots = true;
-        for (int off : new int[]{8, 14, 22, 200, 320, 480, 640}) SHOTS.add(new Shot(ticks + off - 1, String.format("nuke_t%03d.png", off)));
+        for (int off : new int[]{8, 14, 22, 120, 200, 320, 420}) SHOTS.add(new Shot(ticks + off - 1, String.format("nuke_t%03d.png", off)));
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
     }
 
