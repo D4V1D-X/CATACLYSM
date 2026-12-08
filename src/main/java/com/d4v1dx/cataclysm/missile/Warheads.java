@@ -150,6 +150,6 @@ public final class Warheads {
     /** No blast damage: a huge smoke screen. */
     private static void smokeScreen(ServerLevel level, Vec3 at) {
         level.explode(null, at.x, at.y + 0.5, at.z, 1f, false, Level.ExplosionInteraction.NONE);
-        cloud(level, at.add(0, 1, 0), 3200f, 6f, 0.9f, 0.9f, 0.88f, 0.5f, 60);
+        cloud(level, at.add(0, 1, 0), 3200f, 6f, 0.9f, 0.9f, 0.88f, 0.08f, 80);
     }
 }

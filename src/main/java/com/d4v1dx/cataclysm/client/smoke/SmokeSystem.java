@@ -111,7 +111,10 @@ public final class SmokeSystem {
         if (!FxSettings.volumetric) return;
         long seed = Double.doubleToLongBits(x * 13 + z * 7 + y);
         synchronized (pending) {
-            pending.add(() -> spawnCloud(x, y, z, power, blocksOfSmoke * FxSettings.smokeDensity, color, heat, ticks, seed, 1f));
+            // a smoke screen (lots of cold smoke) gets a wide, low volume and a broad source, so it spreads into a
+            // bank across the ground instead of piling up into a column that fills (and shows) its box
+            if (heat < 1f && blocksOfSmoke >= 1000f) pending.add(() -> spawnScreen(x, y, z, blocksOfSmoke * FxSettings.smokeDensity, color, heat, ticks, seed));
+            else pending.add(() -> spawnCloud(x, y, z, power, blocksOfSmoke * FxSettings.smokeDensity, color, heat, ticks, seed, 1f));
         }
     }
 
@@ -122,6 +125,31 @@ public final class SmokeSystem {
         float blocksOfSmoke = 50f * (float) Math.pow(p, 1.45) * FxSettings.smokeDensity * (water ? 0.6f : 1f);
         spawnCloud(pkt.x, pkt.y, pkt.z, p, blocksOfSmoke, smokeColor(pkt.dustColor, water, burning), water ? 0.6f : 2.0f,
                 Math.min(30, 8 + (int) p), pkt.seed * 0x9E3779B97F4A7C15L, 1f);
+    }
+
+    private void spawnScreen(double px, double py, double pz, float blocksOfSmoke, float[] col, float heat, int ticks, long seed) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return;
+        float ext = clamp((float) Math.sqrt(blocksOfSmoke) * 0.9f, 20f, 48f);
+        float down = 4f, up = clamp(blocksOfSmoke / (ext * ext) * 6f + 10f, 14f, 26f);
+        int budget = CELL_BUDGET[Math.max(0, Math.min(3, FxSettings.quality))];
+        float h = 0.5f;
+        while (cells(ext, down + up, h) > budget && h < 2f) h *= 2f;
+        int nx = Math.max(8, (int) Math.ceil(2f * ext / h)), nz = nx, ny = Math.max(8, (int) Math.ceil((down + up) / h));
+        if ((long) nx * ny * nz > budget * 2L) return;
+        double ox = Math.floor((px - ext) / h) * h, oy = Math.floor((py - down) / h) * h, oz = Math.floor((pz - ext) / h) * h;
+        SmokeVolume v = new SmokeVolume(ox, oy, oz, nx, ny, nz, h, col[0], col[1], col[2]);
+        v.scanAll(level);
+        // several canisters scattered around the impact, each pouring out a share of the cloud
+        java.util.Random rnd = new java.util.Random(seed);
+        int sources = 7;
+        for (int i = 0; i < sources; i++) {
+            double a = rnd.nextDouble() * Math.PI * 2, d = i == 0 ? 0 : ext * (0.2 + 0.35 * rnd.nextDouble());
+            v.inject(px + Math.cos(a) * d, py, pz + Math.sin(a) * d, 3.5f, blocksOfSmoke / sources, ticks + rnd.nextInt(20), heat, seed + i);
+        }
+        evictFor(v);
+        volumes.add(v);
+        com.d4v1dx.cataclysm.client.ClientSelfTest.onSmokeScreen();
     }
 
     private void spawnCloud(double px, double py, double pz, float p, float blocksOfSmoke, float[] col, float heat, int ticks, long seed, float pushMul) {

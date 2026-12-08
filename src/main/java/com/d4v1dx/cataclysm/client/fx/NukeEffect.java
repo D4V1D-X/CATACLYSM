@@ -387,13 +387,13 @@ public final class NukeEffect implements FxEffect {
         }
         // ---- base surge: a wall of dust rolling out across the land
         if (!vol && age > 4 && age < 340) {
-            float rs = R * 0.9f * (float) (1 - Math.exp(-age / 85.0));
+            float rs = R * 1.1f * (float) (1 - Math.exp(-age / 32.0));
             for (int i = 0; i < 16; i++) {
                 double a = r.f() * Math.PI * 2, d = rs * (0.85 + 0.15 * r.f());
                 int gx = (int) Math.floor(x + Math.cos(a) * d), gz = (int) Math.floor(z + Math.sin(a) * d);
                 double gy = level.hasChunk(gx >> 4, gz >> 4) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gx, gz) : y;
                 float out = 0.25f * S * (1f - age / 360f);
-                int k = p.spawn(Particles.DUST, gx + 0.5, gy + 2 + r.f() * 7 * S, gz + 0.5,
+                int k = p.spawn(Particles.DUST, gx + 0.5, gy + 1 + r.f() * 2.5 * S, gz + 0.5,
                         (float) Math.cos(a) * out, 0.025f, (float) Math.sin(a) * out, 1200 + r.f() * 800,
                         9f * S, 18f * S, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
                 if (k >= 0) {

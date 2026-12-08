@@ -30,6 +30,16 @@ public final class ClientSelfTest {
     private ClientSelfTest() {
     }
 
+    private static boolean screenShots;
+
+    /** A smoke-screen cloud started: photograph it as it spreads. */
+    public static void onSmokeScreen() {
+        if (!SelfTest.ENABLED || done || screenShots) return;
+        screenShots = true;
+        for (int off : new int[]{30, 60}) SHOTS.add(new Shot(ticks + off, String.format("smokescreen_t%03d.png", off)));
+        SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+    }
+
     /** Called by the nuclear effect on its first tick, so the shots line up with its own clock. */
     public static void onNuke() {
         if (!SelfTest.ENABLED || done || nukeShots) return;

@@ -58,12 +58,12 @@ final class NukeCloud {
         };
 
         // ---- the base surge: wide and flat
-        float sW = fx.R * 0.9f * 1.15f + 12 * S, sH = 16 * S + 18;
-        float sh = (float) Math.cbrt((2.0 * sW) * (2.0 * sW) * sH / (CELL_BUDGET[q] * 0.4));
+        float sW = fx.R * 1.1f * 1.06f + 10 * S, sH = 8 * S + 10;
+        float sh = (float) Math.cbrt((2.0 * sW) * (2.0 * sW) * sH / (CELL_BUDGET[q] * 0.6));
         sh = Math.max(1f, sh);
         sW += 2 * sh;
         int sx = (int) Math.ceil(2 * sW / sh), sy = Math.max(4, (int) Math.ceil(sH / sh) + 2);
-        surge = new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.64f, 0.57f, 0.5f);
+        surge = new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.6f, 0.52f, 0.44f);
         surge.noiseScale = Math.min(1f, 4f / sh) * 0.4f;
         // ---- the shock dome: a thin white hemisphere racing out at the speed of sound, gone in about a second
         float dR = fx.R * 1.7f + 4 * S;
@@ -261,11 +261,12 @@ final class NukeCloud {
         float t = age;
         if (t < 4) return;
         float R = fx.R;
-        float rs = R * 0.9f * (float) (1 - Math.exp(-t / 85.0));
-        float fade = smooth(4f, 24f, t) * (1f - smooth(life * 0.35f, life * 0.95f, t));
+        // a debris tsunami: a low wall of dust and wreckage racing out along the ground, fast at first
+        float rs = R * 1.1f * (float) (1 - Math.exp(-t / 32.0));
+        float fade = smooth(3f, 12f, t) * (1f - smooth(life * 0.35f, life * 0.95f, t));
         if (fade <= 0f) return;
-        float band = 0.12f * rs + 6f * S;
-        float fq = 1f / (8f * S);
+        float band = 0.06f * rs + 4f * S;
+        float fq = 1f / (6f * S);
         float h = v.h;
         int nx = v.nx, ny = v.ny, nz = v.nz;
         for (int iz = 0; iz < nz; iz++) {
@@ -274,17 +275,18 @@ final class NukeCloud {
                 float wx = (float) (v.ox + (ix + 0.5) * h - x);
                 float rho = (float) Math.sqrt(wx * wx + wz * wz);
                 if (rho > rs + band * 2.2f) continue;
-                float dr = (rho - rs * 0.93f) / band;
-                float front = (float) Math.exp(-dr * dr);
-                float inner = rho < rs ? 0.75f * smooth(0.05f * rs, 0.7f * rs, rho) : 0f;
+                float dr = (rho - rs * 0.95f) / band;
+                // steep outer face, long tail behind: a breaking wave rather than a ring
+                float front = (float) Math.exp(-dr * dr * (dr > 0 ? 2.2f : 0.6f));
+                float inner = rho < rs ? 0.45f * smooth(0.05f * rs, 0.8f * rs, rho) : 0f;
                 float prof = Math.max(front, inner);
                 if (prof < 0.02f) continue;
-                float hgt = S * (4f + 7f * front) + 3f;
+                float hgt = S * (1.2f + 3.4f * front) + 2f;
                 for (int iy = 0; iy < ny; iy++) {
                     float hy = (float) (v.oy + (iy + 0.5) * h - y);
-                    if (hy > hgt * 1.5f) break;
+                    if (hy > hgt * 1.6f) break;
                     float n = Noise.fbm3(wx * fq, hy * fq * 1.6f - t * 0.01f, wz * fq, 2, 7404);
-                    float d = 0.1f * prof * (0.35f + 1.3f * n) * smooth(hgt * 1.4f, hgt * 0.3f, hy) * fade;
+                    float d = 0.14f * prof * (0.3f + 1.4f * n) * smooth(hgt * 1.5f, hgt * 0.2f, hy) * fade;
                     if (d > 1e-4f) put(out, ix + nx * (iy + ny * iz), d, 0.1f, 0f);
                 }
             }
