@@ -64,6 +64,7 @@ public final class ClientEvents {
             FxEngine.INSTANCE.renderParticles(event);
         } else if (stage == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             DistortionRenderer.render(event, FxEngine.INSTANCE);
+            com.d4v1dx.cataclysm.client.render.BodyCamPost.probeWorld();
         }
     }
 

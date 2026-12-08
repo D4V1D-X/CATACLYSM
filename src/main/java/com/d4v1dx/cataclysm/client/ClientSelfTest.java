@@ -57,7 +57,7 @@ public final class ClientSelfTest {
             gunStart = ticks;
             CataclysmMod.LOGGER.info("[cataclysmx selftest] weapon phase started");
         }
-        BodyCam.forceOff = gunStart < 0;
+        BodyCam.forceOff = gunStart < 0 || noBodycam;
         if (gunStart >= 0) gunPhase(mc0, ticks - gunStart);
         boolean finished = explosionsDone && gunDone && SHOTS.isEmpty();
         boolean timeout = ticks > 20 * 60 * 12;
@@ -71,6 +71,7 @@ public final class ClientSelfTest {
     }
 
     private static long gunStart = -1;
+    private static boolean noBodycam;
     private static boolean gunDone;
 
     private static void shot(long at, String name) {
@@ -80,7 +81,13 @@ public final class ClientSelfTest {
 
     private static void gunPhase(Minecraft mc, long g) {
         if (g == 40) shot(ticks, "fps_idle.png");
+        if (g == 43) com.d4v1dx.cataclysm.client.render.BodyCamPost.disabled = true;
+        if (g == 45) shot(ticks, "fps_idle_nolens.png");
+        if (g == 47) noBodycam = true;
+        if (g == 49) shot(ticks, "fps_idle_nobodycam.png");
         if (g == 50) {
+            noBodycam = false;
+            com.d4v1dx.cataclysm.client.render.BodyCamPost.disabled = false;
             GunClient.pullTrigger();
             shot(ticks, "fps_fire.png");
         }

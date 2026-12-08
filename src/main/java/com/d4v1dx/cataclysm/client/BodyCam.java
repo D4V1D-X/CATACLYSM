@@ -39,6 +39,7 @@ public final class BodyCam {
 
     /** set by the self test to keep explosion screenshots clean */
     public static boolean forceOff;
+    public static String debugCam = "";
     public static final float FISHEYE = 0.34f;
     private static float stepJolt, landJolt, lastStepPhase, blur, exposure = 1f, lastCamYaw, lastCamPitch;
     private static long lastFrameNanos;
@@ -118,6 +119,7 @@ public final class BodyCam {
         float roll = (float) (Math.sin(phase) * 2.3 * bob) + turnRoll + p.xxa * -1.2f
                 + (Noise.value2(t * 0.05f, 2.9f, 803) - 0.5f) * 2.0f * sway
                 + jolt * joltDir * 1.4f;
+        debugCam = String.format("%.1f/%.1f/%.1f", e.getYaw() + yaw, e.getPitch() + pitch, e.getRoll() + roll);
         e.setPitch(e.getPitch() + pitch);
         e.setYaw(e.getYaw() + yaw);
         e.setRoll(e.getRoll() + roll);

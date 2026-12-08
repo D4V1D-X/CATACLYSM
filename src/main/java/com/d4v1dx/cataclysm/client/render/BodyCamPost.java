@@ -28,8 +28,10 @@ public final class BodyCamPost {
     }
 
     /** True when the lens is applied this frame (the HUD then skips its own vignette and grain). */
+    public static boolean disabled;
+
     public static boolean active() {
-        return BodyCam.active() && FxShaders.bodycam != null && !DistortionRenderer.shaderPackActive();
+        return !disabled && BodyCam.active() && FxShaders.bodycam != null && !DistortionRenderer.shaderPackActive();
     }
 
     public static void render() {
@@ -83,10 +85,9 @@ public final class BodyCamPost {
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
-        if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED && debug < 4) {
-            debug++;
-            com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] bodycam pass {}x{} errs {} {} cur {} main {}", w, h, err1, err2,
-                    pixel(cur.frameBufferId, w / 2, h / 2), pixel(main.frameBufferId, w / 2, h / 2));
+        if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED && debug++ % 20 == 0 && debug < 400) {
+            com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] bodycam pass {}x{} errs {} {} world {} cur {} main {} blur {} exp {} cam {}", w, h, err1, err2,
+                    worldPixel, pixel(cur.frameBufferId, w / 2, h / 2), pixel(main.frameBufferId, w / 2, h / 2), BodyCam.motionBlur(), BodyCam.exposure(), BodyCam.debugCam);
             main.bindWrite(false);
         }
         RenderSystem.enableBlend();
@@ -98,6 +99,15 @@ public final class BodyCamPost {
     }
 
     private static int debug;
+    public static String worldPixel = "?";
+
+    /** self test: centre pixel right after the level (before hands and lens) */
+    public static void probeWorld() {
+        if (!com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED || debug % 20 != 0) return;
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        worldPixel = pixel(main.frameBufferId, main.width / 2, main.height / 2);
+        main.bindWrite(false);
+    }
 
     private static String pixel(int fbo, int x, int y) {
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, fbo);
