@@ -115,6 +115,7 @@ public final class GunClient {
         while (INSPECT.consumeClick()) inspect();
         while (MELEE.consumeClick()) melee();
         if (p == null) return;
+        frame(); // also once per tick, so bursts keep their rhythm at low frame rates
         if (holdingGun(p) && GunMotion.INSTANCE.meleeImpact()) CataclysmNetwork.CHANNEL.sendToServer(new GunActionPacket(GunActionPacket.MELEE));
     }
 
@@ -148,7 +149,7 @@ public final class GunClient {
         setAiming(wantAim);
 
         long now = System.currentTimeMillis();
-        if (clicks > 0 && now - clickTime > 250) clicks = 0; // a click that could not fire in time is dropped
+        if (clicks > 0 && now - clickTime > 400) clicks = 0; // a click that could not fire in time is dropped
         if (!free || reloading) {
             burstLeft = 0;
             return;

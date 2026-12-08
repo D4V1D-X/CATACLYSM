@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import org.lwjgl.glfw.GLFW;
@@ -34,7 +35,7 @@ import java.time.format.DateTimeFormatter;
 public final class BodyCam {
     public static final KeyMapping TOGGLE = new KeyMapping("key.cataclysmx.bodycam", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.cataclysmx");
     private static final ResourceLocation VIGNETTE = CataclysmMod.id("textures/gui/bodycam_vignette.png");
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd 'T'HH:mm:ss'Z'");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss xx");
     private static final RandomSource RANDOM = RandomSource.create();
 
     /** set by the self test to keep explosion screenshots clean */
@@ -97,11 +98,53 @@ public final class BodyCam {
         exposure += (target - exposure) * 0.05f;
     }
 
+    // chest mount: below the eyes and slightly ahead of the body, like a camera clipped to a vest
+    public static final double CHEST_DROP = 0.42, CHEST_FORWARD = 0.16;
+    private static java.lang.reflect.Field camPos, camBlock;
+
+    private static void moveCamera(net.minecraft.client.Camera cam, Vec3 pos) {
+        try {
+            if (camPos == null) {
+                for (java.lang.reflect.Field f : net.minecraft.client.Camera.class.getDeclaredFields()) {
+                    if (f.getType() == Vec3.class) camPos = f;
+                    if (f.getType() == net.minecraft.core.BlockPos.MutableBlockPos.class) camBlock = f;
+                }
+                camPos.setAccessible(true);
+                camBlock.setAccessible(true);
+            }
+            camPos.set(cam, pos);
+            ((net.minecraft.core.BlockPos.MutableBlockPos) camBlock.get(cam)).set(pos.x, pos.y, pos.z);
+        } catch (Throwable t) {
+            camPos = null;
+        }
+    }
+
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles e) {
         if (!active()) return;
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
         float pt = (float) e.getPartialTick();
+        // lower the camera to the chest and turn it to look at what the eyes are looking at, so the centre of the
+        // frame is still where the bullets go
+        Vec3 eye = p.getEyePosition(pt);
+        Vec3 look = p.getViewVector(pt);
+        float bodyYaw = Mth.lerp(pt, p.yRotO, p.getYRot()) * Mth.DEG_TO_RAD;
+        double drop = CHEST_DROP * (p.isCrouching() ? 0.8 : 1.0);
+        Vec3 chest = eye.add(-Mth.sin(bodyYaw) * CHEST_FORWARD, -drop, Mth.cos(bodyYaw) * CHEST_FORWARD);
+        Vec3 far = eye.add(look.scale(96));
+        net.minecraft.world.phys.HitResult hr = p.level().clip(new net.minecraft.world.level.ClipContext(eye, far,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+        Vec3 aimAt = hr.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? far : hr.getLocation();
+        if (aimAt.distanceToSqr(eye) < 2.0 * 2.0) aimAt = eye.add(look.scale(2.0)); // very close: don't cross-eye
+        Vec3 d = aimAt.subtract(chest);
+        double hz = Math.sqrt(d.x * d.x + d.z * d.z);
+        float camYaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
+        float camPitch = (float) -(Mth.atan2(d.y, hz) * Mth.RAD_TO_DEG);
+        // keep any shake already added this frame (explosions, recoil)
+        float shakeYaw = Mth.wrapDegrees(e.getYaw() - p.getViewYRot(pt)), shakePitch = e.getPitch() - p.getViewXRot(pt);
+        e.setYaw(e.getYaw() + Mth.wrapDegrees(camYaw - e.getYaw()) + shakeYaw);
+        e.setPitch(camPitch + shakePitch);
+        moveCamera(e.getCamera(), chest);
         float t = time + pt;
         float walk = Mth.lerp(pt, p.walkDistO, p.walkDist);
         float bob = Mth.clamp(Mth.lerp(pt, p.oBob, p.bob) * 9f, 0f, 1.3f);
@@ -136,8 +179,12 @@ public final class BodyCam {
     }
 
     public static void onFov(ViewportEvent.ComputeFov e) {
-        if (active() && e.usedConfiguredFov()) e.setFOV(Math.min(130.0, e.getFOV() * 1.22));
+        if (!active()) return;
+        if (e.usedConfiguredFov()) e.setFOV(Math.min(130.0, e.getFOV() * 1.22));
+        else e.setFOV(HAND_FOV); // the same wide lens sees your arms: they reach far out, the gun looks small
     }
+
+    public static final double HAND_FOV = 96.0;
 
     public static void render(RenderGuiEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
@@ -153,13 +200,23 @@ public final class BodyCam {
                 g.fill(x, y, x + 1, y + 1, RANDOM.nextBoolean() ? 0x16FFFFFF : 0x1A000000);
             }
         }
-        // evidence-camera style stamp, top right
-        String stamp = ZonedDateTime.now(java.time.ZoneOffset.UTC).format(TIME);
-        int x = w - 8 - mc.font.width(stamp);
-        g.drawString(mc.font, stamp, x, 8, 0xFFF4F4F4, false);
-        String id = "BODY CAM  BC" + String.format("%05d", Math.abs(mc.player.getUUID().hashCode()) % 100000);
-        g.drawString(mc.font, id, w - 8 - mc.font.width(id), 18, 0xFFE6E6E6, false);
+        // evidence-camera stamp, top right: local date, time and UTC offset, then the camera model and serial
+        String stamp = ZonedDateTime.now().format(TIME);
+        String id = "BODYCAM 4 P " + serial(mc.player.getUUID());
+        float sc = 1.35f;
+        g.pose().pushPose();
+        g.pose().scale(sc, sc, 1f);
+        int right = (int) ((w - 10) / sc);
+        g.drawString(mc.font, stamp, right - mc.font.width(stamp), (int) (6 / sc) + 1, 0xFFF6F6F6, true);
+        g.drawString(mc.font, id, right - mc.font.width(id), (int) (6 / sc) + 11, 0xFFF0F0F0, true);
+        g.pose().popPose();
         RenderSystem.disableBlend();
+    }
+
+    private static String serial(java.util.UUID id) {
+        String h = Long.toHexString(id.getMostSignificantBits() ^ id.getLeastSignificantBits()).toUpperCase();
+        while (h.length() < 9) h = "0" + h;
+        return "D01" + h.substring(0, 6);
     }
 
     /** Fisheye for the world-only distortion pass: used only when the HUD (and with it the lens pass) is hidden. */

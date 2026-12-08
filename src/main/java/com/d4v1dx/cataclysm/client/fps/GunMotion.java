@@ -272,6 +272,7 @@ public final class GunMotion {
     /** Pushes the procedural transforms; call right before the base framing (offset + 180 degree turn). */
     public void apply(PoseStack ps, FpsRig rig, Player p, float pt) {
         if (!solved) solve(rig);
+        boolean bc = BodyCam.active();
         float a = easeInOut(aim);
         float hip = 1f - a * 0.75f;
         float sp = easeInOut(sprint);
@@ -353,6 +354,14 @@ public final class GunMotion {
         }
         // dry fire: trigger pull nudge
         if (dryT >= 0f) rx += Mth.sin(Mth.clamp(dryT / 0.2f, 0f, 1f) * (float) Math.PI) * 0.8f;
+
+        // bodycam: arms pushed out towards the middle of the frame (the wide lens makes them reach far)
+        if (bc) {
+            float na = 1f - a;
+            tx += -0.05f * na;
+            ty += 0.014f * na;
+            tz += -0.05f * na;
+        }
 
         // recoil springs
         tz += kick.x * 0.022f;

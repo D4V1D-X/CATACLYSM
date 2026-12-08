@@ -45,10 +45,22 @@ void main() {
     col.g = tap(uv).g;
     col.b = tap(uv - dir * ab).b;
 
-    // small-sensor sharpening (unsharp mask)
+    // cheap wide lens: soft, smeared edges and corners
+    float soft = smoothstep(0.30, 1.0, r2 / corner);
+    vec2 tang = vec2(-dir.y, dir.x);
+    vec3 edge = (tap(uv + dir * 0.018) + tap(uv - dir * 0.018) + tap(uv + tang * 0.010) + tap(uv - tang * 0.010)) * 0.25;
+    col = mix(col, edge, soft * 0.85);
+
+    // small-sensor sharpening (unsharp mask), strongest in the middle
     vec3 blurN = (tap(uv + vec2(TexelSize.x, 0.0)) + tap(uv - vec2(TexelSize.x, 0.0))
                 + tap(uv + vec2(0.0, TexelSize.y)) + tap(uv - vec2(0.0, TexelSize.y))) * 0.25;
-    col += (col - blurN) * Sharpen;
+    col += (col - blurN) * Sharpen * (1.0 - soft);
+
+    // highlight glow: bright sky and flashes bleed into the frame like a cheap lens
+    vec2 o = TexelSize * 9.0;
+    vec3 wide = (tap(uv + vec2(o.x, o.y)) + tap(uv + vec2(-o.x, o.y)) + tap(uv + vec2(o.x, -o.y)) + tap(uv - o)
+               + tap(uv + vec2(o.x * 2.2, 0.0)) + tap(uv - vec2(o.x * 2.2, 0.0))) / 6.0;
+    col += max(wide - 0.72, 0.0) * 0.9;
 
     // motion blur: blend the previous output (only while the camera whips around)
     col = mix(col, texture(Sampler1, texCoord).rgb, Blur);
@@ -56,10 +68,10 @@ void main() {
     // grading: auto-exposure, muted saturation, contrast, slightly cold shadows and clipped highlights
     col *= Exposure;
     float l = dot(col, vec3(0.299, 0.587, 0.114));
-    col = mix(vec3(l), col, 0.78);
-    col = (col - 0.5) * 1.14 + 0.5;
-    col += vec3(-0.008, 0.0, 0.012) * (1.0 - l);
-    col = min(col, vec3(1.0)) * 0.98 + 0.01;
+    col = mix(vec3(l), col, 0.86);
+    col = (col - 0.5) * 1.12 + 0.5;
+    col += vec3(-0.006, 0.0, 0.010) * (1.0 - l);
+    col = min(col * 1.04, vec3(1.0)) * 0.95 + 0.035; // bright, slightly washed blacks
 
     // vignette and sensor noise (stronger in the dark)
     float v = 1.0 - Vignette * smoothstep(0.18, 0.95, r2 / corner);
