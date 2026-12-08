@@ -22,7 +22,7 @@ public final class Particles {
     public static final byte SMOKE = 0, FIRE = 1, FLAME = 2, SPARK = 3, EMBER = 4, DUST = 5, GLOW = 6, STEAM = 7, DROPLET = 8, RING = 9, SHELL = 10,
             FRAGMENT = 11, TRAIL = 12;
 
-    public static final int F_COLLIDE = 1, F_CONVERT = 2, F_LIT = 4, F_SOUL = 8, F_GLOWLIT = 16, F_TRAIL = 32, F_DARK = 64;
+    public static final int F_COLLIDE = 1, F_CONVERT = 2, F_LIT = 4, F_SOUL = 8, F_GLOWLIT = 16, F_TRAIL = 32, F_DARK = 64, F_NOSHADOW = 128;
 
     public static final int MAX = 40000;
 
@@ -254,6 +254,10 @@ public final class Particles {
         for (int i = 0; i < n; i++) {
             byte k = kind[i];
             if (k != SMOKE && k != DUST && k != STEAM) continue;
+            if ((flags[i] & F_NOSHADOW) != 0) {
+                shadow[i] = 1f;
+                continue;
+            }
             float sum = 0f;
             for (int s = 1; s <= 6; s++) {
                 float dd = CELL * s;
@@ -580,9 +584,14 @@ public final class Particles {
                     add = 1f;
                 }
                 case SHELL -> {
-                    size = s0[i] + (s1[i] - s0[i]) * (1f - (float) Math.pow(1f - t, 2.0f));
-                    ca *= (1f - t) * (1f - t);
-                    add = spr == FxAtlas.BURST ? 0.12f : 0.7f;
+                    if (life[i] <= 1.5f) { // one-tick shells chained frame to frame: grow linearly, no flicker
+                        size = s0[i] + (s1[i] - s0[i]) * t;
+                        add = 0.05f;
+                    } else {
+                        size = s0[i] + (s1[i] - s0[i]) * (1f - (float) Math.pow(1f - t, 2.0f));
+                        ca *= (1f - t) * (1f - t);
+                        add = spr == FxAtlas.BURST ? 0.12f : 0.7f;
+                    }
                 }
                 case RING -> {
                     size = s0[i] + (s1[i] - s0[i]) * (1f - (float) Math.pow(1f - t, 2.2f));

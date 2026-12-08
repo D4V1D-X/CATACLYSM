@@ -144,17 +144,43 @@ public final class NukeEffect implements FxEffect {
                 if (g >= 0) p.color(g, 1f, 0.98f, 0.92f, 1f);
             }
         }
-        // ---- condensation dome: a white shell riding out on the shock front, gone in seconds
-        if (age > 2 && age < 46) {
-            float rs = Math.min(R * 0.8f, 4f + age * 5.2f * S);
-            float fade = 1f - (age - 2) / 44f;
-            for (int i = 0; i < 26; i++) {
+        // ---- shock dome: a white condensation shell racing out at the speed of sound (~17 blocks a tick),
+        // the same front that brings the bang and the shake when it reaches the camera
+        float shockR = (float) (age * 17.0), shockMax = R * 1.7f;
+        if (age > 1 && shockR < shockMax) {
+            float life01 = shockR / shockMax;
+            float fade = (1f - life01) * (1f - life01 * 0.5f);
+            // fade it out as the front closes on the camera so you are never inside a flat disc
+            float nearFade = (float) Math.max(0, Math.min(1, (dist - shockR) / (0.25 * dist + 10)));
+            float alpha = 0.62f * fade * nearFade;
+            if (alpha > 0.01f) {
+                float d0 = 2.44f * shockR, d1 = 2.44f * (shockR + 17f);
+                int b = p.spawn(Particles.SHELL, x, y, z, 0, 0, 0, 1, d0, d1, FxAtlas.SHELL, 1f);
+                if (b >= 0) {
+                    p.color(b, 0.97f, 0.97f, 1f, alpha);
+                    p.flags[b] |= Particles.F_NOSHADOW;
+                    sky(p, b);
+                }
+            }
+            // cloudy texture on the hemisphere surface, riding the front
+            int puffs = shockR < R ? 60 : 30;
+            for (int i = 0; i < puffs; i++) {
                 float[] u = unit();
                 u[1] = Math.abs(u[1]);
-                int k = p.spawn(Particles.STEAM, x + u[0] * rs, y + u[1] * rs * 0.75, z + u[2] * rs, u[0] * 0.1f, 0.02f, u[2] * 0.1f,
-                        18 + r.f() * 14, 8f * S, 14f * S, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.8f);
+                double px = x + u[0] * shockR, py = y + u[1] * shockR, pz = z + u[2] * shockR;
+                double cdx = px - cam.x, cdy = py - cam.y, cdz = pz - cam.z;
+                if (cdx * cdx + cdy * cdy + cdz * cdz < 900) continue; // never right in your face
+                float sz = Math.max(6f, shockR * 0.16f);
+                int k = p.spawn(Particles.STEAM, px, py, pz, u[0] * 17f, u[1] * 17f, u[2] * 17f,
+                        3 + r.f() * 3, sz, sz * 1.3f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.75f);
                 if (k >= 0) {
-                    p.color(k, 0.98f, 0.98f, 1f, 0.42f * fade);
+                    p.color(k, 0.98f, 0.98f, 1f, 0.5f * fade);
+                    p.drag[k] = 0f;
+                    p.buoy[k] = 0f;
+                    p.grav[k] = 0f;
+                    p.turb[k] = 0f;
+                    p.windK[k] = 0f;
+                    p.flags[k] |= Particles.F_NOSHADOW;
                     sky(p, k);
                 }
             }
@@ -254,25 +280,33 @@ public final class NukeEffect implements FxEffect {
                     p.drag[k] = 0.02f;
                     p.buoy[k] = 0.0006f;
                     p.grav[k] = 0f;
+                    p.flags[k] |= Particles.F_NOSHADOW;
                     sky(p, k);
                 }
             }
         }
-        // ---- condensation rings around the stem
-        if (age > 26 && age < 200) {
-            float ringR = fb * 1.4f + (age - 26) * 0.65f * S;
-            float fade = 1f - (age - 26) / 174f;
-            for (int ring = 0; ring < 2; ring++) {
-                double hy = y + hCap * (ring == 0 ? 0.4 : 0.6);
-                for (int i = 0; i < 9; i++) {
-                    double a = r.f() * Math.PI * 2, d = ringR * (0.82 + 0.18 * r.f());
-                    int k = p.spawn(Particles.SMOKE, x + Math.cos(a) * d, hy + r.s() * 2 * S, z + Math.sin(a) * d,
-                            (float) Math.cos(a) * 0.08f * S, 0.01f, (float) Math.sin(a) * 0.08f * S, 140 + r.f() * 120,
-                            9f * S, 13f * S, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.85f);
+        // ---- three white condensation rings (skirts) stacked just under the cap, climbing with it
+        if (age > 50 && age < 950) {
+            float fin = Math.min(1f, (age - 50) / 40f), fout = age > 700 ? 1f - (age - 700) / 250f : 1f;
+            for (int ring = 0; ring < 3; ring++) {
+                double hy = cy - rm * (0.95 + 0.6 * ring);
+                if (hy < y + fb) continue;
+                float ringR = cr * (1.2f - 0.2f * ring);
+                float thick = rm * (0.32f - 0.05f * ring);
+                for (int i = 0; i < 7; i++) {
+                    double a = r.f() * Math.PI * 2, d = ringR * (0.9 + 0.1 * r.f());
+                    int k = p.spawn(Particles.STEAM, x + Math.cos(a) * d, hy + r.s() * thick * 0.25, z + Math.sin(a) * d,
+                            (float) Math.cos(a) * 0.02f * S, rise, (float) Math.sin(a) * 0.02f * S, 120 + r.f() * 80,
+                            thick, thick * 1.35f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
                     if (k >= 0) {
-                        p.color(k, 0.97f, 0.97f, 0.98f, 0.72f * fade);
+                        float sh = 0.75f + 0.25f * sunShade(Math.cos(a), 0.2, Math.sin(a));
+                        p.color(k, Math.min(1f, 0.99f * sh), Math.min(1f, 0.99f * sh), Math.min(1f, 1f * sh), 0.78f * fin * fout);
                         p.buoy[k] = 0f;
-                        p.drag[k] = 0.03f;
+                        p.grav[k] = 0f;
+                        p.drag[k] = 0f;
+                        p.turb[k] = 0.002f;
+                        p.windK[k] = 0.006f;
+                        p.flags[k] |= Particles.F_NOSHADOW;
                         sky(p, k);
                     }
                 }
@@ -299,22 +333,6 @@ public final class NukeEffect implements FxEffect {
                     sky(p, k);
                 }
             }
-        }
-        if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED && (age == 150 || age == 300)) {
-            int cnt = 0, sample = -1;
-            double top = cy - rm * 0.55;
-            for (int i = 0; i < p.n; i++) {
-                double dx = p.x[i] - x, dz = p.z[i] - z;
-                if (dx * dx + dz * dz < (fb * 0.6) * (fb * 0.6) && p.y[i] > y + 25 && p.y[i] < top) {
-                    cnt++;
-                    if (sample < 0 || (p.kind[i] == Particles.DUST && p.kind[sample] != Particles.DUST)) sample = i;
-                }
-            }
-            String info = sample < 0 ? "none" : String.format("kind %d pos %.1f %.1f %.1f v %.3f %.3f %.3f a %.2f light %.2f shadow %.2f age %.0f/%.0f size %.1f",
-                    p.kind[sample], p.x[sample], p.y[sample], p.z[sample], p.vx[sample], p.vy[sample], p.vz[sample], p.a[sample],
-                    p.light[sample], p.shadow[sample], p.age[sample], p.life[sample], p.s0[sample]);
-            com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke t{} stem particles {} (cap y {}, top {}) sample {}", age, cnt,
-                    (int) cy, (int) top, info);
         }
         return age < LIFE;
     }

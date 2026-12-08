@@ -57,7 +57,7 @@ public final class NukeManager {
         final double craterD;
         final long start;
         int next;
-        double prevR;
+        double prevR, shockR;
         final RandomSource rand;
 
         Wave(ResourceKey<Level> dim, Vec3 c, int radius, long start, long seed) {
@@ -106,8 +106,15 @@ public final class NukeManager {
             Wave w = it.next();
             if (w.dim != level.dimension()) continue;
             ensureOffsets(w.radius);
-            // the front: fast near ground zero, slowing as it spreads
             double tt = level.getGameTime() - w.start;
+            // the blast front reaches creatures at the speed of sound (~17 blocks a tick), the same instant the
+            // client hears the bang and sees the shock dome pass; it is felt (weakly) out past the damage radius
+            double shock = Math.min(w.radius * 1.6, 17.0 * tt);
+            if (shock > w.shockR) {
+                hitEntities(level, w, w.shockR, shock);
+                w.shockR = shock;
+            }
+            // block damage: fast near ground zero, slowing as it spreads (and limited by the per-tick budget)
             double front = Math.min(w.radius, 4.0 + w.radius * (1 - Math.exp(-tt / (w.radius * 0.35))) * 1.05);
             int budget = budgetAll;
             BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
@@ -122,7 +129,6 @@ public final class NukeManager {
                 reached = r;
                 budget -= column(level, w, bx + dx, bz + dz, r, m);
             }
-            hitEntities(level, w, w.prevR, reached);
             w.prevR = reached;
             boolean done = w.next >= offsets.length;
             if (!done) {
@@ -130,7 +136,7 @@ public final class NukeManager {
                 int dx = (short) (packed & 0xFFFF), dz = packed >> 16;
                 done = dx * dx + dz * dz > w.radius * w.radius;
             }
-            if (done) it.remove();
+            if (done && w.shockR >= w.radius * 1.6) it.remove();
         }
     }
 
@@ -295,6 +301,12 @@ public final class NukeManager {
             if (r < r0 || r >= r1) continue;
             if (e instanceof Player p && (p.isCreative() || p.isSpectator())) continue;
             double f = r / w.radius, sev = Math.max(0, 1 - f);
+            if (f >= 1) { // past the damage radius: just a gust that staggers you
+                double g = 0.6 * (1.6 - f) / 0.6;
+                if (r > 0.1 && g > 0) e.push(dx / r * g, 0.15 * g, dz / r * g);
+                e.hurtMarked = true;
+                continue;
+            }
             Vec3 eye = e.getEyePosition();
             boolean seen = level.clip(new ClipContext(c.add(0, w.radius * 0.1, 0), eye, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e)).getType() == HitResult.Type.MISS;
             if (e instanceof LivingEntity le) {
