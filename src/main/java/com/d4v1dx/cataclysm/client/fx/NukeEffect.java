@@ -35,7 +35,7 @@ public final class NukeEffect implements FxEffect {
         R = pkt.radius;
         S = Math.max(0.5f, R / 110f);
         fb = 16f * S;
-        hCap = 118f * S;
+        hCap = 135f * S;
     }
 
     private double capY(float t) {
@@ -47,7 +47,7 @@ public final class NukeEffect implements FxEffect {
     }
 
     private float capR(float t) {
-        return fb * (0.75f + 1.15f * (float) (1 - Math.exp(-t / 170.0)));
+        return fb * (0.8f + 1.9f * (float) (1 - Math.exp(-t / 210.0)));
     }
 
     @Override
@@ -86,7 +86,7 @@ public final class NukeEffect implements FxEffect {
 
         float t = age;
         double cy = capY(t);
-        float cr = capR(t), rm = cr * 0.55f, rise = riseSpeed(t);
+        float cr = capR(t), rm = cr * 0.46f, rise = riseSpeed(t);
 
         // fireball: white-hot shell swelling in the first two seconds
         if (age < 40) {
@@ -125,7 +125,7 @@ public final class NukeEffect implements FxEffect {
                 double th = r.f() * Math.PI * 2, ph = r.f() * Math.PI * 2;
                 double ct = Math.cos(th), st = Math.sin(th), cp = Math.cos(ph), sp = Math.sin(ph);
                 double rr = cr + rm * cp;
-                double px = x + ct * rr, py = cy + rm * sp * 0.85, pz = z + st * rr;
+                double px = x + ct * rr, py = cy + rm * sp * 0.62, pz = z + st * rr;
                 // poloidal roll: up through the middle, out over the top, down the outside, in underneath
                 float vr = (float) (sp * roll), vy = (float) (-cp * roll) + rise;
                 float size = rm * (0.55f + r.f() * 0.35f);
@@ -146,18 +146,18 @@ public final class NukeEffect implements FxEffect {
         // the stem, sucked up from the ground into the cap
         if (age > 14 && age < 820) {
             double top = cy - rm * 0.6;
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 6; i++) {
                 double hgt = y + r.f() * (top - y);
                 double frac = (hgt - y) / Math.max(1, top - y);
                 double skirt = frac < 0.22 ? Math.pow(1 - frac / 0.22, 2) * fb * 1.1 : 0;
-                double sr = fb * (0.32 + 0.12 * frac) + skirt;
+                double sr = fb * (0.26 + 0.1 * frac) + skirt;
                 double a = r.f() * Math.PI * 2, d = Math.sqrt(r.f()) * sr;
                 float up = rise * 1.25f + 0.06f * S;
                 int k = p.spawn(Particles.SMOKE, x + Math.cos(a) * d, hgt, z + Math.sin(a) * d,
                         (float) -Math.cos(a) * 0.03f * S, up, (float) -Math.sin(a) * 0.03f * S, 420 + r.f() * 360,
-                        fb * 0.45f, fb * 0.75f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
+                        fb * 0.5f, fb * 0.8f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
                 if (k >= 0) {
-                    float c = (float) (0.84 - 0.18 * frac);
+                    float c = (float) (0.86 - 0.16 * frac);
                     p.color(k, c, c * 0.97f, c * 0.93f, 0.8f);
                     p.drag[k] = 0.02f;
                     p.buoy[k] = 0.0006f;
@@ -197,10 +197,11 @@ public final class NukeEffect implements FxEffect {
                         (float) Math.cos(a) * out, 0.02f, (float) Math.sin(a) * out, 1000 + r.f() * 700,
                         8f * S, 16f * S, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
                 if (k >= 0) {
-                    p.color(k, 0.55f, 0.48f, 0.4f, 0.85f);
+                    p.color(k, 0.58f, 0.51f, 0.43f, 0.85f);
                     p.buoy[k] = 0.0004f;
                     p.grav[k] = 0f;
                     p.drag[k] = 0.015f;
+                    sky(p, k);
                 }
             }
         }
