@@ -182,7 +182,7 @@ public final class NukeEffect implements FxEffect {
                 double th = r.f() * Math.PI * 2, ph = r.f() * Math.PI * 2;
                 double rr = cr + rm * 0.5 * Math.cos(ph);
                 int k = p.spawn(Particles.FIRE, x + Math.cos(th) * rr, cy + rm * 0.45 * Math.sin(ph), z + Math.sin(th) * rr,
-                        0, rise, 0, 45 + r.f() * 45, rm * 0.5f, rm * 0.75f, FxAtlas.FIRE + r.nextInt(FxAtlas.FIRE_COUNT), 0.95f);
+                        0, rise, 0, 45 + r.f() * 45, rm * 0.7f, rm * 0.95f, FxAtlas.FIRE + r.nextInt(FxAtlas.FIRE_COUNT), 0.95f);
                 if (k >= 0) {
                     p.heat[k] = 0.2f + 0.7f * glow;
                     p.buoy[k] = 0f;
@@ -193,7 +193,7 @@ public final class NukeEffect implements FxEffect {
         }
         // ---- the rolling mushroom cap, sun-shaded
         if (age > 10 && age < 1000) {
-            int n = age < 500 ? 14 : 5;
+            int n = age < 500 ? 12 : 5;
             float roll = 0.24f * S * Math.max(0.12f, 1f - age / 1000f);
             for (int i = 0; i < n; i++) {
                 double th = r.f() * Math.PI * 2, ph = r.f() * Math.PI * 2;
@@ -202,9 +202,9 @@ public final class NukeEffect implements FxEffect {
                 double px = x + ct * rr, py = cy + rm * sp * 0.6, pz = z + st * rr;
                 // up through the middle, out over the top, down the outside, back in underneath
                 float vr = (float) (sp * roll), vy = (float) (-cp * roll) + rise;
-                float size = rm * (0.5f + r.f() * 0.35f);
+                float size = rm * (0.75f + r.f() * 0.4f);
                 int k = p.spawn(Particles.SMOKE, px, py, pz, (float) ct * vr, vy, (float) st * vr, 1300 + r.f() * 900,
-                        size, size * 1.6f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.95f);
+                        size, size * 1.45f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.95f);
                 if (k >= 0) {
                     float shade = sunShade(ct * cp, sp, st * cp) * (1f - 0.3f * (float) Math.max(0, -sp));
                     float hot = (float) Math.max(0, 1 - age / 420.0);
@@ -245,7 +245,7 @@ public final class NukeEffect implements FxEffect {
                 float up = rise * 1.3f + 0.07f * S;
                 int k = p.spawn(Particles.SMOKE, x + Math.cos(a) * d, hgt, z + Math.sin(a) * d,
                         (float) -Math.cos(a) * 0.04f * S, up, (float) -Math.sin(a) * 0.04f * S, 500 + r.f() * 400,
-                        fb * 0.5f, fb * 0.8f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
+                        fb * 0.7f, fb * 1.05f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
                 if (k >= 0) {
                     float c = (float) (0.84 - 0.2 * frac) * sunShade(Math.cos(a), 0, Math.sin(a));
                     p.color(k, Math.min(1f, c), Math.min(1f, c * 0.97f), Math.min(1f, c * 0.93f), 0.8f);
@@ -309,6 +309,7 @@ public final class NukeEffect implements FxEffect {
     private static void sky(Particles p, int k) {
         p.flags[k] &= ~(Particles.F_LIT | Particles.F_COLLIDE);
         p.light[k] = 0.07f + 0.93f * FxEngine.skyBrightness;
+        p.aux[k] = 1e9f; // a cloud that climbs kilometres stays dense: no thinning with height
     }
 
     private float[] unit() {
