@@ -78,7 +78,14 @@ public final class NukeFilmScenes {
             if (shot == 1 && n == 0 && level.getBlockEntity(new BlockPos(sx, sy - 1, sz)) instanceof SiloBlastDoorBlockEntity be) be.setOpen(true);
             if (shot == 1 && n == 1 && level.getBlockEntity(new BlockPos(sx, sy - 12, sz)) instanceof MissileLauncherBlockEntity be)
                 log("launch {}", be.launch(null));
-            if (shot == 3) {
+            if (shot == 2 && level.getBlockEntity(new BlockPos(sx, sy - 12, sz)) instanceof MissileLauncherBlockEntity be) {
+                // second take from outside: the door stays open, a fresh missile on the pad
+                if (level.getBlockEntity(new BlockPos(sx, sy - 1, sz)) instanceof SiloBlastDoorBlockEntity door) door.setOpen(true);
+                be.items.setItem(0, new ItemStack(ModItems.MISSILE.get()));
+                be.setTarget(sx - 500, sz - 420);
+                log("relaunch {}", be.launch(null));
+            }
+            if (shot == 4) {
                 NukeManager.detonate(level, new Vec3(vx + 0.5, vy, vz + 30.5));
                 log("nuke");
             }

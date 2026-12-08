@@ -21,9 +21,10 @@ import net.minecraftforge.fml.common.Mod;
 /** Films "the village": villagers, the silo launch, the far shot of the nuke, and the aftermath (portrait). */
 @Mod.EventBusSubscriber(modid = CataclysmMod.MODID, value = Dist.CLIENT)
 public final class NukeFilmDirector {
-    private static final int[] FRAMES = {150, 270, 120, 480, 150};
-    private static final int[][] CUES = {{}, {10, 45}, {}, {45}, {}};
-    private static final int[] WARM = {30000, 14000, 6000, 12000, 40000};
+    // village, silo (inside), silo (outside, second launch), village again, far shot + nuke, aftermath
+    private static final int[] FRAMES = {150, 150, 220, 120, 480, 150};
+    private static final int[][] CUES = {{}, {10, 45}, {8}, {}, {45}, {}};
+    private static final int[] WARM = {30000, 14000, 8000, 8000, 15000, 40000};
 
     private static int shot = -1, frame, stage;
     private static long warmUntil;
@@ -144,22 +145,33 @@ public final class NukeFilmDirector {
                 fov = 80f;
             }
             case 2 -> {
-                pos = lerp(new Vec3(X + 6.5, Y + 1.3, Z + 21), new Vec3(X + 5.0, Y + 1.45, Z + 23), t);
-                look = new Vec3(X - 1, Y + 1.2, Z + 29);
-                fov = 70f;
+                double cx = NukeFilmScenes.sx + 0.5, cz = NukeFilmScenes.sz + 0.5, sy = NukeFilmScenes.sy;
+                pos = lerp(new Vec3(cx - 17, sy + 1.4, cz + 13), new Vec3(cx - 15.5, sy + 2.2, cz + 11.5), t);
+                look = new Vec3(cx, sy + 1, cz);
+                Entity m = nearest(mc, cx, sy - 8, cz);
+                if (m != null && m.getY() > sy - 3) {
+                    look = m.getPosition(partial).add(0, 1.5, 0);
+                    follow = 0.3;
+                }
+                fov = 76f;
             }
             case 3 -> {
-                double bx = G.x - 150, bz = G.z - 165;
-                if (Double.isNaN(camY)) camY = Math.max(mc.level.getHeight(Heightmap.Types.WORLD_SURFACE, (int) bx, (int) bz) + 14, Y + 25);
-                pos = lerp(new Vec3(bx, camY, bz), new Vec3(bx + 8, camY + 4, bz + 10), lin);
+                pos = lerp(new Vec3(X + 1.5, Y + 1.5, Z + 21), new Vec3(X + 1.0, Y + 1.6, Z + 23.5), t);
+                look = new Vec3(X - 2, Y + 1.2, Z + 30);
+                fov = 70f;
+            }
+            case 4 -> {
+                double bx = G.x - 125, bz = G.z - 130;
+                if (Double.isNaN(camY)) camY = Math.max(mc.level.getHeight(Heightmap.Types.WORLD_SURFACE, (int) bx, (int) bz) + 28, Y + 40);
+                pos = lerp(new Vec3(bx, camY, bz), new Vec3(bx + 6, camY + 3, bz + 8), lin);
                 double tk = Math.max(0, (f - 45) * TrailerDirector.TICKS_PER_FRAME);
-                look = G.add(0, 6 + 190 * (1 - Math.exp(-tk / 230.0)), 0);
+                look = G.add(0, 2 + 190 * (1 - Math.exp(-tk / 230.0)), 0);
                 fov = 74f;
                 follow = 0.2;
             }
             default -> {
-                pos = lerp(G.add(-75, 45, -70), G.add(-38, 65, -18), t);
-                look = lerp(G.add(0, -4, 0), G.add(0, -8, 12), t);
+                pos = lerp(G.add(-95, 22, -95), G.add(-75, 34, -55), t);
+                look = lerp(G.add(0, -2, 0), G.add(0, -6, 10), t);
                 fov = 70f;
             }
         }

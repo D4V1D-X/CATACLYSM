@@ -54,7 +54,8 @@ jobs:
           mkdir -p run/saves
           cp -r run/world run/saves/trailer
           rm -f run/saves/trailer/session.lock
-          printf 'onboardAccessibility:false\nrenderDistance:10\nsimulationDistance:8\nsoundCategory_music:0.0\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\nguiScale:2\nentityShadows:true\nrenderClouds:"false"\ngamma:1.0\n' > run/options.txt
+          RD=10; [ "$PROD" = "nukefilm" ] && RD=16
+          printf 'onboardAccessibility:false\nrenderDistance:'$RD'\nsimulationDistance:8\nsoundCategory_music:0.0\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\nguiScale:2\nentityShadows:true\nrenderClouds:"false"\ngamma:1.0\n' > run/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1
           set -o pipefail
           timeout 6000 xvfb-run -a -s "-screen 0 $SCREEN" ./gradlew runClient -Ptrailer=true -Pproduction=$PROD 2>&1 | tee logs/client.log
