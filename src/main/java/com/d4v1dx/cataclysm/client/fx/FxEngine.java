@@ -59,6 +59,9 @@ public final class FxEngine {
     private FxEngine() {
     }
 
+    /** self test: draw the smoke volumes without the sprite particles */
+    public static boolean debugHideParticles;
+
     public void clear() {
         particles.clear();
         debris.clear();
@@ -263,7 +266,7 @@ public final class FxEngine {
         } catch (Throwable t) {
             CataclysmMod.LOGGER.error("CATACLYSM smoke render failed", t);
         }
-        if (particles.n == 0) return;
+        if (particles.n == 0 || debugHideParticles) return;
         if (FxShaders.particle == null || !FxAtlas.ensureUploaded()) return;
         Camera camera = event.getCamera();
         Vec3 cp = camera.getPosition();

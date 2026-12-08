@@ -219,7 +219,7 @@ public final class SmokeVolume {
     static final float DAMP = 1.6f;   // flow damping (1/s)
     static final float BUOY = 2.4f;   // buoyancy of hot gas
     /** density the cloud expands down to; thinner smoke no longer pushes outward, so clouds hold together */
-    static final float D0 = 0.3f;
+    static final float D0 = 0.4f;
     static final int SUB = 3;
 
     /** One game tick. */

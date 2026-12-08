@@ -35,6 +35,11 @@ public final class ClientSelfTest {
         explosions++;
         lastExplosionTick = ticks;
         if (explosions == 8) smokeCenter = new double[]{pkt.x, pkt.y, pkt.z, ticks};
+        if (explosions == 1 || explosions == 5) {
+            SHOTS.add(new Shot(ticks + 36, String.format("blast%d_vol_t036.png", explosions)));
+            SHOTS.add(new Shot(ticks + 100, String.format("blast%d_vol_t100.png", explosions)));
+            SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+        }
         for (int off : OFFSETS) SHOTS.add(new Shot(ticks + off, String.format("blast%d_t%03d.png", explosions, off)));
         CataclysmMod.LOGGER.info("[cataclysmx selftest] client received explosion {} power {} with {} debris entries",
                 explosions, pkt.power, pkt.count);
@@ -51,6 +56,7 @@ public final class ClientSelfTest {
         if (!SelfTest.ENABLED || done) return;
         ticks++;
         if (ticks % 100 == 0) CataclysmMod.LOGGER.info("[cataclysmx selftest] {}", FxEngine.INSTANCE.stats());
+        FxEngine.debugHideParticles = !SHOTS.isEmpty() && SHOTS.get(0).name.contains("_vol") && SHOTS.get(0).tick <= ticks + 1;
         if (smokeCenter != null) {
             long st = ticks - (long) smokeCenter[3];
             if (st == 40 || st == 100 || st == 180 || st == 260) measureSmoke(st);

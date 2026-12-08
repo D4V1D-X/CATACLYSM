@@ -112,7 +112,7 @@ public final class SmokeSystem {
         float p = Math.max(0.5f, pkt.power);
         boolean water = (pkt.flags & ExplosionFxPacket.FLAG_WATER) != 0;
         boolean burning = (pkt.flags & ExplosionFxPacket.FLAG_BURNING) != 0;
-        float blocksOfSmoke = 42f * (float) Math.pow(p, 1.45) * FxSettings.smokeDensity * (water ? 0.6f : 1f);
+        float blocksOfSmoke = 50f * (float) Math.pow(p, 1.45) * FxSettings.smokeDensity * (water ? 0.6f : 1f);
         float srcRadius = Math.max(1.2f, p * 0.45f);
         int ticks = Math.min(30, 8 + (int) p);
         long seed = pkt.seed * 0x9E3779B97F4A7C15L;
@@ -166,8 +166,8 @@ public final class SmokeSystem {
     private static float[] smokeColor(int dust, boolean water, boolean burning) {
         if (water) return new float[]{0.86f, 0.87f, 0.88f};
         float dr = ((dust >> 16) & 255) / 255f, dg = ((dust >> 8) & 255) / 255f, db = (dust & 255) / 255f;
-        float k = burning ? 0.55f : 0.8f;
-        return new float[]{(0.36f * 0.65f + dr * 0.35f * 0.8f) * k, (0.34f * 0.65f + dg * 0.35f * 0.8f) * k, (0.32f * 0.65f + db * 0.35f * 0.8f) * k};
+        float k = burning ? 0.6f : 1f;
+        return new float[]{(0.44f * 0.7f + dr * 0.3f * 0.75f) * k, (0.42f * 0.7f + dg * 0.3f * 0.75f) * k, (0.40f * 0.7f + db * 0.3f * 0.75f) * k};
     }
 
     // ------------------------------------------------------------------ tick
@@ -318,7 +318,7 @@ public final class SmokeSystem {
         sh.safeGetUniform("Ambient").set(FxLight.ambR, FxLight.ambG, FxLight.ambB);
         sh.safeGetUniform("Time").set((time + partial) * 0.05f);
         sh.safeGetUniform("Steps").set((float) STEPS[Math.max(0, Math.min(3, FxSettings.quality))]);
-        sh.safeGetUniform("Ext").set(2.4f);
+        sh.safeGetUniform("Ext").set(3.2f);
         sh.safeGetUniform("DensityA").set(3);
         sh.safeGetUniform("DensityB").set(4);
 

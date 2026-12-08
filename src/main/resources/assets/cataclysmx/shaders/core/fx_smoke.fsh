@@ -98,8 +98,10 @@ void main() {
         d *= clamp(min(e.x, min(e.y, e.z)), 0.0, 1.0);
         if (d > 0.003) {
             vec3 wp = pos - BoxMin + NoiseOrigin;
-            float n = fbm(wp * 0.42 + vec3(Time * 0.05, -Time * 0.22, Time * 0.07));
-            d = max(0.0, d * (0.35 + 1.25 * n) - 0.04);
+            // billows: large slow lumps plus finer erosion at the edges of the cloud
+            float n = fbm(wp * 0.33 + vec3(Time * 0.04, -Time * 0.18, Time * 0.06));
+            float edge = smoothstep(0.0, 0.6, d);
+            d = max(0.0, d * (0.3 + 1.4 * n) - 0.1 * (1.0 - edge) * (1.0 - n));
             if (d > 0.0) {
                 float od = dens(uvw + sunStep * 1.5) + dens(uvw + sunStep * 3.5) + dens(uvw + sunStep * 7.0);
                 float sunT = exp(-od * Ext * CellSize * 1.7);
