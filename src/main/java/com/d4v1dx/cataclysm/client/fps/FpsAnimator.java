@@ -35,6 +35,7 @@ public final class FpsAnimator {
     }
 
     public boolean playingFullReload() {
+        syncActionTime();
         return action != null && action.name().endsWith("Reload_full") && actionTime < action.duration();
     }
 
@@ -43,14 +44,22 @@ public final class FpsAnimator {
     }
 
     public boolean busyReloading() {
+        syncActionTime();
         return action != null && action.name().contains("Reload") && actionTime < action.duration();
     }
+
+    private long actionStart;
 
     private void start(FpsRig.Clip clip) {
         if (clip == null) return;
         action = clip;
         actionTime = 0f;
+        actionStart = System.nanoTime();
         cuesPlayed = 0;
+    }
+
+    private void syncActionTime() {
+        if (action != null) actionTime = (System.nanoTime() - actionStart) / 1e9f;
     }
 
     /**
@@ -90,7 +99,7 @@ public final class FpsAnimator {
             lerp(a, b, walkWeight);
         }
         if (action != null) {
-            actionTime += dt;
+            syncActionTime();
             float dur = action.duration();
             if (actionTime >= dur + 0.12f) {
                 action = null;

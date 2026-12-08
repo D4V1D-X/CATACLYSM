@@ -33,7 +33,7 @@ public final class ModItems {
                 ItemStack gun = new ItemStack(PISTOL.get());
                 PistolItem.setAmmo(gun, PistolItem.MAG + 1);
                 out.accept(gun);
-                out.accept(new ItemStack(PISTOL_AMMO.get(), 64));
+                out.accept(PISTOL_AMMO.get());
                 out.accept(STRIKE_DESIGNATOR.get());
                 out.accept(Items.TNT);
                 out.accept(Items.TNT_MINECART);

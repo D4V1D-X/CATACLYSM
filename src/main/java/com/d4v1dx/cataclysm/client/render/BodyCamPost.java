@@ -50,6 +50,7 @@ public final class BodyCamPost {
             prevValid = false;
         }
         blit(main.frameBufferId, cur.frameBufferId, w, h);
+        int err1 = GL11.glGetError();
         main.bindWrite(false);
 
         clock += 0.016f;
@@ -71,20 +72,38 @@ public final class BodyCamPost {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableBlend();
+        RenderSystem.disableCull();
         BUFFER.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         BUFFER.vertex(0, 0, 0).uv(0, 0).endVertex();
         BUFFER.vertex(1, 0, 0).uv(1, 0).endVertex();
         BUFFER.vertex(1, 1, 0).uv(1, 1).endVertex();
         BUFFER.vertex(0, 1, 0).uv(0, 1).endVertex();
         BufferUploader.drawWithShader(BUFFER.end());
+        int err2 = GL11.glGetError();
+        RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
+        if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED && debug < 4) {
+            debug++;
+            com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] bodycam pass {}x{} errs {} {} cur {} main {}", w, h, err1, err2,
+                    pixel(cur.frameBufferId, w / 2, h / 2), pixel(main.frameBufferId, w / 2, h / 2));
+            main.bindWrite(false);
+        }
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
 
         blit(main.frameBufferId, prev.frameBufferId, w, h);
         prevValid = true;
         main.bindWrite(false);
+    }
+
+    private static int debug;
+
+    private static String pixel(int fbo, int x, int y) {
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, fbo);
+        java.nio.ByteBuffer b = org.lwjgl.BufferUtils.createByteBuffer(4);
+        GL11.glReadPixels(x, y, 1, 1, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, b);
+        return (b.get(0) & 0xFF) + "," + (b.get(1) & 0xFF) + "," + (b.get(2) & 0xFF);
     }
 
     private static void blit(int from, int to, int w, int h) {
