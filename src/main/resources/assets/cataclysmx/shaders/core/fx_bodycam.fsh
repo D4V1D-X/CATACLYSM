@@ -60,7 +60,7 @@ void main() {
     vec2 o = TexelSize * 9.0;
     vec3 wide = (tap(uv + vec2(o.x, o.y)) + tap(uv + vec2(-o.x, o.y)) + tap(uv + vec2(o.x, -o.y)) + tap(uv - o)
                + tap(uv + vec2(o.x * 2.2, 0.0)) + tap(uv - vec2(o.x * 2.2, 0.0))) / 6.0;
-    col += max(wide - 0.72, 0.0) * 0.9;
+    col += max(wide - 0.86, 0.0) * 0.6;
 
     // motion blur: blend the previous output (only while the camera whips around)
     col = mix(col, texture(Sampler1, texCoord).rgb, Blur);

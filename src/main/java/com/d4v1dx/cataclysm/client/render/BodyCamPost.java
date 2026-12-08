@@ -60,7 +60,7 @@ public final class BodyCamPost {
         sh.safeGetUniform("Aspect").set(w / (float) Math.max(1, h));
         sh.safeGetUniform("Time").set(clock % 100f);
         sh.safeGetUniform("Fisheye").set(BodyCam.FISHEYE);
-        sh.safeGetUniform("Aberration").set(0.0065f);
+        sh.safeGetUniform("Aberration").set(0.0042f);
         sh.safeGetUniform("Blur").set(prevValid ? BodyCam.motionBlur() : 0f);
         sh.safeGetUniform("Grain").set(0.045f);
         sh.safeGetUniform("Sharpen").set(0.55f);
