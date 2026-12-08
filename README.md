@@ -190,3 +190,19 @@ MIT. See [LICENSE](LICENSE). All textures are generated procedurally at runtime 
   physics objects that land somewhere else; debris, knockback and crater shape are randomised per blast, so no two
   explosions look the same.
 - Config: `volumetricSmoke` (client), `blastShove` / `blastShoveMax` (common).
+
+## Missiles & nukes
+
+- **Missile Launcher** (block): right click to open the launch console — load a missile in the slot, then pick the
+  target by clicking the live terrain map (scroll to zoom out to kilometres, right-drag to pan) or type X/Z. Give the
+  launcher a redstone signal to launch (rising edge). Range: `missileMaxRange` (default 1500 blocks).
+- **Cruise Missile**: high-explosive warhead (`missilePower`, default 10).
+- **Nuclear Missile**: flash, white-hot fireball, rising mushroom cloud with a glowing rolling cap, stem, condensation
+  rings and a base surge; the sound and shock arrive late at the speed of sound. A huge central blast craters the
+  ground (`nukePower`), and a blast wave (`nukeBlastRadius`, default 110) shatters glass (also windows of tall
+  buildings), strips trees, flattens wooden structures, scorches ground, sets fires and burns/throws creatures.
+  `nukesEnabled` / `nukeBlastWave` turn it off.
+- Flight: ignition on the pad, vertical lift-off, ballistic arc, steep dive; the server keeps the chunks along the path
+  loaded and loads the target area before impact. Missiles hitting terrain on the way detonate there.
+- Recipes: launcher = iron ingots, redstone block, iron block, observers; missile = iron, TNT, fire charge;
+  nuclear missile = TNT, nether star, end crystals and a missile.
