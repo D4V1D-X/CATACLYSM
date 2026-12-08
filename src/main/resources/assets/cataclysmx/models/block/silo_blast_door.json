@@ -3,7 +3,7 @@
   "textures": {
     "top": "cataclysmx:block/silo_blast_door_leaf",
     "side": "cataclysmx:block/silo_blast_door_edge",
-    "bottom": "cataclysmx:block/silo_blast_door_edge",
+    "bottom": "cataclysmx:block/silo_blast_door_under",
     "particle": "cataclysmx:block/silo_blast_door_edge"
   }
 }

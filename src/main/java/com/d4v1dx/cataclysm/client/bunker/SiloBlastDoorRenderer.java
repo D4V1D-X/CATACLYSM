@@ -24,6 +24,7 @@ import org.joml.Matrix4f;
 public class SiloBlastDoorRenderer implements BlockEntityRenderer<SiloBlastDoorBlockEntity> {
     private static final ResourceLocation LEAF = new ResourceLocation("cataclysmx", "block/silo_blast_door_leaf");
     private static final ResourceLocation EDGE = new ResourceLocation("cataclysmx", "block/silo_blast_door_edge");
+    private static final ResourceLocation UNDER = new ResourceLocation("cataclysmx", "block/silo_blast_door_under");
 
     public SiloBlastDoorRenderer(BlockEntityRendererProvider.Context ctx) {
     }
@@ -41,7 +42,7 @@ public class SiloBlastDoorRenderer implements BlockEntityRenderer<SiloBlastDoorB
     @Override
     public void render(SiloBlastDoorBlockEntity be, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         var atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
-        TextureAtlasSprite leaf = atlas.apply(LEAF), edge = atlas.apply(EDGE);
+        TextureAtlasSprite leaf = atlas.apply(LEAF), edge = atlas.apply(EDGE), under = atlas.apply(UNDER);
         float t = be.prevProgress + (be.progress - be.prevProgress) * partial;
         float e = t * t * (3f - 2f * t);
         float angle = 92f * e;
@@ -54,18 +55,18 @@ public class SiloBlastDoorRenderer implements BlockEntityRenderer<SiloBlastDoorB
         pose.pushPose();
         pose.translate(-H, 0, -H);
         pose.mulPose(Axis.ZP.rotationDegrees(angle));
-        box(pose, vc, 0, 0, 0, w, 1, len, leaf, edge, false, lt, overlay);
+        box(pose, vc, 0, 0, 0, w, 1, len, leaf, edge, under, false, lt, overlay);
         pose.popPose();
         // east leaf, mirrored
         pose.pushPose();
         pose.translate(H + 1, 0, -H);
         pose.mulPose(Axis.ZN.rotationDegrees(angle));
-        box(pose, vc, -w, 0, 0, 0, 1, len, leaf, edge, true, lt, overlay);
+        box(pose, vc, -w, 0, 0, 0, 1, len, leaf, edge, under, true, lt, overlay);
         pose.popPose();
     }
 
     private static void box(PoseStack pose, VertexConsumer vc, float x0, float y0, float z0, float x1, float y1, float z1,
-                            TextureAtlasSprite top, TextureAtlasSprite side, boolean mirror, int light, int overlay) {
+                            TextureAtlasSprite top, TextureAtlasSprite side, TextureAtlasSprite bot, boolean mirror, int light, int overlay) {
         Matrix4f m = pose.last().pose();
         Matrix3f n = pose.last().normal();
         float u0 = top.getU0(), u1 = top.getU1(), v0 = top.getV0(), v1 = top.getV1();
@@ -79,8 +80,9 @@ public class SiloBlastDoorRenderer implements BlockEntityRenderer<SiloBlastDoorB
         float su0 = side.getU0(), su1 = side.getU1(), sv0 = side.getV0(), sv1 = side.getV1();
         float svh = sv0 + (sv1 - sv0) * 0.5f; // a slab of steel: half the texture height for a 1-block side
         // bottom
+        float bu0 = mirror ? bot.getU1() : bot.getU0(), bu1 = mirror ? bot.getU0() : bot.getU1();
         quad(vc, m, n, 0, -1, 0, light, overlay,
-                x0, y0, z1, su0, sv0, x0, y0, z0, su0, sv1, x1, y0, z0, su1, sv1, x1, y0, z1, su1, sv0);
+                x0, y0, z1, bu0, bot.getV1(), x0, y0, z0, bu0, bot.getV0(), x1, y0, z0, bu1, bot.getV0(), x1, y0, z1, bu1, bot.getV1());
         // north / south ends
         quad(vc, m, n, 0, 0, -1, light, overlay,
                 x1, y0, z0, su0, sv1, x0, y0, z0, su1, sv1, x0, y1, z0, su1, svh, x1, y1, z0, su0, svh);

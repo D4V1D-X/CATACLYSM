@@ -651,6 +651,25 @@ def leaf_tex(seed):
     return im
 
 
+def leaf_under(seed):
+    """Underside of a blast door leaf: a grid of stiffening girders over dark plate, 32 x 64."""
+    w, h = 32, 64
+    im = noise_fill(img(w, h), (70, 74, 78), 4, seed)
+    for y in range(h):
+        for x in range(w):
+            if x % 8 in (0, 1) or y % 8 in (0, 1):
+                put(im, x, y, (112, 117, 122) if (x % 8 == 0 or y % 8 == 0) else (88, 92, 97))
+    for y in range(4, h, 8):
+        for x in range(4, w, 8):
+            put(im, x, y, (150, 154, 158))
+    # hydraulic ram mounts near the hinge
+    for y in (14, 15, 16, 46, 47, 48):
+        for x in range(1, 6):
+            put(im, x, y, (190, 160, 40))
+    border(im, 1.2, 0.6)
+    return im
+
+
 def rail_side(seed):
     im = noise_fill(img(), (90, 94, 100), 4, seed)
     for y in range(16):
@@ -774,6 +793,7 @@ add("elevator_rail", "pillar", "Elevator Guide Rail", "STEEL", {"side": lambda: 
 EXTRA_TEX = {
     "silo_blast_door_leaf": lambda: leaf_tex(11),
     "silo_blast_door_edge": lambda: steel(43, (100, 106, 110)),
+    "silo_blast_door_under": lambda: leaf_under(45),
     "elevator_call_panel": lambda: call_panel(44),
 }
 EXTRA_ITEM_TEX = {
