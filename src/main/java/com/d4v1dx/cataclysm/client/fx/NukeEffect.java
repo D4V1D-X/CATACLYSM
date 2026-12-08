@@ -247,8 +247,10 @@ public final class NukeEffect implements FxEffect {
                         (float) -Math.cos(a) * 0.04f * S, up, (float) -Math.sin(a) * 0.04f * S, 500 + r.f() * 400,
                         fb * 0.7f, fb * 1.05f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
                 if (k >= 0) {
-                    float c = (float) (0.84 - 0.2 * frac) * sunShade(Math.cos(a), 0, Math.sin(a));
-                    p.color(k, Math.min(1f, c), Math.min(1f, c * 0.97f), Math.min(1f, c * 0.93f), 0.8f);
+                    // dusty grey-brown debris low down, paler condensation higher up
+                    float sh = sunShade(Math.cos(a), 0, Math.sin(a));
+                    float lr = (float) (0.5 + 0.22 * frac), lg = (float) (0.43 + 0.24 * frac), lb = (float) (0.36 + 0.26 * frac);
+                    p.color(k, Math.min(1f, lr * sh), Math.min(1f, lg * sh), Math.min(1f, lb * sh), 0.88f);
                     p.drag[k] = 0.02f;
                     p.buoy[k] = 0.0006f;
                     sky(p, k);
