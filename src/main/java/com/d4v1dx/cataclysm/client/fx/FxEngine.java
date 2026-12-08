@@ -318,7 +318,15 @@ public final class FxEngine {
             if (q > 0) {
                 setupFxState();
                 setSoft(true);
+                // a nuclear cloud towers far beyond the terrain fog: push the fog out for the effects pass
+                float fs = RenderSystem.getShaderFogStart(), fe = RenderSystem.getShaderFogEnd();
+                if (viewBoost > 0f) {
+                    RenderSystem.setShaderFogStart(Math.max(fs, viewBoost * 0.6f));
+                    RenderSystem.setShaderFogEnd(Math.max(fe, viewBoost * 1.2f));
+                }
                 BufferUploader.drawWithShader(rb);
+                RenderSystem.setShaderFogStart(fs);
+                RenderSystem.setShaderFogEnd(fe);
             } else {
                 rb.release();
             }
