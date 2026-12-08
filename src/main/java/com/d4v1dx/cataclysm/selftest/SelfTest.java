@@ -316,14 +316,14 @@ public final class SelfTest {
             p.teleportTo(level, o.getX() + 26.5, o.getY() + 1.5, o.getZ() - 12.0, 165f, -4f);
         }
         // smoke-screen warhead: it should spread into a low bank, not a column
-        if (t == SHOTS[SHOTS.length - 1].at + 480) {
+        if (t == SHOTS[SHOTS.length - 1].at + 830) {
             BlockPos o = origin;
             int gy = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, o.getX() - 40, o.getZ() + 40);
             if (!dedicated) for (ServerPlayer p : l.players()) p.teleportTo(level, o.getX() - 39.5, gy + 7.0, o.getZ() + 85.5, 180f, 8f);
             com.d4v1dx.cataclysm.missile.Warheads.detonate(l, new Vec3(o.getX() - 39.5, gy, o.getZ() + 40.5), com.d4v1dx.cataclysm.item.MissileItem.SMOKE);
             log("smoke screen warhead at ground {}", gy);
         }
-        if (t == SHOTS[SHOTS.length - 1].at + 900) verify(l);
+        if (t == SHOTS[SHOTS.length - 1].at + 1000) verify(l);
     }
 
     public static void onExplosion(ServerLevel l, Vec3 c, float power, int destroyedCount, CraterSolver.Result r) {
