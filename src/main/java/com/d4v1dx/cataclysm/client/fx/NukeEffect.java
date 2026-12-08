@@ -337,7 +337,7 @@ public final class NukeEffect implements FxEffect {
             }
         }
         if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED && (age == 14 || age == 200 || age == 320)) {
-            int[] kinds = new int[11];
+            int[] kinds = new int[32];
             for (int i = 0; i < p.n; i++) kinds[p.kind[i]]++;
             com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke t{} pool {}/{} stem {}/{} kinds {} dist {}", age, p.n, p.limit(),
                     stemOk, stemTry, java.util.Arrays.toString(kinds), (int) dist);
