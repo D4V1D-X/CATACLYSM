@@ -70,6 +70,7 @@ public final class ServerEvents {
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         SelfTest.onPlayerJoin(event.getEntity());
+        com.d4v1dx.cataclysm.trailer.TrailerScenes.onPlayerJoin(event.getEntity());
     }
 
     @SubscribeEvent
@@ -86,6 +87,7 @@ public final class ServerEvents {
     public static void onServerStarted(ServerStartedEvent event) {
         MaterialRegistry.reloadConfig();
         SelfTest.onServerStarted(event.getServer());
+        com.d4v1dx.cataclysm.trailer.TrailerScenes.onServerStarted(event.getServer());
     }
 
     @SubscribeEvent

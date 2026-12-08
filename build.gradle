@@ -18,6 +18,8 @@ println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty '
 // -Pselftest=true makes the run configurations execute CATACLYSM's built-in self test
 // (used by CI: a dedicated server blows up a test site, then a headless client films it).
 def selfTest = project.hasProperty('selftest') && project.property('selftest') == 'true'
+// -Ptrailer=true films the cinematic trailer instead (see TrailerDirector / TrailerScenes)
+def trailer = project.hasProperty('trailer') && project.property('trailer') == 'true'
 
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
@@ -31,6 +33,9 @@ minecraft {
             if (selfTest) {
                 property 'cataclysmx.selftest', 'true'
             }
+            if (trailer) {
+                property 'cataclysmx.trailer', 'true'
+            }
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -41,6 +46,9 @@ minecraft {
         client {
             if (selfTest) {
                 args '--quickPlaySingleplayer', 'selftest', '--width', '1280', '--height', '720'
+            }
+            if (trailer) {
+                args '--quickPlaySingleplayer', 'trailer', '--width', '1280', '--height', '720'
             }
         }
 
