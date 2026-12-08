@@ -47,6 +47,7 @@ public final class TrailerScenes {
     /** which film: "trailer" (the mod trailer) or "swat" (the SWAT village raid) */
     public static final String PRODUCTION = System.getProperty("cataclysmx.production", "trailer");
     public static final boolean SWAT_FILM = ENABLED && "swat".equals(PRODUCTION);
+    public static final boolean NUKE_FILM = ENABLED && "nukefilm".equals(PRODUCTION);
     /** real milliseconds one game tick should take while recording (0 = normal speed) */
     public static volatile float slowTickMs;
     /** id of the last scene whose set is built */
@@ -82,10 +83,11 @@ public final class TrailerScenes {
 
     public static void onServerStarted(MinecraftServer s) {
         if (!ENABLED) return;
-        if (SWAT_FILM) {
+        if (SWAT_FILM || NUKE_FILM) {
             server = s;
             level = s.overworld();
-            SwatScenes.onServerStarted(s);
+            if (SWAT_FILM) SwatScenes.onServerStarted(s);
+            else NukeFilmScenes.onServerStarted(s);
             return;
         }
         server = s;
@@ -110,6 +112,10 @@ public final class TrailerScenes {
         if (!ENABLED || !(p instanceof ServerPlayer sp)) return;
         if (SWAT_FILM) {
             SwatScenes.onPlayerJoin(sp);
+            return;
+        }
+        if (NUKE_FILM) {
+            NukeFilmScenes.onPlayerJoin(sp);
             return;
         }
         sp.setGameMode(GameType.SPECTATOR);

@@ -2,7 +2,7 @@ name: Film trailer
 
 on:
   push:
-    branches: [ trailer, swat ]
+    branches: [ trailer, swat, nukefilm ]
   workflow_dispatch:
 
 permissions:
@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
-      PROD: ${{ github.ref_name == 'swat' && 'swat' || 'trailer' }}
-      SCREEN: ${{ github.ref_name == 'swat' && '720x1280x24' || '1280x720x24' }}
+      PROD: ${{ (github.ref_name == 'swat' || github.ref_name == 'nukefilm') && github.ref_name || 'trailer' }}
+      SCREEN: ${{ (github.ref_name == 'swat' || github.ref_name == 'nukefilm') && '720x1280x24' || '1280x720x24' }}
     steps:
       - uses: actions/checkout@v4
 

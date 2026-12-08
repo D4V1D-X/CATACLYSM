@@ -49,7 +49,7 @@ minecraft {
                 args '--quickPlaySingleplayer', 'selftest', '--width', '1280', '--height', '720'
             }
             if (trailer) {
-                def portrait = (project.findProperty('production') ?: 'trailer') == 'swat'
+                def portrait = (project.findProperty('production') ?: 'trailer') in ['swat', 'nukefilm']
                 args '--quickPlaySingleplayer', 'trailer', '--width', portrait ? '720' : '1280', '--height', portrait ? '1280' : '720'
             }
         }
