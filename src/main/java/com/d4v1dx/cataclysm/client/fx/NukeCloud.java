@@ -179,11 +179,11 @@ final class NukeCloud {
                     if (ringIn > 0f && ringOut > 0f) {
                         float rr = Math.max(h * 1.3f, rm * 0.2f);
                         for (int k = 0; k < 3; k++) {
-                            float hk = cyRel - rm * (0.95f + 0.6f * k);
+                            float hk = cyRel - rm * (1.3f + 0.62f * k);
                             if (hk < fb) continue;
                             float dy = (hy - hk) / 0.42f;
                             if (Math.abs(dy) > rr * 2.5f) continue;
-                            float rk = cr * (1.2f - 0.2f * k);
+                            float rk = cr * (1.3f - 0.22f * k);
                             float dr = rho - rk;
                             float qq = (dr * dr + dy * dy) / (rr * rr);
                             if (qq > 6f) continue;

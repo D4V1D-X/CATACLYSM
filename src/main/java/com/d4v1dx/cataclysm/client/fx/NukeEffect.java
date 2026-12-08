@@ -87,6 +87,7 @@ public final class NukeEffect implements FxEffect {
         age++;
         if (age == 1) {
             cloud = NukeCloud.start(this, LIFE);
+            com.d4v1dx.cataclysm.client.ClientSelfTest.onNuke();
             if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED || Boolean.getBoolean("cataclysmx.clientselftest")) {
                 com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke cloud volume {}", cloud == null ? "off"
                         : cloud.cloud.nx + "x" + cloud.cloud.ny + "x" + cloud.cloud.nz + " cell " + cloud.cloud.h + ", surge "

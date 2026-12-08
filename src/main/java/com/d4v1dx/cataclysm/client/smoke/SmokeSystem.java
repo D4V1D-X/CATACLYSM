@@ -381,6 +381,9 @@ public final class SmokeSystem {
                 sh.safeGetUniform("SmokeColor").set(v.r, v.g, v.b);
                 sh.safeGetUniform("Fade").set(v.fade);
                 sh.safeGetUniform("Procedural").set(v.generator != null ? 1f : 0f);
+                // the big authored cloud fills much of the screen: march it finer so it doesn't look dithered
+                sh.safeGetUniform("Steps").set((float) (v.generator != null ? Math.min(140, STEPS[Math.max(0, Math.min(3, FxSettings.quality))] * 2)
+                        : STEPS[Math.max(0, Math.min(3, FxSettings.quality))]));
                 sh.safeGetUniform("NoiseScale").set(v.noiseScale);
                 Long up = uploadTime.get(v);
                 float blend = up == null ? 1f : Math.min(1f, (System.nanoTime() - up) / 50_000_000f);

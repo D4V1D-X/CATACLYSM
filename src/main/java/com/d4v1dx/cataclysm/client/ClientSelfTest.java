@@ -30,16 +30,19 @@ public final class ClientSelfTest {
     private ClientSelfTest() {
     }
 
+    /** Called by the nuclear effect on its first tick, so the shots line up with its own clock. */
+    public static void onNuke() {
+        if (!SelfTest.ENABLED || done || nukeShots) return;
+        nukeShots = true;
+        for (int off : new int[]{8, 14, 22, 200, 320, 480, 640}) SHOTS.add(new Shot(ticks + off - 1, String.format("nuke_t%03d.png", off)));
+        SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+    }
+
     public static void onExplosion(ExplosionFxPacket pkt) {
         if (!SelfTest.ENABLED || done) return;
         explosions++;
         lastExplosionTick = ticks;
         if (explosions == 8) smokeCenter = new double[]{pkt.x, pkt.y, pkt.z, ticks};
-        if (pkt.power >= 40 && !nukeShots) {
-            nukeShots = true;
-            for (int off : new int[]{14, 22, 200, 320, 480, 640}) SHOTS.add(new Shot(ticks + off, String.format("nuke_t%03d.png", off)));
-            SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
-        }
         if (explosions == 1 || explosions == 5) {
             SHOTS.add(new Shot(ticks + 36, String.format("blast%d_vol_t036.png", explosions)));
             SHOTS.add(new Shot(ticks + 100, String.format("blast%d_vol_t100.png", explosions)));
