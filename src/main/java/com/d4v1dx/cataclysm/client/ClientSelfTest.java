@@ -31,10 +31,11 @@ public final class ClientSelfTest {
     }
 
     private static boolean screenShots, doorShot, elevatorShot;
+    private static long nukeTick;
 
     /** A blast door is most of the way open. */
     public static void onBlastDoor() {
-        if (!SelfTest.ENABLED || done || doorShot) return;
+        if (!SelfTest.ENABLED || done || doorShot || !nukeShots || ticks < nukeTick + 600) return; // the showcase door, not the silo's
         doorShot = true;
         SHOTS.add(new Shot(ticks + 1, "blastdoor_open.png"));
         SHOTS.add(new Shot(ticks + 30, "blastdoor_open2.png"));
@@ -61,6 +62,7 @@ public final class ClientSelfTest {
     public static void onNuke() {
         if (!SelfTest.ENABLED || done || nukeShots) return;
         nukeShots = true;
+        nukeTick = ticks;
         for (int off : new int[]{8, 14, 22, 120, 200, 320, 420}) SHOTS.add(new Shot(ticks + off - 1, String.format("nuke_t%03d.png", off)));
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
     }

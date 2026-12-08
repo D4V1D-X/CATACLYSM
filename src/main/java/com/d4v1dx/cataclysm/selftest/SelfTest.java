@@ -211,7 +211,7 @@ public final class SelfTest {
     private static void showcase(ServerLevel l, int phase) {
         net.minecraft.world.level.block.state.BlockState concrete = com.d4v1dx.cataclysm.registry.BunkerBlocks.BUNKER_CONCRETE.get().defaultBlockState();
         if (phase == 0) {
-            BlockPos base = origin.offset(-70, 0, 70);
+            BlockPos base = origin.offset(dedicated ? -70 : -100, 0, 70); // the client run reuses the dedicated run's world
             int gy = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base.getX(), base.getZ());
             // blast door flush with the ground over an open shaft
             showDoor = new BlockPos(base.getX(), gy - 1, base.getZ());
