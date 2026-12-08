@@ -155,7 +155,7 @@ public final class NukeEffect implements FxEffect {
             float alpha = 0.62f * fade * nearFade;
             if (alpha > 0.01f) {
                 float d0 = 2.44f * shockR, d1 = 2.44f * (shockR + 17f);
-                int b = p.spawn(Particles.SHELL, x, y, z, 0, 0, 0, 1, d0, d1, FxAtlas.SHELL, 1f);
+                int b = p.spawn(Particles.SHELL, x, y, z, 0, 0, 0, 2, d0, d1, FxAtlas.SHELL, 1f);
                 if (b >= 0) {
                     p.color(b, 0.97f, 0.97f, 1f, alpha);
                     p.flags[b] |= Particles.F_NOSHADOW;
@@ -269,6 +269,7 @@ public final class NukeEffect implements FxEffect {
                 double sr = fb * (0.24 + 0.1 * frac) + skirt;
                 double a = r.f() * Math.PI * 2, d = Math.sqrt(r.f()) * sr;
                 float up = rise * 1.3f + 0.07f * S;
+                stemTry++;
                 int k = p.spawn(Particles.DUST, x + Math.cos(a) * d, hgt, z + Math.sin(a) * d,
                         (float) -Math.cos(a) * 0.04f * S, up, (float) -Math.sin(a) * 0.04f * S, 500 + r.f() * 400,
                         fb * 0.7f, fb * 1.05f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
@@ -282,6 +283,7 @@ public final class NukeEffect implements FxEffect {
                     p.grav[k] = 0f;
                     p.flags[k] |= Particles.F_NOSHADOW;
                     sky(p, k);
+                    stemOk++;
                 }
             }
         }
@@ -334,8 +336,16 @@ public final class NukeEffect implements FxEffect {
                 }
             }
         }
+        if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED && (age == 14 || age == 200 || age == 320)) {
+            int[] kinds = new int[11];
+            for (int i = 0; i < p.n; i++) kinds[p.kind[i]]++;
+            com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke t{} pool {}/{} stem {}/{} kinds {} dist {}", age, p.n, p.limit(),
+                    stemOk, stemTry, java.util.Arrays.toString(kinds), (int) dist);
+        }
         return age < LIFE;
     }
+
+    private int stemTry, stemOk;
 
     private static void play(Minecraft mc, SoundEvent ev, float vol) {
         mc.getSoundManager().play(new SimpleSoundInstance(ev.getLocation(), SoundSource.BLOCKS, vol, 1f,

@@ -584,8 +584,8 @@ public final class Particles {
                     add = 1f;
                 }
                 case SHELL -> {
-                    if (life[i] <= 1.5f) { // one-tick shells chained frame to frame: grow linearly, no flicker
-                        size = s0[i] + (s1[i] - s0[i]) * t;
+                    if (life[i] <= 2.5f) { // one-tick shells chained frame to frame: grow linearly, no flicker
+                        size = s0[i] + (s1[i] - s0[i]) * Math.max(0f, Math.min(1f, (age[i] + partial - 1f)));
                         add = 0.05f;
                     } else {
                         size = s0[i] + (s1[i] - s0[i]) * (1f - (float) Math.pow(1f - t, 2.0f));
