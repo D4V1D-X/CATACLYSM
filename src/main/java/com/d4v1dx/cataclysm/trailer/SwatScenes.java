@@ -217,9 +217,8 @@ public final class SwatScenes {
                 level.explode(null, vx + 6.5, vy + 1, vz + 37.5, 1.2f, false, Level.ExplosionInteraction.NONE);
                 log("flashbang");
             }
-            case 470, 476, 482, 486 -> fire(0, pa != null && pa.isAlive() ? pa : pb);
-            case 478, 488, 504 -> fire(1, pb != null && pb.isAlive() ? pb : pa);
-            case 496 -> fire(0, pb != null && pb.isAlive() ? pb : pa);
+            case 470, 476, 482, 488 -> fire(0, pa != null && pa.isAlive() ? pa : pb);
+            case 480, 514, 520 -> fire(1, pb != null && pb.isAlive() ? pb : pa);
             case C4 -> {
                 level.explode(null, vx + 6.5, vy + 1.5, vz + 37.5, 5.5f, true, Level.ExplosionInteraction.TNT);
                 log("C4");
@@ -268,6 +267,9 @@ public final class SwatScenes {
             set(-11, 0, 33, Blocks.HAY_BLOCK.defaultBlockState());
             // target house interior: chest and barrels
             set(8, 0, 35, Blocks.CHEST.defaultBlockState());
+            set(5, 3, 35, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            set(5, 3, 39, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            set(7, 3, 37, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
             set(8, 0, 39, Blocks.BARREL.defaultBlockState());
             set(8, 1, 39, Blocks.BARREL.defaultBlockState());
             truck();
@@ -372,8 +374,8 @@ public final class SwatScenes {
         Path p0 = paths.get(0), p1 = paths.get(1), p2 = paths.get(2), p3 = paths.get(3);
         p0.walk(ENTRY, vx + 3.5, vz + 37.5, 0.16).walk(0, vx + 4.8, vz + 36.1, 0.14);
         p1.walk(ENTRY + 6, vx + 3.5, vz + 37.5, 0.16).walk(0, vx + 4.8, vz + 38.9, 0.14);
-        p2.walk(ENTRY + 4, vx + 2.2, vz + 36.0, 0.1);
-        p3.walk(ENTRY + 4, vx + 1.6, vz + 35.0, 0.1);
+        p2.walk(ENTRY + 2, vx + 2.1, vz + 38.9, 0.2);
+        p3.walk(ENTRY + 4, vx + 2.0, vz + 35.6, 0.1);
         // out and away down the street, with the house going up behind them
         p0.walk(EXIT, vx + 3.5, vz + 37.5, 0.13).walk(0, vx + 0.6, vz + 33.5, 0.13).walk(0, vx + 0.6, vz - 14, 0.13);
         p1.walk(EXIT + 8, vx + 3.5, vz + 37.5, 0.13).walk(0, vx - 0.6, vz + 33.0, 0.13).walk(0, vx - 0.6, vz - 13, 0.13);
@@ -381,8 +383,8 @@ public final class SwatScenes {
         p3.walk(EXIT + 4, vx - 1.4, vz + 31.0, 0.13).walk(0, vx - 1.4, vz - 11, 0.13);
         face(0, 7.5, 36);
         face(1, 7.5, 39);
-        face(2, 3, 37.5);
-        face(3, 3, 37.5);
+        face(2, 3, 40);
+        face(3, 3, 35);
         // the bad guys
         pa = pillager(7.5, 35.9);
         pb = pillager(7.6, 38.7);

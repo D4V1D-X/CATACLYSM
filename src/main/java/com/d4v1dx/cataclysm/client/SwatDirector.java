@@ -160,7 +160,7 @@ public final class SwatDirector {
                 fov = 72f;
             }
             case 1 -> {
-                pos = lerp(new Vec3(X - 2.4, Y + 0.7, Z + 15), new Vec3(X - 2.2, Y + 0.9, Z + 12), t);
+                pos = lerp(new Vec3(X + 1.25, Y + 0.7, Z + 15), new Vec3(X + 1.15, Y + 0.9, Z + 12), t);
                 Vec3 lead = SwatScenes.officer(0, st);
                 look = new Vec3(lead.x, Y + 1.4, Math.max(lead.z, Z - 6));
                 fov = 66f;
@@ -206,27 +206,22 @@ public final class SwatDirector {
     private static void buildPov() {
         double X = SwatScenes.vx, Z = SwatScenes.vz;
         Vec3 tail = SwatScenes.officer(3, START[POV]);
-        double z0 = tail.z - 3.2;
+        double z0 = tail.z - 3.0;
         java.util.List<double[]> k = new java.util.ArrayList<>();
-        k.add(new double[]{START[POV], X - 0.5, z0});
-        double t = START[POV] + ((Z + 29.0) - z0) / 0.13;
-        k.add(new double[]{t, X - 0.5, Z + 29.0});
-        t = Math.max(t, 0) + Math.hypot(1.1, 2.2) / 0.08;
-        k.add(new double[]{t, X + 0.6, Z + 31.2});
-        double t2 = Math.max(t, 465);
-        k.add(new double[]{t2, X + 0.6, Z + 31.2});
-        t2 += Math.hypot(1.3, 3.1) / 0.09;
-        k.add(new double[]{t2, X + 1.9, Z + 34.3});
-        double t3 = Math.max(t2, 484);
-        k.add(new double[]{t3, X + 1.9, Z + 34.3});
-        t3 += Math.hypot(0.7, 3.0) / 0.1;
-        k.add(new double[]{t3, X + 2.6, Z + 37.3});
-        double t4 = Math.max(t3, 512);
-        k.add(new double[]{t4, X + 2.6, Z + 37.3});
-        t4 += 1.6 / 0.07;
-        k.add(new double[]{t4, X + 4.2, Z + 37.4});
+        k.add(new double[]{START[POV], X - 0.3, z0});
+        double t = START[POV] + ((Z + 33.0) - z0) / 0.16;
+        k.add(new double[]{t, X - 0.3, Z + 33.0});         // up the street behind the stack
+        double t2 = Math.max(t, 464);
+        k.add(new double[]{t2, X - 0.3, Z + 33.0});        // hold for the breach
+        t2 += Math.hypot(2.65, 4.5) / 0.2;
+        k.add(new double[]{t2, X + 2.35, Z + 37.5});       // into the doorway
+        t2 += 1.2 / 0.08;
+        k.add(new double[]{t2, X + 3.55, Z + 37.5});       // a step inside
+        double t3 = Math.max(t2, 522);
+        k.add(new double[]{t3, X + 3.55, Z + 37.5});
+        k.add(new double[]{t3 + 12, X + 4.3, Z + 37.5});
         povKeys = k.toArray(new double[0][]);
-        log("bodycam path: street until {}, doorway {}, inside {}", (int) povKeys[1][0], (int) povKeys[6][0], (int) t4);
+        log("bodycam path: stack point {}, doorway {}, inside {}", (int) povKeys[1][0], (int) povKeys[3][0], (int) povKeys[4][0]);
     }
 
     private static double[] povAt(double t) {
@@ -248,6 +243,12 @@ public final class SwatDirector {
         LocalPlayer p = mc.player;
         double Y = SwatScenes.vy, X = SwatScenes.vx, Z = SwatScenes.vz;
         double[] q = povAt(t), q0 = povAt(t - 1);
+        // never walk into the back of the stack while it is still in the street
+        for (int dt = 0; dt <= 1; dt++) {
+            double[] qq = dt == 0 ? q : q0;
+            Vec3 tail = SwatScenes.officer(3, t - dt);
+            if (tail.x < X + 1.0 && qq[1] > tail.z - 2.2) qq[1] = tail.z - 2.2;
+        }
         Vec3 feet = new Vec3(q[0], Y, q[1]);
         Vec3 eye = feet.add(0, p.getEyeHeight(), 0);
         Vec3 look;
@@ -259,7 +260,7 @@ public final class SwatDirector {
                 break;
             }
         }
-        if (t < povKeys[1][0] - 10) {
+        if (t < 420) {
             look = eye.add(2.6 * Math.sin(t / 37.0), 0.1 * Math.sin(t / 23.0) - 0.15, 9);
         } else if (t < 476 || target == null && t < 515) {
             look = new Vec3(X + 3.2, Y + 1.5, Z + 37.5);
@@ -295,7 +296,7 @@ public final class SwatDirector {
             return;
         }
         GunClient.forceAim = t >= 472 && t < 532;
-        if ((t == 494 || t == 502 || t == 510) && target != null) GunClient.pullTrigger();
+        if ((t == 496 || t == 501 || t == 506 || t == 511) && target != null) GunClient.pullTrigger();
     }
 
     @SubscribeEvent
