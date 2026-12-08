@@ -105,7 +105,7 @@ public final class TrailerDirector {
 
     @SubscribeEvent
     public static void onRenderTick(TickEvent.RenderTickEvent e) {
-        if (!TrailerScenes.ENABLED || TrailerScenes.SWAT_FILM || TrailerScenes.NUKE_FILM || finished) return;
+        if (!TrailerScenes.ENABLED || TrailerScenes.SWAT_FILM || TrailerScenes.NUKE_FILM || TrailerScenes.MAP || finished) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null || !clockReady()) return;
         if (e.phase == TickEvent.Phase.START) {
@@ -290,6 +290,6 @@ public final class TrailerDirector {
 
     @SubscribeEvent
     public static void onFov(ViewportEvent.ComputeFov e) {
-        if (TrailerScenes.ENABLED && !TrailerScenes.SWAT_FILM && !TrailerScenes.NUKE_FILM && scene >= 0 && !finished) e.setFOV(fov);
+        if (TrailerScenes.ENABLED && !TrailerScenes.SWAT_FILM && !TrailerScenes.NUKE_FILM && !TrailerScenes.MAP && scene >= 0 && !finished) e.setFOV(fov);
     }
 }

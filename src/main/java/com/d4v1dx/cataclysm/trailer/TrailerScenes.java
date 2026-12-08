@@ -48,6 +48,8 @@ public final class TrailerScenes {
     public static final String PRODUCTION = System.getProperty("cataclysmx.production", "trailer");
     public static final boolean SWAT_FILM = ENABLED && "swat".equals(PRODUCTION);
     public static final boolean NUKE_FILM = ENABLED && "nukefilm".equals(PRODUCTION);
+    /** not a film: build the downloadable missile-base map and stop */
+    public static final boolean MAP = ENABLED && "map".equals(PRODUCTION);
     /** real milliseconds one game tick should take while recording (0 = normal speed) */
     public static volatile float slowTickMs;
     /** id of the last scene whose set is built */
@@ -83,6 +85,10 @@ public final class TrailerScenes {
 
     public static void onServerStarted(MinecraftServer s) {
         if (!ENABLED) return;
+        if (MAP) {
+            MapBuilder.onServerStarted(s);
+            return;
+        }
         if (SWAT_FILM || NUKE_FILM) {
             server = s;
             level = s.overworld();
@@ -109,7 +115,7 @@ public final class TrailerScenes {
     }
 
     public static void onPlayerJoin(Player p) {
-        if (!ENABLED || !(p instanceof ServerPlayer sp)) return;
+        if (!ENABLED || MAP || !(p instanceof ServerPlayer sp)) return;
         if (SWAT_FILM) {
             SwatScenes.onPlayerJoin(sp);
             return;
