@@ -20,7 +20,9 @@ final class NukeCloud {
     private final float S, fb;
     private final int life;
     private volatile boolean done;
-    final SmokeVolume cloud, surge;
+    final SmokeVolume cloud, surge, dome;
+    /** the shock dome travels at the speed of sound, ~17 blocks a tick */
+    static final float SOUND = 17f;
 
     private NukeCloud(NukeEffect fx, int life) {
         this.fx = fx;
@@ -63,6 +65,26 @@ final class NukeCloud {
         int sx = (int) Math.ceil(2 * sW / sh), sy = Math.max(4, (int) Math.ceil(sH / sh) + 2);
         surge = new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.64f, 0.57f, 0.5f);
         surge.noiseScale = Math.min(1f, 4f / sh) * 0.4f;
+        // ---- the shock dome: a thin white hemisphere racing out at the speed of sound, gone in about a second
+        float dR = fx.R * 1.7f + 4 * S;
+        float dh = (float) Math.cbrt((2.0 * dR) * (2.0 * dR) * dR / (CELL_BUDGET[q] * 0.8));
+        dh = Math.max(1.5f, dh);
+        int dx = (int) Math.ceil(2 * dR / dh) + 2, dy = (int) Math.ceil(dR / dh) + 3;
+        dome = new SmokeVolume(x - dx * dh * 0.5, y - 2 * dh, z - dx * dh * 0.5, dx, dy, dx, dh, 0.97f, 0.97f, 1f);
+        dome.noiseScale = Math.min(1f, 4f / dh) * 0.3f;
+        int domeTicks = (int) Math.ceil(fx.R * 1.7f / SOUND) + 2;
+        dome.generator = new SmokeVolume.Generator() {
+            @Override
+            public void fill(byte[] out, SmokeVolume v, int age) {
+                fillDome(out, v, age);
+            }
+
+            @Override
+            public boolean done() {
+                return done || dome.age() > domeTicks;
+            }
+        };
+
         surge.generator = new SmokeVolume.Generator() {
             @Override
             public void fill(byte[] out, SmokeVolume v, int age) {
@@ -81,6 +103,7 @@ final class NukeCloud {
         if (!FxSettings.volumetric) return null;
         try {
             NukeCloud c = new NukeCloud(fx, life);
+            SmokeSystem.INSTANCE.addProcedural(c.dome);
             SmokeSystem.INSTANCE.addProcedural(c.surge);
             SmokeSystem.INSTANCE.addProcedural(c.cloud);
             return c;
@@ -197,6 +220,36 @@ final class NukeCloud {
                     if (dTot <= 1e-4f) continue;
                     float white = wSum / dTot;
                     put(out, ix + nx * (iy + ny * iz), dTot * fadeOut, white, glow);
+                }
+            }
+        }
+    }
+
+    private void fillDome(byte[] out, SmokeVolume v, int age) {
+        java.util.Arrays.fill(out, (byte) 0);
+        float r = age * SOUND, rMax = fx.R * 1.7f;
+        if (age < 2 || r > rMax) return;
+        float life01 = r / rMax;
+        float fade = (float) Math.pow(1f - life01, 0.8);
+        float h = v.h;
+        float w = Math.max(1.6f * h, 0.07f * r);
+        float fq = 1f / Math.max(10f, r * 0.12f);
+        int nx = v.nx, ny = v.ny, nz = v.nz;
+        float r0 = r - 2.5f * w, r1 = r + 2.5f * w;
+        for (int iz = 0; iz < nz; iz++) {
+            float wz = (float) (v.oz + (iz + 0.5) * h - z);
+            for (int ix = 0; ix < nx; ix++) {
+                float wx = (float) (v.ox + (ix + 0.5) * h - x);
+                float rho2 = wx * wx + wz * wz;
+                if (rho2 > r1 * r1) continue;
+                for (int iy = 0; iy < ny; iy++) {
+                    float hy = (float) (v.oy + (iy + 0.5) * h - y);
+                    float dd = (float) Math.sqrt(rho2 + hy * hy);
+                    if (dd < r0 || dd > r1) continue;
+                    float n = Noise.fbm3(wx * fq, hy * fq, wz * fq, 2, 7505);
+                    float q = (dd - r) / w;
+                    float d = (0.075f / w) * (float) Math.exp(-q * q) * (0.4f + 1.2f * n) * fade * smooth(-h, h, hy);
+                    if (d > 1e-4f) put(out, ix + nx * (iy + ny * iz), d, 1f, 0f);
                 }
             }
         }

@@ -103,7 +103,7 @@ void main() {
         float d = c.r * c.r * 4.0;
         vec3 e = min(uvw, 1.0 - uvw) * edgeScale;
         d *= clamp(min(e.x, min(e.y, e.z)), 0.0, 1.0);
-        if (d > 0.003) {
+        if (d > mix(0.003, 0.0002, Procedural)) {
             vec3 wp = pos - BoxMin + NoiseOrigin;
             // billows: large slow lumps plus finer erosion at the edges of the cloud
             vec3 np = wp * NoiseScale;
@@ -111,7 +111,7 @@ void main() {
             float fine = vnoise(np * 1.3 + vec3(0.0, -Time * 0.4, 0.0) * NoiseScale);
             float edge = smoothstep(0.0, 0.7, d);
             // fading: the thin parts erode first, so the cloud frays into wisps and holes before it is gone
-            float erode = (0.14 + 0.55 * Fade) * (1.0 - 0.7 * Procedural);
+            float erode = (0.14 + 0.55 * Fade) * (1.0 - 0.97 * Procedural);
             float lumps = mix((0.25 + 1.5 * n) * (0.75 + 0.5 * fine), (0.55 + 0.9 * n) * (0.85 + 0.3 * fine), Procedural);
             d = max(0.0, d * lumps - erode * (1.0 - edge * (1.0 - Fade)) * (1.2 - n));
             d *= 1.0 - Fade * Fade;

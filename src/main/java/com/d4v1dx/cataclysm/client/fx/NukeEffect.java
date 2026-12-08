@@ -167,7 +167,7 @@ public final class NukeEffect implements FxEffect {
         // ---- shock dome: a white condensation shell racing out at the speed of sound (~17 blocks a tick),
         // the same front that brings the bang and the shake when it reaches the camera
         float shockR = (float) (age * 17.0), shockMax = R * 1.7f;
-        if (age > 1 && shockR < shockMax) {
+        if (!vol && age > 1 && shockR < shockMax) {
             float life01 = shockR / shockMax;
             float fade = (float) Math.pow(1f - life01, 0.7);
             // fade it out as the front closes on the camera so you are never inside a flat disc
@@ -177,9 +177,6 @@ public final class NukeEffect implements FxEffect {
                 // bright limb of the condensation shell...
                 float d0 = 2.44f * shockR, d1 = 2.44f * (shockR + 17f);
                 int b = p.spawn(Particles.SHELL, x, y, z, 0, 0, 0, 2, d0, d1, FxAtlas.SHELL, 1f);
-                if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED && (age == 8 || age == 14)) {
-                    com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke t{} dome shell idx {} size {} alpha {} dist {} pool {}", age, b, d0, alpha, (int) dist, p.n);
-                }
                 if (b >= 0) {
                     p.color(b, 0.98f, 0.98f, 1f, alpha);
                     p.flags[b] |= Particles.F_NOSHADOW;

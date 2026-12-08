@@ -52,9 +52,6 @@ public final class Particles {
     private final float[] convS = new float[4096], convDark = new float[4096];
     private int convN;
 
-    /** selftest: one-tick shells that reached the draw loop */
-    public static int shellDrawn;
-
     public int limit() {
         return Math.min(MAX, FxSettings.particleLimit + FxEngine.budgetBoost);
     }
@@ -615,7 +612,6 @@ public final class Particles {
                     add = 0.15f;
                 }
             }
-            if (k == SHELL && life[i] <= 2.5f) shellDrawn++;
             if (ca <= 0.003f || size <= 0.001f) continue;
             float u0 = FxAtlas.U0[spr], v0 = FxAtlas.V0[spr], u1 = FxAtlas.U1[spr], v1 = FxAtlas.V1[spr];
             int addI = (int) (Math.max(0f, Math.min(1f, add)) * 255f);
