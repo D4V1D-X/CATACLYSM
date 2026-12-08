@@ -238,6 +238,16 @@ public final class SelfTest {
                 nextShot++;
             }
         }
+        // bunker smoke test views: from inside the room, then outside in front of the doorway
+        int bunker = SHOTS[SHOTS.length - 1].at;
+        if (!dedicated && t == bunker + 55) for (ServerPlayer p : l.players()) {
+            BlockPos o = origin;
+            p.teleportTo(level, o.getX() + 22.6, o.getY() + 1.0, o.getZ() - 27.4, -32f, -12f);
+        }
+        if (!dedicated && t == bunker + 100) for (ServerPlayer p : l.players()) {
+            BlockPos o = origin;
+            p.teleportTo(level, o.getX() + 26.5, o.getY() + 1.5, o.getZ() - 12.0, 165f, -4f);
+        }
         if (t == SHOTS[SHOTS.length - 1].at + 260) verify(l);
     }
 

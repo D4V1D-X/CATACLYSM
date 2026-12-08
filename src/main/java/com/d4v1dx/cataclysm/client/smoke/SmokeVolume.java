@@ -217,7 +217,9 @@ public final class SmokeVolume {
 
     static final float K = 55f;       // pressure stiffness (cells^2 / s^2)
     static final float DAMP = 1.6f;   // flow damping (1/s)
-    static final float BUOY = 4.5f;   // buoyancy of hot gas
+    static final float BUOY = 2.4f;   // buoyancy of hot gas
+    /** density the cloud expands down to; thinner smoke no longer pushes outward, so clouds hold together */
+    static final float D0 = 0.3f;
     static final int SUB = 3;
 
     /** One game tick. */
@@ -276,7 +278,10 @@ public final class SmokeVolume {
     private void substep(float dt) {
         final int sx = 1, sy = nx, sz = nx * ny;
         float damp = (float) Math.exp(-DAMP * dt);
-        for (int i = 0; i < n; i++) p[i] = solid[i] != 0 ? 0f : d[i] * (1f + 0.55f * heat[i]);
+        for (int i = 0; i < n; i++) {
+            float dv = d[i];
+            p[i] = solid[i] != 0 ? 0f : (Math.max(0f, dv - D0) * (1f + 0.55f * heat[i]) + 0.035f * dv);
+        }
         float wx = windX / h, wz = windZ / h;
         // 1. accelerate the face flows
         for (int z = 0; z < nz; z++) for (int y = 0; y < ny; y++) {
@@ -370,7 +375,7 @@ public final class SmokeVolume {
         // outdoors the wind tears smoke apart; in a closed room it hangs for a long time; old smoke thins faster
         float ageMul = age > 600 ? 1f + (age - 600) / 300f : 1f;
         float in = (float) Math.exp(-dt * 0.012f * ageMul), outd = (float) Math.exp(-dt * 0.05f * ageMul);
-        float cool = (float) Math.exp(-dt / 3.5f);
+        float cool = (float) Math.exp(-dt / 2.5f);
         float mass = 0f;
         for (int i = 0; i < n; i++) {
             if (solid[i] != 0) continue;

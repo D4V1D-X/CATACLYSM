@@ -12,6 +12,8 @@ public final class FxSettings {
     public static boolean volumetric = true;
     /** particle smoke is thinned out when the volumetric smoke carries the lingering cloud */
     public static float particleSmoke = 1f;
+    /** lingering sprite smoke (rises through ceilings): off when the volume carries the aftermath */
+    public static float lingerParticles = 1f;
     public static float debrisQuantity = 1f;
     public static int debrisLingerTicks = 800;
     public static int physicsQuality = 2;
@@ -44,6 +46,7 @@ public final class FxSettings {
         lingering = (float) CataclysmConfig.getD(c.lingeringSmoke);
         volumetric = CataclysmConfig.getB(c.volumetricSmoke) && !com.d4v1dx.cataclysm.client.render.DistortionRenderer.shaderPackActive();
         particleSmoke = volumetric ? 0.45f : 1f;
+        lingerParticles = volumetric ? 0f : 1f;
         debrisQuantity = (float) CataclysmConfig.getD(c.debrisQuantity);
         debrisLingerTicks = CataclysmConfig.getI(c.debrisLingerSeconds) * 20;
         physicsQuality = CataclysmConfig.getI(c.physicsQuality);

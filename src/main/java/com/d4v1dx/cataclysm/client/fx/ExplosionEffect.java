@@ -502,7 +502,7 @@ public final class ExplosionEffect {
         // lingering aftermath
         if (age > 12 && age < lingerTicks) {
             float t = age / (float) lingerTicks;
-            float rate = 0.8f * (1f - t) * q * FxSettings.smokeDensity * FxSettings.particleSmoke * Math.min(2.5f, 0.6f + scale * 0.5f);
+            float rate = 0.8f * (1f - t) * q * FxSettings.smokeDensity * FxSettings.lingerParticles * Math.min(2.5f, 0.6f + scale * 0.5f);
             int count = (int) rate + (rand.chance(rate - (int) rate) ? 1 : 0);
             for (int i = 0; i < count; i++) spawnLinger(level, p, t);
             if ((fire || burning) && rand.chance(0.12f * (1 - t) * q)) {
