@@ -250,6 +250,14 @@
             "values": [
                 1.0
             ]
+        },
+        {
+            "name": "MinDensity",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.003
+            ]
         }
     ]
 }

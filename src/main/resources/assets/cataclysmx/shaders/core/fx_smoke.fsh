@@ -25,6 +25,7 @@ uniform float Steps;
 uniform float Fade;
 uniform float Procedural; // 1 = authored cloud: b = whiteness, a = inner glow
 uniform float NoiseScale;
+uniform float MinDensity;
 uniform float Inside; // camera inside the box: shade its far faces, else its near faces (far ones may lie past the far plane)
 
 in vec3 relPos;
@@ -103,7 +104,7 @@ void main() {
         float d = c.r * c.r * 4.0;
         vec3 e = min(uvw, 1.0 - uvw) * edgeScale;
         d *= clamp(min(e.x, min(e.y, e.z)), 0.0, 1.0);
-        if (d > mix(0.003, 0.0002, Procedural)) {
+        if (d > MinDensity) {
             vec3 wp = pos - BoxMin + NoiseOrigin;
             // billows: large slow lumps plus finer erosion at the edges of the cloud
             vec3 np = wp * NoiseScale;

@@ -385,6 +385,7 @@ public final class SmokeSystem {
                 sh.safeGetUniform("Steps").set((float) (v.generator != null ? Math.min(140, STEPS[Math.max(0, Math.min(3, FxSettings.quality))] * 2)
                         : STEPS[Math.max(0, Math.min(3, FxSettings.quality))]));
                 sh.safeGetUniform("NoiseScale").set(v.noiseScale);
+                sh.safeGetUniform("MinDensity").set(v.minDensity);
                 Long up = uploadTime.get(v);
                 float blend = up == null ? 1f : Math.min(1f, (System.nanoTime() - up) / 50_000_000f);
                 sh.safeGetUniform("Blend").set(v.uploads > 1 ? blend : 1f);

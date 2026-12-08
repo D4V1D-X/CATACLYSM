@@ -72,6 +72,7 @@ final class NukeCloud {
         int dx = (int) Math.ceil(2 * dR / dh) + 2, dy = (int) Math.ceil(dR / dh) + 3;
         dome = new SmokeVolume(x - dx * dh * 0.5, y - 2 * dh, z - dx * dh * 0.5, dx, dy, dx, dh, 0.97f, 0.97f, 1f);
         dome.noiseScale = Math.min(1f, 4f / dh) * 0.3f;
+        dome.minDensity = 0.0002f;
         int domeTicks = (int) Math.ceil(fx.R * 1.7f / SOUND) + 2;
         dome.generator = new SmokeVolume.Generator() {
             @Override

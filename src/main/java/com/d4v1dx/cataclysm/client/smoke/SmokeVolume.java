@@ -62,6 +62,8 @@ public final class SmokeVolume {
     public Generator generator;
     /** detail noise frequency multiplier for the shader (lower = bigger billows) */
     public float noiseScale = 1f;
+    /** densities below this are skipped by the ray-march (thin haze around a cloud) */
+    public float minDensity = 0.003f;
 
     private record Injection(float cx, float cy, float cz, float radius, float massPerTick, int ticks, float heat, long seed) {
     }
