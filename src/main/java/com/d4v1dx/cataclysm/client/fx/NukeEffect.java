@@ -168,17 +168,25 @@ public final class NukeEffect implements FxEffect {
         float shockR = (float) (age * 17.0), shockMax = R * 1.7f;
         if (age > 1 && shockR < shockMax) {
             float life01 = shockR / shockMax;
-            float fade = (1f - life01) * (1f - life01 * 0.5f);
+            float fade = (float) Math.pow(1f - life01, 0.7);
             // fade it out as the front closes on the camera so you are never inside a flat disc
             float nearFade = (float) Math.max(0, Math.min(1, (dist - shockR) / (0.25 * dist + 10)));
-            float alpha = 0.62f * fade * nearFade;
+            float alpha = 0.95f * fade * nearFade;
             if (alpha > 0.01f) {
+                // bright limb of the condensation shell...
                 float d0 = 2.44f * shockR, d1 = 2.44f * (shockR + 17f);
                 int b = p.spawn(Particles.SHELL, x, y, z, 0, 0, 0, 2, d0, d1, FxAtlas.SHELL, 1f);
                 if (b >= 0) {
-                    p.color(b, 0.97f, 0.97f, 1f, alpha);
+                    p.color(b, 0.98f, 0.98f, 1f, alpha);
                     p.flags[b] |= Particles.F_NOSHADOW;
                     sky(p, b);
+                }
+                // ...and its milky body, so it reads as a solid white dome over the land
+                int g = p.spawn(Particles.SHELL, x, y, z, 0, 0, 0, 2, d0 * 0.82f, d1 * 0.82f, FxAtlas.GLOW, 1f);
+                if (g >= 0) {
+                    p.color(g, 0.95f, 0.96f, 1f, alpha * 0.55f);
+                    p.flags[g] |= Particles.F_NOSHADOW;
+                    sky(p, g);
                 }
             }
             // cloudy texture on the hemisphere surface, riding the front

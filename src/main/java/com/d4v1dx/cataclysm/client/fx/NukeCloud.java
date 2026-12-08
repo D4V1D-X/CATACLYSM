@@ -41,7 +41,7 @@ final class NukeCloud {
         halfW += 2 * h;
         height += 3 * h;
         int nx = (int) Math.ceil(2 * halfW / h), ny = (int) Math.ceil(height / h);
-        cloud = new SmokeVolume(x - nx * h * 0.5, y - 2 * h, z - nx * h * 0.5, nx, ny, nx, h, 0.78f, 0.68f, 0.58f);
+        cloud = new SmokeVolume(x - nx * h * 0.5, y - 2 * h, z - nx * h * 0.5, nx, ny, nx, h, 0.86f, 0.72f, 0.58f);
         cloud.noiseScale = Math.min(1f, 4f / h) * 0.35f;
         cloud.generator = new SmokeVolume.Generator() {
             @Override
@@ -127,7 +127,7 @@ final class NukeCloud {
         float capReach = cr + rm * 1.6f;
         float fs = 1f / (rm * 0.5f), fss = 1f / (fb * 0.33f);
         float scroll = t * 0.004f;
-        float stemMaxR = fb * 1.8f;
+        float stemMaxR = fb * 2.1f;
         float h = v.h;
         int nx = v.nx, ny = v.ny, nz = v.nz;
         for (int iz = 0; iz < nz; iz++) {
@@ -142,34 +142,34 @@ final class NukeCloud {
 
                     // cap: a torus with its middle filled, lumpy
                     float dvy = hy - cyRel;
-                    float qt = (float) Math.sqrt((rho - cr) * (rho - cr) + (dvy / 0.72f) * (dvy / 0.72f)) / rm;
-                    float ex = rho / (cr + 0.55f * rm), ey = (dvy - 0.12f * rm) / (0.82f * rm);
+                    float qt = (float) Math.sqrt((rho - cr) * (rho - cr) + (dvy / 0.95f) * (dvy / 0.95f)) / rm;
+                    float ex = rho / (cr + 0.6f * rm), ey = (dvy - 0.2f * rm) / (1.05f * rm);
                     float qe = (float) Math.sqrt(ex * ex + ey * ey);
                     float q0 = Math.min(qt, qe);
                     if (q0 < 1.45f) {
                         float n = Noise.fbm3(wx * fs, dvy * fs * 0.85f - scroll, wz * fs, 3, 7101);
                         float q = q0 + (n - 0.5f) * 0.85f;
-                        float d = 0.15f * smooth(1.0f, 0.5f, q) * fadeIn;
+                        float d = 0.34f * smooth(1.0f, 0.45f, q) * fadeIn;
                         if (d > 0f) {
                             // condensation-white on top, dirtier and darker underneath
-                            float wcap = whiteTop * (0.25f + 0.75f * smooth(-0.7f * rm, 0.6f * rm, dvy));
+                            float wcap = whiteTop * (0.08f + 0.92f * smooth(-0.4f * rm, 0.8f * rm, dvy));
                             dTot += d;
                             wSum += d * wcap;
-                            glow = Math.max(glow, glowT * smooth(0.95f, 0.2f, q) * (0.6f + 0.4f * smooth(0.5f * rm, -0.6f * rm, dvy)));
+                            glow = Math.max(glow, glowT * smooth(1.0f, 0.15f, q) * (0.45f + 0.55f * smooth(0.6f * rm, -0.7f * rm, dvy)));
                         }
                     }
 
                     // stem, from a wide dust skirt at the ground up into the cap
                     if (stemOn > 0f && hy > -h && hy < top + rm * 0.35f && rho < stemMaxR) {
                         float frac = Math.max(0f, Math.min(1f, hy / Math.max(1f, top)));
-                        float sr = fb * (0.3f + 0.22f * frac) + (frac < 0.22f ? (1f - frac / 0.22f) * (1f - frac / 0.22f) * fb * 1.3f : 0f);
+                        float sr = fb * (0.42f + 0.32f * frac) + (frac < 0.22f ? (1f - frac / 0.22f) * (1f - frac / 0.22f) * fb * 1.4f : 0f);
                         if (rho < sr * 1.7f) {
                             float ns = Noise.fbm3(wx * fss, hy * fss * 0.6f - t * 0.03f, wz * fss, 2, 7202);
                             float qs = rho / sr + (ns - 0.5f) * 0.9f;
-                            float d = 0.09f * smooth(1.0f, 0.3f, qs) * stemOn * (hy <= top ? 1f : smooth(top + rm * 0.35f, top, hy));
+                            float d = 0.17f * smooth(1.0f, 0.3f, qs) * stemOn * (hy <= top ? 1f : smooth(top + rm * 0.35f, top, hy));
                             if (d > 0f) {
                                 dTot += d;
-                                wSum += d * (0.08f + 0.35f * frac);
+                                wSum += d * (0.04f + 0.22f * frac);
                                 if (hy < fb) glow = Math.max(glow, glowT * 0.55f * smooth(fb, 0f, hy) * smooth(1f, 0.3f, qs));
                             }
                         }
@@ -177,18 +177,18 @@ final class NukeCloud {
 
                     // three condensation rings riding under the cap
                     if (ringIn > 0f && ringOut > 0f) {
-                        float rr = Math.max(h * 1.15f, rm * 0.14f);
+                        float rr = Math.max(h * 1.3f, rm * 0.2f);
                         for (int k = 0; k < 3; k++) {
                             float hk = cyRel - rm * (0.95f + 0.6f * k);
                             if (hk < fb) continue;
-                            float dy = (hy - hk) / 0.45f;
+                            float dy = (hy - hk) / 0.42f;
                             if (Math.abs(dy) > rr * 2.5f) continue;
                             float rk = cr * (1.2f - 0.2f * k);
                             float dr = rho - rk;
                             float qq = (dr * dr + dy * dy) / (rr * rr);
                             if (qq > 6f) continue;
-                            float nr = Noise.value3(wx * fs * 2f, hy * fs * 2f, wz * fs * 2f, 7303 + k);
-                            float d = 0.2f * (float) Math.exp(-qq) * (0.5f + nr) * ringIn * ringOut;
+                            float nr = Noise.fbm3(wx * fs * 1.3f, hy * fs * 1.3f - scroll, wz * fs * 1.3f, 2, 7303 + k);
+                            float d = 0.13f * (float) Math.exp(-qq) * Math.max(0f, 1.6f * nr - 0.15f) * ringIn * ringOut;
                             dTot += d;
                             wSum += d;
                         }
@@ -222,7 +222,7 @@ final class NukeCloud {
                 if (rho > rs + band * 2.2f) continue;
                 float dr = (rho - rs * 0.93f) / band;
                 float front = (float) Math.exp(-dr * dr);
-                float inner = rho < rs ? 0.4f * smooth(0.15f * rs, 0.85f * rs, rho) : 0f;
+                float inner = rho < rs ? 0.75f * smooth(0.05f * rs, 0.7f * rs, rho) : 0f;
                 float prof = Math.max(front, inner);
                 if (prof < 0.02f) continue;
                 float hgt = S * (4f + 7f * front) + 3f;
