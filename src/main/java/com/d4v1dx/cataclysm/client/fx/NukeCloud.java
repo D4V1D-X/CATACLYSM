@@ -63,7 +63,7 @@ final class NukeCloud {
         sh = Math.max(1f, sh);
         sW += 2 * sh;
         int sx = (int) Math.ceil(2 * sW / sh), sy = Math.max(4, (int) Math.ceil(sH / sh) + 2);
-        surge = new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.6f, 0.52f, 0.44f);
+        surge = new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.5f, 0.42f, 0.34f);
         surge.noiseScale = Math.min(1f, 4f / sh) * 0.4f;
         // ---- the shock dome: a thin white hemisphere racing out at the speed of sound, gone in about a second
         float dR = fx.R * 1.7f + 4 * S;
@@ -278,16 +278,17 @@ final class NukeCloud {
                 float dr = (rho - rs * 0.95f) / band;
                 // steep outer face, long tail behind: a breaking wave rather than a ring
                 float front = (float) Math.exp(-dr * dr * (dr > 0 ? 2.2f : 0.6f));
-                float inner = rho < rs ? 0.45f * smooth(0.05f * rs, 0.8f * rs, rho) : 0f;
+                float inner = rho < rs ? 0.22f * smooth(0.05f * rs, 0.85f * rs, rho) : 0f;
                 float prof = Math.max(front, inner);
                 if (prof < 0.02f) continue;
-                float hgt = S * (1.2f + 3.4f * front) + 2f;
+                float hgt = S * (0.8f + 3.8f * front) + 2f;
                 for (int iy = 0; iy < ny; iy++) {
                     float hy = (float) (v.oy + (iy + 0.5) * h - y);
                     if (hy > hgt * 1.6f) break;
                     float n = Noise.fbm3(wx * fq, hy * fq * 1.6f - t * 0.01f, wz * fq, 2, 7404);
-                    float d = 0.14f * prof * (0.3f + 1.4f * n) * smooth(hgt * 1.5f, hgt * 0.2f, hy) * fade;
-                    if (d > 1e-4f) put(out, ix + nx * (iy + ny * iz), d, 0.1f, 0f);
+                    float lump = Math.max(0f, 1.9f * n - 0.45f);
+                    float d = 0.16f * prof * lump * smooth(hgt * 1.5f, hgt * 0.2f, hy) * fade;
+                    if (d > 1e-4f) put(out, ix + nx * (iy + ny * iz), d, 0f, 0f);
                 }
             }
         }
