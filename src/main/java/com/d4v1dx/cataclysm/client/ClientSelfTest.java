@@ -168,6 +168,9 @@ public final class ClientSelfTest {
         while (!SHOTS.isEmpty() && SHOTS.get(0).tick <= ticks) {
             Shot s = SHOTS.remove(0);
             try {
+                var mt = mc.getMainRenderTarget();
+                CataclysmMod.LOGGER.info("[cataclysmx selftest] frame-end pixel {} for {}", com.d4v1dx.cataclysm.client.render.BodyCamPost.pixel(mt.frameBufferId, mt.width / 2, mt.height / 2), s.name);
+                mt.bindWrite(false);
                 Screenshot.grab(mc.gameDirectory, s.name, mc.getMainRenderTarget(), msg -> {
                 });
                 CataclysmMod.LOGGER.info("[cataclysmx selftest] screenshot {} ({})", s.name, FxEngine.INSTANCE.stats());

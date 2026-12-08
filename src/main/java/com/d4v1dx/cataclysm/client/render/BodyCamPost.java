@@ -109,7 +109,7 @@ public final class BodyCamPost {
         main.bindWrite(false);
     }
 
-    private static String pixel(int fbo, int x, int y) {
+    public static String pixel(int fbo, int x, int y) {
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, fbo);
         java.nio.ByteBuffer b = org.lwjgl.BufferUtils.createByteBuffer(4);
         GL11.glReadPixels(x, y, 1, 1, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, b);

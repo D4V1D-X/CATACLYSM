@@ -88,6 +88,8 @@ public final class ClientEvents {
         else handFov = event.getFOV();
     }
 
+    private static int guiDebug;
+
     /** last field of view used for the world and for the first-person hand (they differ with bodycam / zoom) */
     public static double worldFov = 70, handFov = 70;
 
@@ -123,6 +125,11 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onGui(RenderGuiEvent.Post event) {
+        if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED && com.d4v1dx.cataclysm.client.render.BodyCamPost.active() && (++guiDebug % 20 == 0) && guiDebug < 400) {
+            var mt = Minecraft.getInstance().getMainRenderTarget();
+            com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] gui-post pixel {}", com.d4v1dx.cataclysm.client.render.BodyCamPost.pixel(mt.frameBufferId, mt.width / 2, mt.height / 2));
+            mt.bindWrite(false);
+        }
         ScreenEffects.onGui(event);
         BodyCam.render(event);
         StrikeHud.render(event);
