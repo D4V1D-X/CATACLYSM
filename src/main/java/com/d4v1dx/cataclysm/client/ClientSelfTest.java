@@ -16,7 +16,7 @@ import java.util.List;
  */
 public final class ClientSelfTest {
     private static final int[] OFFSETS = {1, 4, 9, 18, 35, 70, 140};
-    private static final int EXPECTED = 7;
+    private static final int EXPECTED = 8;
 
     private record Shot(long tick, String name) {
     }
@@ -34,6 +34,7 @@ public final class ClientSelfTest {
         if (!SelfTest.ENABLED || done) return;
         explosions++;
         lastExplosionTick = ticks;
+        if (explosions == 8) smokeCenter = new double[]{pkt.x, pkt.y, pkt.z, ticks};
         for (int off : OFFSETS) SHOTS.add(new Shot(ticks + off, String.format("blast%d_t%03d.png", explosions, off)));
         CataclysmMod.LOGGER.info("[cataclysmx selftest] client received explosion {} power {} with {} debris entries",
                 explosions, pkt.power, pkt.count);
@@ -50,6 +51,10 @@ public final class ClientSelfTest {
         if (!SelfTest.ENABLED || done) return;
         ticks++;
         if (ticks % 100 == 0) CataclysmMod.LOGGER.info("[cataclysmx selftest] {}", FxEngine.INSTANCE.stats());
+        if (smokeCenter != null) {
+            long st = ticks - (long) smokeCenter[3];
+            if (st == 40 || st == 100 || st == 180 || st == 260) measureSmoke(st);
+        }
         Minecraft mc0 = Minecraft.getInstance();
         boolean explosionsDone = explosions >= EXPECTED && ticks > lastExplosionTick + OFFSETS[OFFSETS.length - 1] + 30;
         if (explosionsDone && gunStart < 0 && mc0.player != null
@@ -68,6 +73,25 @@ public final class ClientSelfTest {
             else CataclysmMod.LOGGER.info("CATACLYSM CLIENT SELFTEST DONE");
             Minecraft.getInstance().stop();
         }
+    }
+
+    private static double[] smokeCenter;
+
+    /**
+     * Smoke containment check for the obsidian bunker (7x4x7 room, one doorway in the +Z wall): the room should hold
+     * the smoke, the doorway should vent it, and nothing may appear behind the solid walls at ground level.
+     */
+    private static void measureSmoke(long st) {
+        var s = com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE;
+        double x = smokeCenter[0], y = smokeCenter[1], z = smokeCenter[2];
+        double room = s.massIn(x - 3.5, y - 0.5, z - 3.5, x + 3.5, y + 3.5, z + 3.5);
+        double behind = s.massIn(x - 7.5, y - 1.5, z - 11.5, x + 7.5, y + 2.5, z - 4.6);   // past the back wall
+        double side = s.massIn(x - 11.5, y - 1.5, z - 3.5, x - 4.6, y + 2.5, z + 3.5);     // past the west wall
+        double door = s.massIn(x - 3.5, y - 1.5, z + 4.6, x + 3.5, y + 4.5, z + 10.5);     // in front of the doorway
+        boolean ok = room > 5 && door > 0.5 && behind < 0.05 * room && side < 0.05 * room;
+        CataclysmMod.LOGGER.info("[cataclysmx selftest] smoke t+{}: room {} doorway {} behindWall {} sideWall {} -> {}", st,
+                String.format("%.1f", room), String.format("%.1f", door), String.format("%.2f", behind), String.format("%.2f", side),
+                ok ? "CONTAINED" : "LEAKING");
     }
 
     private static long gunStart = -1;

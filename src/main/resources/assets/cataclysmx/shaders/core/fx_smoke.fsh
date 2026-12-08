@@ -1,0 +1,122 @@
+#version 150
+
+// Volumetric smoke: ray-marches the simulated density grid (two 3D textures, blended between ticks) from the camera
+// to whatever is closer, the far side of the volume or the scene (depth copy), so walls and floors cut it exactly.
+// Detail noise breaks up the voxels, a few taps towards the sun give self-shadowing, the light level stored per cell
+// keeps smoke dark inside unlit rooms, and hot gas glows.
+
+uniform sampler2D Sampler0; // scene depth
+uniform sampler3D DensityA; // newest tick
+uniform sampler3D DensityB; // previous tick
+uniform mat4 InvProj;
+uniform vec2 ScreenSize;
+uniform vec3 BoxMin;
+uniform vec3 BoxSize;
+uniform float CellSize;
+uniform vec3 NoiseOrigin;
+uniform vec3 SmokeColor;
+uniform vec3 SunDir;
+uniform vec3 SunColor;
+uniform vec3 Ambient;
+uniform float Time;
+uniform float Blend;
+uniform float Ext;
+uniform float Steps;
+
+in vec3 relPos;
+out vec4 fragColor;
+
+float hash3(vec3 p) {
+    p = fract(p * 0.3183099 + vec3(0.11, 0.17, 0.13));
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float vnoise(vec3 x) {
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x),
+                   mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
+               mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x),
+                   mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+float fbm(vec3 p) {
+    return 0.55 * vnoise(p) + 0.3 * vnoise(p * 2.07 + 5.3) + 0.15 * vnoise(p * 4.13 + 1.7);
+}
+
+vec4 cell(vec3 uvw) {
+    return mix(texture(DensityB, uvw), texture(DensityA, uvw), Blend);
+}
+
+float dens(vec3 uvw) {
+    float r = mix(texture(DensityB, uvw).r, texture(DensityA, uvw).r, Blend);
+    return r * r * 4.0;
+}
+
+void main() {
+    vec3 rd = normalize(relPos);
+    vec3 inv = 1.0 / rd;
+    vec3 ta = BoxMin * inv;
+    vec3 tb = (BoxMin + BoxSize) * inv;
+    vec3 tmn = min(ta, tb), tmx = max(ta, tb);
+    float tNear = max(max(tmn.x, tmn.y), tmn.z);
+    float tFar = min(min(tmx.x, tmx.y), tmx.z);
+    // shade only the far side of the box (each pixel exactly once, from inside or outside)
+    float here = length(relPos);
+    if (abs(here - tFar) > 0.002 * tFar + 0.02) discard;
+
+    vec2 suv = gl_FragCoord.xy / ScreenSize;
+    float z = texture(Sampler0, suv).r;
+    vec4 vp = InvProj * vec4(suv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0);
+    float scene = z >= 1.0 ? 1e6 : length(vp.xyz / vp.w);
+
+    float t0 = max(tNear, 0.0);
+    float t1 = min(tFar, scene);
+    if (t1 <= t0) discard;
+
+    float len = t1 - t0;
+    int steps = int(clamp(len / (CellSize * 0.55), 6.0, Steps));
+    float dt = len / float(steps);
+    float t = t0 + dt * hash3(vec3(gl_FragCoord.xy, Time * 7.0));
+    float T = 1.0;
+    vec3 col = vec3(0.0);
+    float cosSun = dot(rd, SunDir);
+    float phase = 0.75 + 0.9 * pow(max(cosSun, 0.0), 6.0) + 0.15 * max(-cosSun, 0.0);
+    vec3 sunStep = SunDir * CellSize / BoxSize;
+    vec3 upStep = vec3(0.0, 2.5 * CellSize / BoxSize.y, 0.0);
+    vec3 edgeScale = BoxSize / (CellSize * 3.0);
+
+    for (int s = 0; s < 160; s++) {
+        if (s >= steps) break;
+        vec3 pos = rd * t;
+        vec3 uvw = (pos - BoxMin) / BoxSize;
+        vec4 c = cell(uvw);
+        float d = c.r * c.r * 4.0;
+        vec3 e = min(uvw, 1.0 - uvw) * edgeScale;
+        d *= clamp(min(e.x, min(e.y, e.z)), 0.0, 1.0);
+        if (d > 0.003) {
+            vec3 wp = pos - BoxMin + NoiseOrigin;
+            float n = fbm(wp * 0.42 + vec3(Time * 0.05, -Time * 0.22, Time * 0.07));
+            d = max(0.0, d * (0.35 + 1.25 * n) - 0.04);
+            if (d > 0.0) {
+                float od = dens(uvw + sunStep * 1.5) + dens(uvw + sunStep * 3.5) + dens(uvw + sunStep * 7.0);
+                float sunT = exp(-od * Ext * CellSize * 1.7);
+                float ambT = exp(-dens(uvw + upStep) * Ext * CellSize * 1.4);
+                float lightLv = c.b;
+                vec3 lum = SunColor * sunT * phase * lightLv * lightLv
+                         + Ambient * (0.35 + 0.65 * ambT) * max(lightLv, 0.05);
+                float heat = c.g * 2.0;
+                vec3 emit = vec3(1.0, 0.45, 0.14) * pow(clamp(heat - 0.6, 0.0, 1.4), 2.0) * 1.6;
+                float a = 1.0 - exp(-d * Ext * dt);
+                col += T * a * (lum * SmokeColor + emit);
+                T *= 1.0 - a;
+                if (T < 0.01) break;
+            }
+        }
+        t += dt;
+    }
+    if (T > 0.999) discard;
+    fragColor = vec4(col, 1.0 - T);
+}

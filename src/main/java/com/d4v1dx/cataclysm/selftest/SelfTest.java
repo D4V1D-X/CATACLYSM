@@ -47,6 +47,7 @@ public final class SelfTest {
             new Shot(640, -11, 4, 8, 9f, false),  // big blast under the bridge
             new Shot(860, -22, 1, 24, 16f, false, 1), // 27 grouped TNT merge into one blast
             new Shot(1080, 22, 0, 22, 16f, false, 2), // designated strike
+            new Shot(1300, 25, 1, -25, 2f, false),  // small charge in a sealed obsidian bunker with one doorway (smoke test)
     };
     private static boolean prepared5, prepared6;
 
@@ -175,6 +176,10 @@ public final class SelfTest {
         fill(-5, 0, 17, 5, 0, 17, Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
         // metal & wool props
         fill(22, 0, 10, 24, 2, 12, Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+        // obsidian bunker: 7x4x7 room, a 2x2 doorway in the +Z wall only (volumetric smoke containment test)
+        fill(21, 0, -29, 29, 5, -21, Blocks.OBSIDIAN.defaultBlockState(), Block.UPDATE_ALL);
+        fill(22, 1, -28, 28, 4, -22, air, Block.UPDATE_ALL);
+        fill(24, 1, -21, 25, 2, -21, air, Block.UPDATE_ALL);
         log("test site built in {} ms", (System.nanoTime() - t0) / 1_000_000);
     }
 

@@ -203,6 +203,12 @@ public final class ExplosionHandler {
         }
         LightFlashManager.flash(level, c, power);
 
+        // ---- the blast throws loose blocks it did not destroy ----
+        if (interacts && r != null) {
+            final CraterSolver.Result rr = r;
+            BlastPhysics.shove(level, c, power, blocks, k -> rr.destroy.containsKey(k), p.seed);
+        }
+
         // ---- bonus knockback ----
         double bonus = CataclysmConfig.getD(cfg.bonusKnockback);
         if (bonus > 0) {

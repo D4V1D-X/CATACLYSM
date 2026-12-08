@@ -67,12 +67,14 @@ public final class FxEngine {
         waves.clear();
         lights.clear();
         effects.clear();
+        com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.clear();
         ScreenEffects.reset();
     }
 
     public String stats() {
-        return String.format("CATACLYSM fx: %d particles (limit %d), %d debris, %d decals, %d fire sites, %d active explosions",
-                particles.n, particles.limit(), debris.n, decals.n, fire.count(), effects.size());
+        return String.format("CATACLYSM fx: %d particles (limit %d), %d debris, %d decals, %d fire sites, %d active explosions, %d smoke volumes %s",
+                particles.n, particles.limit(), debris.n, decals.n, fire.count(), effects.size(),
+                com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.count(), com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.stats());
     }
 
     // ------------------------------------------------------------------ packets
@@ -89,6 +91,7 @@ public final class FxEngine {
             CataclysmMod.LOGGER.error("CATACLYSM failed to start explosion effect", t);
         }
         if (effects.size() > 64) effects.remove(0);
+        com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.onExplosion(pkt);
     }
 
     public void onEnvironment(EnvFxPacket pkt) {
@@ -131,6 +134,7 @@ public final class FxEngine {
         FxSettings.refresh();
         FxSounds.tick();
         Wind.tick(level);
+        com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.tick(level);
         skyBrightness = level.getSkyDarken(1.0f);
         time += 1f;
         Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
@@ -254,6 +258,11 @@ public final class FxEngine {
         float partial = event.getPartialTick();
         lights.clear();
         for (ExplosionEffect e : effects) e.contributeLight(lights, partial);
+        try {
+            com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.render(event);
+        } catch (Throwable t) {
+            CataclysmMod.LOGGER.error("CATACLYSM smoke render failed", t);
+        }
         if (particles.n == 0) return;
         if (FxShaders.particle == null || !FxAtlas.ensureUploaded()) return;
         Camera camera = event.getCamera();

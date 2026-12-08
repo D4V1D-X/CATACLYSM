@@ -12,6 +12,7 @@ public final class FxShaders {
     public static ShaderInstance particle;
     public static ShaderInstance distort;
     public static ShaderInstance bodycam;
+    public static ShaderInstance smoke;
 
     private FxShaders() {
     }
@@ -26,6 +27,13 @@ public final class FxShaders {
                     s -> bodycam = s);
         } catch (IOException e) {
             CataclysmMod.LOGGER.error("CATACLYSM failed to load shaders", e);
+        }
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), CataclysmMod.id("fx_smoke"), DefaultVertexFormat.POSITION),
+                    sh -> smoke = sh);
+        } catch (Throwable t) {
+            smoke = null;
+            CataclysmMod.LOGGER.error("CATACLYSM volumetric smoke shader unavailable", t);
         }
     }
 }

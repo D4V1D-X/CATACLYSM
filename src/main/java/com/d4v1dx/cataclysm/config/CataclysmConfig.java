@@ -96,6 +96,8 @@ public final class CataclysmConfig {
         public final BooleanValue rainExtinguishes;
         // entities
         public final DoubleValue bonusKnockback;
+        public final BooleanValue blastShove;
+        public final IntValue blastShoveMax;
         // network
         public final IntValue effectRange;
         // tnt clustering
@@ -151,6 +153,8 @@ public final class CataclysmConfig {
             b.pop();
 
             b.push("entities");
+            blastShove = b.comment("Loose blocks around the crater that survive the blast are torn free and thrown by it as falling blocks (physics), landing somewhere else.").define("blastShove", true);
+            blastShoveMax = b.comment("Most blocks one explosion can throw (scaled by power).").defineInRange("blastShoveMax", 40, 0, 400);
             bonusKnockback = b.comment("Extra knockback added on top of vanilla explosion knockback (0 = vanilla).").defineInRange("bonusKnockback", 0.6, 0.0, 5.0);
             b.pop();
 
@@ -179,6 +183,7 @@ public final class CataclysmConfig {
         public final IntValue particleLimit;
         public final DoubleValue smokeDensity;
         public final DoubleValue lingeringSmoke;
+        public final BooleanValue volumetricSmoke;
         public final DoubleValue debrisQuantity;
         public final IntValue debrisLingerSeconds;
         public final IntValue physicsQuality;
@@ -205,6 +210,7 @@ public final class CataclysmConfig {
             explosionQuality = b.comment("0 = low ... 3 = ultra. Scales fireball, smoke and spark counts.").defineInRange("explosionQuality", 2, 0, 3);
             particleLimit = b.comment("Maximum simultaneous CATACLYSM particles (fire, smoke, dust, sparks).").defineInRange("particleLimit", 6500, 500, 40000);
             smokeDensity = b.defineInRange("smokeDensity", 1.0, 0.0, 3.0);
+            volumetricSmoke = b.comment("Volumetric smoke: a simulated 3D smoke volume that fills rooms, rolls along ceilings and only escapes through openings (never through walls).").define("volumetricSmoke", true);
             lingeringSmoke = b.comment("How long smoke keeps rising from craters and debris after the blast.").defineInRange("lingeringSmoke", 1.0, 0.0, 4.0);
             debrisQuantity = b.defineInRange("debrisQuantity", 1.0, 0.0, 3.0);
             debrisLingerSeconds = b.comment("How long settled debris stays on the ground before crumbling away.").defineInRange("debrisLingerSeconds", 40, 2, 600);

@@ -1,0 +1,223 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "1",
+        "dstrgb": "1-srcalpha"
+    },
+    "vertex": "cataclysmx:fx_smoke",
+    "fragment": "cataclysmx:fx_smoke",
+    "attributes": [
+        "Position"
+    ],
+    "samplers": [
+        {
+            "name": "Sampler0"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "ModelViewMat",
+            "type": "matrix4x4",
+            "count": 16,
+            "values": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+            ]
+        },
+        {
+            "name": "ProjMat",
+            "type": "matrix4x4",
+            "count": 16,
+            "values": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+            ]
+        },
+        {
+            "name": "InvProj",
+            "type": "matrix4x4",
+            "count": 16,
+            "values": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+            ]
+        },
+        {
+            "name": "ScreenSize",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1,
+                1
+            ]
+        },
+        {
+            "name": "BoxMin",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0,
+                0,
+                0
+            ]
+        },
+        {
+            "name": "BoxSize",
+            "type": "float",
+            "count": 3,
+            "values": [
+                1,
+                1,
+                1
+            ]
+        },
+        {
+            "name": "CellSize",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1
+            ]
+        },
+        {
+            "name": "NoiseOrigin",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0,
+                0,
+                0
+            ]
+        },
+        {
+            "name": "SmokeColor",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.3,
+                0.3,
+                0.3
+            ]
+        },
+        {
+            "name": "SunDir",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0,
+                1,
+                0
+            ]
+        },
+        {
+            "name": "SunColor",
+            "type": "float",
+            "count": 3,
+            "values": [
+                1,
+                1,
+                1
+            ]
+        },
+        {
+            "name": "Ambient",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.5,
+                0.5,
+                0.5
+            ]
+        },
+        {
+            "name": "Time",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0
+            ]
+        },
+        {
+            "name": "Blend",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1
+            ]
+        },
+        {
+            "name": "Ext",
+            "type": "float",
+            "count": 1,
+            "values": [
+                2.4
+            ]
+        },
+        {
+            "name": "Steps",
+            "type": "float",
+            "count": 1,
+            "values": [
+                48
+            ]
+        },
+        {
+            "name": "DensityA",
+            "type": "int",
+            "count": 1,
+            "values": [
+                3
+            ]
+        },
+        {
+            "name": "DensityB",
+            "type": "int",
+            "count": 1,
+            "values": [
+                4
+            ]
+        }
+    ]
+}

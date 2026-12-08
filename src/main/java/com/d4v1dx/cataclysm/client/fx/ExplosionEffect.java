@@ -440,7 +440,7 @@ public final class ExplosionEffect {
                     p.a[idx] = 0.95f;
                 }
             }
-            if (age % 2 == 0) for (int i = 0; i < Math.max(1, (int) (3 * scale * q * FxSettings.smokeDensity)); i++) spawnBillow(1);
+            if (age % 2 == 0) for (int i = 0; i < Math.max(1, (int) (3 * scale * q * FxSettings.smokeDensity * FxSettings.particleSmoke)); i++) spawnBillow(1);
         }
         if (power >= 7.5f && !water && !enclosed) {
             int colTicks = (int) (18 + power * 2.2f);
@@ -464,7 +464,7 @@ public final class ExplosionEffect {
                 }
                 // mushroom cap: rolling torus at the top of the column
                 if (power >= 12f && age > colTicks / 3) {
-                    int ring = Math.max(2, (int) (5 * scale * q * FxSettings.smokeDensity));
+                    int ring = Math.max(2, (int) (5 * scale * q * FxSettings.smokeDensity * FxSettings.particleSmoke));
                     for (int i = 0; i < ring; i++) {
                         float ang = rand.f() * 6.2831855f;
                         float cs = (float) Math.cos(ang), sn = (float) Math.sin(ang);
@@ -502,7 +502,7 @@ public final class ExplosionEffect {
         // lingering aftermath
         if (age > 12 && age < lingerTicks) {
             float t = age / (float) lingerTicks;
-            float rate = 0.8f * (1f - t) * q * FxSettings.smokeDensity * Math.min(2.5f, 0.6f + scale * 0.5f);
+            float rate = 0.8f * (1f - t) * q * FxSettings.smokeDensity * FxSettings.particleSmoke * Math.min(2.5f, 0.6f + scale * 0.5f);
             int count = (int) rate + (rand.chance(rate - (int) rate) ? 1 : 0);
             for (int i = 0; i < count; i++) spawnLinger(level, p, t);
             if ((fire || burning) && rand.chance(0.12f * (1 - t) * q)) {
