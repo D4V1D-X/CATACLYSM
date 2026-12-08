@@ -23,6 +23,8 @@ uniform float Blend;
 uniform float Ext;
 uniform float Steps;
 uniform float Fade;
+uniform float Procedural; // 1 = authored cloud: b = whiteness, a = inner glow
+uniform float NoiseScale;
 
 in vec3 relPos;
 out vec4 fragColor;
@@ -102,24 +104,31 @@ void main() {
         if (d > 0.003) {
             vec3 wp = pos - BoxMin + NoiseOrigin;
             // billows: large slow lumps plus finer erosion at the edges of the cloud
-            float n = fbm(wp * 0.33 + vec3(Time * 0.04, -Time * 0.18, Time * 0.06));
-            float fine = vnoise(wp * 1.3 + vec3(0.0, -Time * 0.4, 0.0));
+            vec3 np = wp * NoiseScale;
+            float n = fbm(np * 0.33 + vec3(Time * 0.04, -Time * 0.18, Time * 0.06) * NoiseScale);
+            float fine = vnoise(np * 1.3 + vec3(0.0, -Time * 0.4, 0.0) * NoiseScale);
             float edge = smoothstep(0.0, 0.7, d);
             // fading: the thin parts erode first, so the cloud frays into wisps and holes before it is gone
-            float erode = 0.14 + 0.55 * Fade;
-            d = max(0.0, d * (0.25 + 1.5 * n) * (0.75 + 0.5 * fine) - erode * (1.0 - edge * (1.0 - Fade)) * (1.2 - n));
+            float erode = (0.14 + 0.55 * Fade) * (1.0 - 0.7 * Procedural);
+            float lumps = mix((0.25 + 1.5 * n) * (0.75 + 0.5 * fine), (0.55 + 0.9 * n) * (0.85 + 0.3 * fine), Procedural);
+            d = max(0.0, d * lumps - erode * (1.0 - edge * (1.0 - Fade)) * (1.2 - n));
             d *= 1.0 - Fade * Fade;
             if (d > 0.0) {
                 float od = dens(uvw + sunStep * 1.5) + dens(uvw + sunStep * 3.5) + dens(uvw + sunStep * 7.0);
                 float sunT = exp(-od * Ext * CellSize * 1.7);
                 float ambT = exp(-dens(uvw + upStep) * Ext * CellSize * 1.4);
-                float lightLv = c.b;
-                vec3 lum = SunColor * sunT * phase * lightLv * lightLv
+                float lightLv = mix(c.b, 1.0, Procedural);
+                vec3 tint = mix(SmokeColor, mix(SmokeColor, vec3(0.97, 0.97, 0.99), c.b), Procedural);
+                // multiple scattering: sunlight leaking deep into a thick cloud keeps it from going flat grey
+                float msT = exp(-od * Ext * CellSize * 0.25) * Procedural;
+                vec3 lum = SunColor * (sunT * phase + 0.35 * msT) * lightLv * lightLv
                          + Ambient * (0.35 + 0.65 * ambT) * max(lightLv, 0.05);
                 float heat = c.g * 2.0;
-                vec3 emit = vec3(1.0, 0.42, 0.12) * pow(clamp(heat - 1.45, 0.0, 0.55), 2.0) * 6.0; // only the first instant
+                vec3 emit = vec3(1.0, 0.42, 0.12) * pow(clamp(heat - 1.45, 0.0, 0.55), 2.0) * 6.0 * (1.0 - Procedural); // only the first instant
+                float glow = c.a * Procedural;
+                emit += vec3(1.0, 0.5, 0.24) * glow * glow * 2.2 + vec3(1.0, 0.85, 0.6) * pow(glow, 6.0) * 3.0;
                 float a = 1.0 - exp(-d * Ext * dt);
-                col += T * a * (lum * SmokeColor + emit);
+                col += T * a * (lum * tint + emit);
                 T *= 1.0 - a;
                 if (T < 0.01) break;
             }

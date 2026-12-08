@@ -156,11 +156,36 @@ public final class SmokeSystem {
         v.scanAll(level);
         v.inject(px, py, pz, srcRadius, blocksOfSmoke, ticks, heat, seed);
         v.blastPush(px, py, pz, p * 2.2f, (6f + p) * pushMul);
-        while (volumes.size() >= MAX_VOLUMES) remove(volumes.get(0));
+        evictFor(v);
         volumes.add(v);
         if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED) {
             CataclysmMod.LOGGER.info("[cataclysmx selftest] smoke volume {}x{}x{} cell {} at power {} ({} blocks of smoke), scan {} ms",
                     nx, ny, nz, h, p, (int) blocksOfSmoke, (System.nanoTime() - t0) / 1_000_000);
+        }
+    }
+
+    public boolean has(SmokeVolume v) {
+        return volumes.contains(v);
+    }
+
+    /** Adds a procedural volume (filled by its owner, never simulated). */
+    public void addProcedural(SmokeVolume v) {
+        if (!FxSettings.volumetric) return;
+        evictFor(v);
+        volumes.add(v);
+    }
+
+    /** Make room, dropping ordinary smoke before any procedural cloud. */
+    private void evictFor(SmokeVolume v) {
+        while (volumes.size() >= MAX_VOLUMES) {
+            SmokeVolume drop = null;
+            for (SmokeVolume o : volumes) {
+                if (o.generator == null) {
+                    drop = o;
+                    break;
+                }
+            }
+            remove(drop != null ? drop : volumes.get(0));
         }
     }
 
@@ -211,7 +236,7 @@ public final class SmokeSystem {
                 remove(v);
                 continue;
             }
-            v.scanSome(level, Math.max(1, v.ny / 10));
+            if (v.generator == null) v.scanSome(level, Math.max(1, v.ny / 10));
             v.windX = Wind.x * 120f;
             v.windZ = Wind.z * 120f;
         }
@@ -353,6 +378,8 @@ public final class SmokeSystem {
                 sh.safeGetUniform("NoiseOrigin").set((float) (v.ox % 512.0), (float) (v.oy % 512.0), (float) (v.oz % 512.0));
                 sh.safeGetUniform("SmokeColor").set(v.r, v.g, v.b);
                 sh.safeGetUniform("Fade").set(v.fade);
+                sh.safeGetUniform("Procedural").set(v.generator != null ? 1f : 0f);
+                sh.safeGetUniform("NoiseScale").set(v.noiseScale);
                 Long up = uploadTime.get(v);
                 float blend = up == null ? 1f : Math.min(1f, (System.nanoTime() - up) / 50_000_000f);
                 sh.safeGetUniform("Blend").set(v.uploads > 1 ? blend : 1f);

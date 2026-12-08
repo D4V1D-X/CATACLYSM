@@ -30,8 +30,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class NukeEffect implements FxEffect {
     private static final int LIFE = 1600;
-    private final double x, y, z;
-    private final float R, S, fb, hCap;
+    final double x, y, z;
+    final float R, S, fb, hCap;
+    private NukeCloud cloud;
     private final FastRand r = new FastRand(0x4E554B45L);
     private int age;
     private boolean heard, rumbled, flashed1, flashed2, shockDust;
@@ -44,6 +45,14 @@ public final class NukeEffect implements FxEffect {
         S = Math.max(0.5f, R / 110f);
         fb = 13.5f * S;
         hCap = 128f * S;
+    }
+
+    double capYAt(float t) {
+        return capY(t);
+    }
+
+    float capRAt(float t) {
+        return capR(t);
     }
 
     private double capY(float t) {
@@ -76,6 +85,16 @@ public final class NukeEffect implements FxEffect {
     @Override
     public boolean tick(ClientLevel level) {
         age++;
+        if (age == 1) {
+            cloud = NukeCloud.start(this, LIFE);
+            if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED || Boolean.getBoolean("cataclysmx.clientselftest")) {
+                com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke cloud volume {}", cloud == null ? "off"
+                        : cloud.cloud.nx + "x" + cloud.cloud.ny + "x" + cloud.cloud.nz + " cell " + cloud.cloud.h + ", surge "
+                        + cloud.surge.nx + "x" + cloud.surge.ny + "x" + cloud.surge.nz + " cell " + cloud.surge.h);
+            }
+        }
+        // the volumetric cloud replaces the particle cap, stem, rings and surge when volumetric smoke is on
+        boolean vol = cloud != null && cloud.active();
         Minecraft mc = Minecraft.getInstance();
         Particles p = FxEngine.INSTANCE.particles;
         Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
@@ -202,7 +221,7 @@ public final class NukeEffect implements FxEffect {
             }
         }
         // ---- glowing core inside the rising cap, cooling from orange to dull red
-        if (age > 14 && age < 520) {
+        if (!vol && age > 14 && age < 520) {
             float glow = 1f - age / 560f;
             for (int i = 0; i < 9; i++) {
                 double th = r.f() * Math.PI * 2, ph = r.f() * Math.PI * 2;
@@ -218,7 +237,7 @@ public final class NukeEffect implements FxEffect {
             }
         }
         // ---- the rolling mushroom cap, sun-shaded
-        if (age > 10 && age < 1000) {
+        if (!vol && age > 10 && age < 1000) {
             int n = age < 500 ? 12 : 5;
             float roll = 0.24f * S * Math.max(0.12f, 1f - age / 1000f);
             for (int i = 0; i < n; i++) {
@@ -260,7 +279,7 @@ public final class NukeEffect implements FxEffect {
             }
         }
         // ---- the stem, sucked up from a dust skirt into the cap
-        if (age > 16 && age < 1000) {
+        if (!vol && age > 16 && age < 1000) {
             double top = cy - rm * 0.55;
             for (int i = 0; i < 8; i++) {
                 double hgt = y + r.f() * (top - y);
@@ -269,7 +288,6 @@ public final class NukeEffect implements FxEffect {
                 double sr = fb * (0.24 + 0.1 * frac) + skirt;
                 double a = r.f() * Math.PI * 2, d = Math.sqrt(r.f()) * sr;
                 float up = rise * 1.3f + 0.07f * S;
-                stemTry++;
                 int k = p.spawn(Particles.DUST, x + Math.cos(a) * d, hgt, z + Math.sin(a) * d,
                         (float) -Math.cos(a) * 0.04f * S, up, (float) -Math.sin(a) * 0.04f * S, 500 + r.f() * 400,
                         fb * 0.7f, fb * 1.05f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
@@ -283,12 +301,11 @@ public final class NukeEffect implements FxEffect {
                     p.grav[k] = 0f;
                     p.flags[k] |= Particles.F_NOSHADOW;
                     sky(p, k);
-                    stemOk++;
                 }
             }
         }
         // ---- three white condensation rings (skirts) stacked just under the cap, climbing with it
-        if (age > 50 && age < 950) {
+        if (!vol && age > 50 && age < 950) {
             float fin = Math.min(1f, (age - 50) / 40f), fout = age > 700 ? 1f - (age - 700) / 250f : 1f;
             for (int ring = 0; ring < 3; ring++) {
                 double hy = cy - rm * (0.95 + 0.6 * ring);
@@ -315,7 +332,7 @@ public final class NukeEffect implements FxEffect {
             }
         }
         // ---- base surge: a wall of dust rolling out across the land
-        if (age > 4 && age < 340) {
+        if (!vol && age > 4 && age < 340) {
             float rs = R * 0.9f * (float) (1 - Math.exp(-age / 85.0));
             for (int i = 0; i < 16; i++) {
                 double a = r.f() * Math.PI * 2, d = rs * (0.85 + 0.15 * r.f());
@@ -336,40 +353,9 @@ public final class NukeEffect implements FxEffect {
                 }
             }
         }
-        if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED && (age == 14 || age == 200 || age == 320)) {
-            int[] kinds = new int[32];
-            for (int i = 0; i < p.n; i++) kinds[p.kind[i]]++;
-            com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke t{} pool {}/{} stem {}/{} kinds {} dist {}", age, p.n, p.limit(),
-                    stemOk, stemTry, java.util.Arrays.toString(kinds), (int) dist);
-            float stemS = fb * 0.7f;
-            for (int pass = 0; pass < 2; pass++) {
-                int c = 0;
-                double sx = 0, sy = 0, sr = 0, sa = 0, sl = 0, ssh = 0, st = 0, ymin = 1e9, ymax = -1e9;
-                for (int i = 0; i < p.n; i++) {
-                    boolean match = pass == 0 ? (p.kind[i] == Particles.DUST && Math.abs(p.s0[i] - stemS) < 0.01f)
-                            : (p.kind[i] == Particles.STEAM && (p.flags[i] & Particles.F_NOSHADOW) != 0 && p.life[i] >= 100);
-                    if (!match) continue;
-                    c++;
-                    double dx = p.x[i] - x, dz = p.z[i] - z;
-                    sr += Math.sqrt(dx * dx + dz * dz);
-                    sy += p.y[i] - y;
-                    ymin = Math.min(ymin, p.y[i] - y);
-                    ymax = Math.max(ymax, p.y[i] - y);
-                    sa += p.a[i];
-                    sl += p.light[i];
-                    ssh += p.shadow[i];
-                    st += p.age[i] / p.life[i];
-                }
-                if (c > 0) com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke t{} {}: n {} r {} y {} ({}..{}) a {} light {} shadow {} t {} | capY {} cr {} rm {} cam {} {} {} at {} {} {}",
-                        age, pass == 0 ? "stem" : "rings", c, (int) (sr / c), (int) (sy / c), (int) ymin, (int) ymax, String.format("%.2f", sa / c),
-                        String.format("%.2f", sl / c), String.format("%.2f", ssh / c), String.format("%.2f", st / c), (int) (cy - y), (int) cr, (int) rm,
-                        (int) cam.x, (int) cam.y, (int) cam.z, (int) x, (int) y, (int) z);
-            }
-        }
+        if (age >= LIFE && cloud != null) cloud.finish();
         return age < LIFE;
     }
-
-    private int stemTry, stemOk;
 
     private static void play(Minecraft mc, SoundEvent ev, float vol) {
         mc.getSoundManager().play(new SimpleSoundInstance(ev.getLocation(), SoundSource.BLOCKS, vol, 1f,

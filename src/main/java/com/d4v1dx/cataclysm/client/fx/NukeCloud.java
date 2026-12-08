@@ -1,0 +1,239 @@
+package com.d4v1dx.cataclysm.client.fx;
+
+import com.d4v1dx.cataclysm.client.FxSettings;
+import com.d4v1dx.cataclysm.client.smoke.SmokeSystem;
+import com.d4v1dx.cataclysm.client.smoke.SmokeVolume;
+import com.d4v1dx.cataclysm.util.Noise;
+
+/**
+ * The nuclear cloud as a true volume, ray-marched by the smoke shader with sun self-shadowing: a soft billowing
+ * toroidal cap (white and sunlit on top, darker and glowing orange-red underneath while it is still hot), a dusty
+ * stem drawn up out of a skirt at the ground, three white condensation rings riding under the cap, and the base
+ * surge rolling out across the land in a separate flat volume. The density field is authored from the same timeline
+ * the particle effect follows and refilled every tick on the smoke worker thread.
+ */
+final class NukeCloud {
+    private static final int[] CELL_BUDGET = {60_000, 110_000, 170_000, 240_000};
+
+    private final NukeEffect fx;
+    private final double x, y, z;
+    private final float S, fb;
+    private final int life;
+    private volatile boolean done;
+    final SmokeVolume cloud, surge;
+
+    private NukeCloud(NukeEffect fx, int life) {
+        this.fx = fx;
+        this.x = fx.x;
+        this.y = fx.y;
+        this.z = fx.z;
+        this.S = fx.S;
+        this.fb = fx.fb;
+        this.life = life;
+        int q = Math.max(0, Math.min(3, FxSettings.quality));
+
+        // ---- the mushroom: sized for the cloud at its widest and highest
+        float maxCr = fx.capRAt(life);
+        float halfW = maxCr * 1.62f;
+        float height = (float) (fx.capYAt(life) - y) + maxCr * 0.44f * 1.25f;
+        float h = (float) Math.cbrt((2.0 * halfW) * (2.0 * halfW) * height / CELL_BUDGET[q]);
+        h = Math.max(1f, h);
+        halfW += 2 * h;
+        height += 3 * h;
+        int nx = (int) Math.ceil(2 * halfW / h), ny = (int) Math.ceil(height / h);
+        cloud = new SmokeVolume(x - nx * h * 0.5, y - 2 * h, z - nx * h * 0.5, nx, ny, nx, h, 0.78f, 0.68f, 0.58f);
+        cloud.noiseScale = Math.min(1f, 4f / h) * 0.35f;
+        cloud.generator = new SmokeVolume.Generator() {
+            @Override
+            public void fill(byte[] out, SmokeVolume v, int age) {
+                fillCloud(out, v, age);
+            }
+
+            @Override
+            public boolean done() {
+                return done || cloud.age() > life + 60;
+            }
+        };
+
+        // ---- the base surge: wide and flat
+        float sW = fx.R * 0.9f * 1.15f + 12 * S, sH = 16 * S + 18;
+        float sh = (float) Math.cbrt((2.0 * sW) * (2.0 * sW) * sH / (CELL_BUDGET[q] * 0.4));
+        sh = Math.max(1f, sh);
+        sW += 2 * sh;
+        int sx = (int) Math.ceil(2 * sW / sh), sy = Math.max(4, (int) Math.ceil(sH / sh) + 2);
+        surge = new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.64f, 0.57f, 0.5f);
+        surge.noiseScale = Math.min(1f, 4f / sh) * 0.4f;
+        surge.generator = new SmokeVolume.Generator() {
+            @Override
+            public void fill(byte[] out, SmokeVolume v, int age) {
+                fillSurge(out, v, age);
+            }
+
+            @Override
+            public boolean done() {
+                return done || surge.age() > life + 60;
+            }
+        };
+    }
+
+    /** Starts the volumetric cloud if volumetric smoke is on; null otherwise (the caller falls back to particles). */
+    static NukeCloud start(NukeEffect fx, int life) {
+        if (!FxSettings.volumetric) return null;
+        try {
+            NukeCloud c = new NukeCloud(fx, life);
+            SmokeSystem.INSTANCE.addProcedural(c.surge);
+            SmokeSystem.INSTANCE.addProcedural(c.cloud);
+            return c;
+        } catch (Throwable t) {
+            com.d4v1dx.cataclysm.CataclysmMod.LOGGER.error("CATACLYSM nuclear cloud volume failed", t);
+            return null;
+        }
+    }
+
+    void finish() {
+        done = true;
+    }
+
+    /** True while the volumes are actually being drawn. */
+    boolean active() {
+        return FxSettings.volumetric && SmokeSystem.INSTANCE.has(cloud);
+    }
+
+    private static float smooth(float e0, float e1, float v) {
+        float t = Math.max(0f, Math.min(1f, (v - e0) / (e1 - e0)));
+        return t * t * (3f - 2f * t);
+    }
+
+    private static void put(byte[] out, int i, float d, float white, float glow) {
+        int k = i * 4;
+        out[k] = (byte) Math.min(255, (int) (Math.sqrt(Math.min(d, 4f) * 0.25f) * 255f + 0.5f));
+        out[k + 1] = 0;
+        out[k + 2] = (byte) Math.min(255, (int) (Math.max(0f, white) * 255f));
+        out[k + 3] = (byte) Math.min(255, (int) (Math.max(0f, glow) * 255f));
+    }
+
+    private void fillCloud(byte[] out, SmokeVolume v, int age) {
+        java.util.Arrays.fill(out, (byte) 0);
+        float t = age;
+        if (t < 8) return;
+        float cyRel = (float) (fx.capYAt(t) - y);
+        float cr = fx.capRAt(t), rm = cr * 0.44f;
+        float fadeIn = smooth(8f, 40f, t), fadeOut = 1f - smooth(life * 0.68f, life, t);
+        float glowT = (float) Math.pow(Math.max(0f, 1f - t / 650f), 1.3);
+        float whiteTop = 0.3f + 0.6f * smooth(40f, 360f, t);
+        float stemOn = smooth(14f, 60f, t);
+        float top = cyRel - rm * 0.4f;
+        float ringIn = smooth(50f, 100f, t), ringOut = 1f - smooth(700f, 980f, t);
+        float capReach = cr + rm * 1.6f;
+        float fs = 1f / (rm * 0.5f), fss = 1f / (fb * 0.33f);
+        float scroll = t * 0.004f;
+        float stemMaxR = fb * 1.8f;
+        float h = v.h;
+        int nx = v.nx, ny = v.ny, nz = v.nz;
+        for (int iz = 0; iz < nz; iz++) {
+            float wz = (float) (v.oz + (iz + 0.5) * h - z);
+            for (int ix = 0; ix < nx; ix++) {
+                float wx = (float) (v.ox + (ix + 0.5) * h - x);
+                float rho = (float) Math.sqrt(wx * wx + wz * wz);
+                if (rho > capReach && rho > stemMaxR) continue;
+                for (int iy = 0; iy < ny; iy++) {
+                    float hy = (float) (v.oy + (iy + 0.5) * h - y);
+                    float dTot = 0f, wSum = 0f, glow = 0f;
+
+                    // cap: a torus with its middle filled, lumpy
+                    float dvy = hy - cyRel;
+                    float qt = (float) Math.sqrt((rho - cr) * (rho - cr) + (dvy / 0.72f) * (dvy / 0.72f)) / rm;
+                    float ex = rho / (cr + 0.55f * rm), ey = (dvy - 0.12f * rm) / (0.82f * rm);
+                    float qe = (float) Math.sqrt(ex * ex + ey * ey);
+                    float q0 = Math.min(qt, qe);
+                    if (q0 < 1.45f) {
+                        float n = Noise.fbm3(wx * fs, dvy * fs * 0.85f - scroll, wz * fs, 3, 7101);
+                        float q = q0 + (n - 0.5f) * 0.85f;
+                        float d = 0.15f * smooth(1.0f, 0.5f, q) * fadeIn;
+                        if (d > 0f) {
+                            // condensation-white on top, dirtier and darker underneath
+                            float wcap = whiteTop * (0.25f + 0.75f * smooth(-0.7f * rm, 0.6f * rm, dvy));
+                            dTot += d;
+                            wSum += d * wcap;
+                            glow = Math.max(glow, glowT * smooth(0.95f, 0.2f, q) * (0.6f + 0.4f * smooth(0.5f * rm, -0.6f * rm, dvy)));
+                        }
+                    }
+
+                    // stem, from a wide dust skirt at the ground up into the cap
+                    if (stemOn > 0f && hy > -h && hy < top + rm * 0.35f && rho < stemMaxR) {
+                        float frac = Math.max(0f, Math.min(1f, hy / Math.max(1f, top)));
+                        float sr = fb * (0.3f + 0.22f * frac) + (frac < 0.22f ? (1f - frac / 0.22f) * (1f - frac / 0.22f) * fb * 1.3f : 0f);
+                        if (rho < sr * 1.7f) {
+                            float ns = Noise.fbm3(wx * fss, hy * fss * 0.6f - t * 0.03f, wz * fss, 2, 7202);
+                            float qs = rho / sr + (ns - 0.5f) * 0.9f;
+                            float d = 0.09f * smooth(1.0f, 0.3f, qs) * stemOn * (hy <= top ? 1f : smooth(top + rm * 0.35f, top, hy));
+                            if (d > 0f) {
+                                dTot += d;
+                                wSum += d * (0.08f + 0.35f * frac);
+                                if (hy < fb) glow = Math.max(glow, glowT * 0.55f * smooth(fb, 0f, hy) * smooth(1f, 0.3f, qs));
+                            }
+                        }
+                    }
+
+                    // three condensation rings riding under the cap
+                    if (ringIn > 0f && ringOut > 0f) {
+                        float rr = Math.max(h * 1.15f, rm * 0.14f);
+                        for (int k = 0; k < 3; k++) {
+                            float hk = cyRel - rm * (0.95f + 0.6f * k);
+                            if (hk < fb) continue;
+                            float dy = (hy - hk) / 0.45f;
+                            if (Math.abs(dy) > rr * 2.5f) continue;
+                            float rk = cr * (1.2f - 0.2f * k);
+                            float dr = rho - rk;
+                            float qq = (dr * dr + dy * dy) / (rr * rr);
+                            if (qq > 6f) continue;
+                            float nr = Noise.value3(wx * fs * 2f, hy * fs * 2f, wz * fs * 2f, 7303 + k);
+                            float d = 0.2f * (float) Math.exp(-qq) * (0.5f + nr) * ringIn * ringOut;
+                            dTot += d;
+                            wSum += d;
+                        }
+                    }
+
+                    if (dTot <= 1e-4f) continue;
+                    float white = wSum / dTot;
+                    put(out, ix + nx * (iy + ny * iz), dTot * fadeOut, white, glow);
+                }
+            }
+        }
+    }
+
+    private void fillSurge(byte[] out, SmokeVolume v, int age) {
+        java.util.Arrays.fill(out, (byte) 0);
+        float t = age;
+        if (t < 4) return;
+        float R = fx.R;
+        float rs = R * 0.9f * (float) (1 - Math.exp(-t / 85.0));
+        float fade = smooth(4f, 24f, t) * (1f - smooth(life * 0.35f, life * 0.95f, t));
+        if (fade <= 0f) return;
+        float band = 0.12f * rs + 6f * S;
+        float fq = 1f / (8f * S);
+        float h = v.h;
+        int nx = v.nx, ny = v.ny, nz = v.nz;
+        for (int iz = 0; iz < nz; iz++) {
+            float wz = (float) (v.oz + (iz + 0.5) * h - z);
+            for (int ix = 0; ix < nx; ix++) {
+                float wx = (float) (v.ox + (ix + 0.5) * h - x);
+                float rho = (float) Math.sqrt(wx * wx + wz * wz);
+                if (rho > rs + band * 2.2f) continue;
+                float dr = (rho - rs * 0.93f) / band;
+                float front = (float) Math.exp(-dr * dr);
+                float inner = rho < rs ? 0.4f * smooth(0.15f * rs, 0.85f * rs, rho) : 0f;
+                float prof = Math.max(front, inner);
+                if (prof < 0.02f) continue;
+                float hgt = S * (4f + 7f * front) + 3f;
+                for (int iy = 0; iy < ny; iy++) {
+                    float hy = (float) (v.oy + (iy + 0.5) * h - y);
+                    if (hy > hgt * 1.5f) break;
+                    float n = Noise.fbm3(wx * fq, hy * fq * 1.6f - t * 0.01f, wz * fq, 2, 7404);
+                    float d = 0.1f * prof * (0.35f + 1.3f * n) * smooth(hgt * 1.4f, hgt * 0.3f, hy) * fade;
+                    if (d > 1e-4f) put(out, ix + nx * (iy + ny * iz), d, 0.1f, 0f);
+                }
+            }
+        }
+    }
+}

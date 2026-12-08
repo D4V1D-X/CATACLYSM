@@ -49,6 +49,20 @@ public final class SmokeVolume {
     boolean aNewest;
     int uploads;
 
+    /**
+     * A procedural volume (the nuclear cloud) is not simulated: its owner fills the RGBA cells every tick on the
+     * worker thread. Channels then mean density, unused, whiteness (0 = smoke colour, 1 = condensation white), glow.
+     */
+    public interface Generator {
+        void fill(byte[] out, SmokeVolume v, int age);
+
+        boolean done();
+    }
+
+    public Generator generator;
+    /** detail noise frequency multiplier for the shader (lower = bigger billows) */
+    public float noiseScale = 1f;
+
     private record Injection(float cx, float cy, float cz, float radius, float massPerTick, int ticks, float heat, long seed) {
     }
 
@@ -229,6 +243,16 @@ public final class SmokeVolume {
     /** One game tick. */
     public void step() {
         age++;
+        if (generator != null) {
+            generator.fill(back, this, age);
+            synchronized (this) {
+                byte[] t = front;
+                front = back;
+                back = t;
+                frontReady = true;
+            }
+            return;
+        }
         float dt = 0.05f / SUB;
         applyInjections();
         turbulence(0.05f);
@@ -467,7 +491,12 @@ public final class SmokeVolume {
     }
 
     public boolean finished() {
+        if (generator != null) return generator.done();
         return injections.isEmpty() && age > 40 && (fade >= 1f || totalMass < 0.5f / (h * h * h));
+    }
+
+    public int age() {
+        return age;
     }
 
     public boolean injecting() {

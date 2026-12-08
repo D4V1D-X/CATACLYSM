@@ -226,6 +226,22 @@
             "values": [
                 0.0
             ]
+        },
+        {
+            "name": "Procedural",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "NoiseScale",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
         }
     ]
 }
