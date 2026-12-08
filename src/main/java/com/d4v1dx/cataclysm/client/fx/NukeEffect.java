@@ -243,7 +243,7 @@ public final class NukeEffect implements FxEffect {
                 double sr = fb * (0.24 + 0.1 * frac) + skirt;
                 double a = r.f() * Math.PI * 2, d = Math.sqrt(r.f()) * sr;
                 float up = rise * 1.3f + 0.07f * S;
-                int k = p.spawn(Particles.SMOKE, x + Math.cos(a) * d, hgt, z + Math.sin(a) * d,
+                int k = p.spawn(Particles.DUST, x + Math.cos(a) * d, hgt, z + Math.sin(a) * d,
                         (float) -Math.cos(a) * 0.04f * S, up, (float) -Math.sin(a) * 0.04f * S, 500 + r.f() * 400,
                         fb * 0.7f, fb * 1.05f, FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
                 if (k >= 0) {
@@ -253,6 +253,7 @@ public final class NukeEffect implements FxEffect {
                     p.color(k, Math.min(1f, lr * sh), Math.min(1f, lg * sh), Math.min(1f, lb * sh), 0.88f);
                     p.drag[k] = 0.02f;
                     p.buoy[k] = 0.0006f;
+                    p.grav[k] = 0f;
                     sky(p, k);
                 }
             }
@@ -306,7 +307,7 @@ public final class NukeEffect implements FxEffect {
                 double dx = p.x[i] - x, dz = p.z[i] - z;
                 if (dx * dx + dz * dz < (fb * 0.6) * (fb * 0.6) && p.y[i] > y + 25 && p.y[i] < top) {
                     cnt++;
-                    if (sample < 0) sample = i;
+                    if (sample < 0 || (p.kind[i] == Particles.DUST && p.kind[sample] != Particles.DUST)) sample = i;
                 }
             }
             String info = sample < 0 ? "none" : String.format("kind %d pos %.1f %.1f %.1f v %.3f %.3f %.3f a %.2f light %.2f shadow %.2f age %.0f/%.0f size %.1f",
