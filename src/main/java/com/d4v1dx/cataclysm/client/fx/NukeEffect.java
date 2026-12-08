@@ -341,6 +341,30 @@ public final class NukeEffect implements FxEffect {
             for (int i = 0; i < p.n; i++) kinds[p.kind[i]]++;
             com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke t{} pool {}/{} stem {}/{} kinds {} dist {}", age, p.n, p.limit(),
                     stemOk, stemTry, java.util.Arrays.toString(kinds), (int) dist);
+            float stemS = fb * 0.7f;
+            for (int pass = 0; pass < 2; pass++) {
+                int c = 0;
+                double sx = 0, sy = 0, sr = 0, sa = 0, sl = 0, ssh = 0, st = 0, ymin = 1e9, ymax = -1e9;
+                for (int i = 0; i < p.n; i++) {
+                    boolean match = pass == 0 ? (p.kind[i] == Particles.DUST && Math.abs(p.s0[i] - stemS) < 0.01f)
+                            : (p.kind[i] == Particles.STEAM && (p.flags[i] & Particles.F_NOSHADOW) != 0 && p.life[i] >= 100);
+                    if (!match) continue;
+                    c++;
+                    double dx = p.x[i] - x, dz = p.z[i] - z;
+                    sr += Math.sqrt(dx * dx + dz * dz);
+                    sy += p.y[i] - y;
+                    ymin = Math.min(ymin, p.y[i] - y);
+                    ymax = Math.max(ymax, p.y[i] - y);
+                    sa += p.a[i];
+                    sl += p.light[i];
+                    ssh += p.shadow[i];
+                    st += p.age[i] / p.life[i];
+                }
+                if (c > 0) com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke t{} {}: n {} r {} y {} ({}..{}) a {} light {} shadow {} t {} | capY {} cr {} rm {} cam {} {} {} at {} {} {}",
+                        age, pass == 0 ? "stem" : "rings", c, (int) (sr / c), (int) (sy / c), (int) ymin, (int) ymax, String.format("%.2f", sa / c),
+                        String.format("%.2f", sl / c), String.format("%.2f", ssh / c), String.format("%.2f", st / c), (int) (cy - y), (int) cr, (int) rm,
+                        (int) cam.x, (int) cam.y, (int) cam.z, (int) x, (int) y, (int) z);
+            }
         }
         return age < LIFE;
     }
