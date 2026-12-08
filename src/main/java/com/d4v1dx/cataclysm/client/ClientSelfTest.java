@@ -36,7 +36,7 @@ public final class ClientSelfTest {
     public static void onSmokeScreen() {
         if (!SelfTest.ENABLED || done || screenShots) return;
         screenShots = true;
-        for (int off : new int[]{30, 60}) SHOTS.add(new Shot(ticks + off, String.format("smokescreen_t%03d.png", off)));
+        for (int off : new int[]{40, 100}) SHOTS.add(new Shot(ticks + off, String.format("smokescreen_t%03d.png", off)));
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
     }
 
