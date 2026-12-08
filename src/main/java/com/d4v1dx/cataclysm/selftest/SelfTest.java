@@ -48,6 +48,8 @@ public final class SelfTest {
             new Shot(860, -22, 1, 24, 16f, false, 1), // 27 grouped TNT merge into one blast
             new Shot(1080, 22, 0, 22, 16f, false, 2), // designated strike
             new Shot(1300, 25, 1, -25, 2f, false),  // small charge in a sealed obsidian bunker with one doorway (smoke test)
+            new Shot(1520, -14, 0, -27, 10f, false, 3), // cruise missile from a launcher, fired with a redstone block
+            new Shot(1760, -230, 0, 30, 40f, false, 4), // nuclear missile, far from the test site
     };
     private static boolean prepared5, prepared6;
 
@@ -187,9 +189,44 @@ public final class SelfTest {
         return Vec3.atCenterOf(origin.offset(s.dx, s.dy, s.dz));
     }
 
+    private static BlockPos launcherPos(Shot s) {
+        return origin.offset(s.kind == 4 ? 12 : 9, 0, s.kind == 4 ? -31 : -26);
+    }
+
+    /** Places a Missile Launcher, loads it and sets its target through the same code the GUI uses. */
+    private static void prepareLauncher(ServerLevel l, Shot s) {
+        BlockPos lp = launcherPos(s);
+        l.setBlock(lp.east(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        l.setBlock(lp, com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER.get().defaultBlockState(), Block.UPDATE_ALL);
+        if (l.getBlockEntity(lp) instanceof com.d4v1dx.cataclysm.block.MissileLauncherBlockEntity be) {
+            be.items.setItem(0, new net.minecraft.world.item.ItemStack(s.kind == 4
+                    ? com.d4v1dx.cataclysm.registry.ModItems.NUCLEAR_MISSILE.get() : com.d4v1dx.cataclysm.registry.ModItems.MISSILE.get()));
+            BlockPos tp = origin.offset(s.dx, s.dy, s.dz);
+            net.minecraft.network.chat.Component err = be.setTarget(tp.getX(), tp.getZ());
+            log("launcher {} loaded, target {} {}", lp, tp, err == null ? "accepted" : err.getString());
+        }
+    }
+
     private static void lookAt(ServerPlayer sp, Shot s) {
+        if (s.kind == 3) {
+            BlockPos lp = launcherPos(s);
+            look(sp, Vec3.atCenterOf(lp).add(-10, 7, 16), Vec3.atCenterOf(lp).add(-8, 6, 0));
+            return;
+        }
+        if (s.kind == 4) {
+            look(sp, Vec3.atCenterOf(origin).add(-30, 40, 60), shotPos(s).add(0, 50, 0));
+            return;
+        }
         Vec3 target = shotPos(s);
         Vec3 eye = target.add(-4, 4 + s.power * 0.65, 10 + s.power * 1.9);
+        double dx = target.x - eye.x, dy = target.y - eye.y, dz = target.z - eye.z;
+        double horiz = Math.sqrt(dx * dx + dz * dz);
+        float yaw = (float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90f;
+        float pitch = (float) (-(Mth.atan2(dy, horiz) * (180.0 / Math.PI)));
+        sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, yaw, pitch);
+    }
+
+    private static void look(ServerPlayer sp, Vec3 eye, Vec3 target) {
         double dx = target.x - eye.x, dy = target.y - eye.y, dz = target.z - eye.z;
         double horiz = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90f;
@@ -229,7 +266,13 @@ public final class SelfTest {
                 com.d4v1dx.cataclysm.strike.StrikeManager.scheduleInternal(l, origin.offset(s.dx, s.dy - 1, s.dz), s.power, 100, owner);
                 log("strike scheduled");
             }
+            if ((s.kind == 3 || s.kind == 4) && t == s.at - 6) prepareLauncher(l, s);
             if (t >= s.at) {
+                if (s.kind == 3 || s.kind == 4) {
+                    BlockPos lp = launcherPos(s);
+                    l.setBlock(lp.east(), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+                    log("redstone applied to launcher at {} (kind {})", lp, s.kind);
+                }
                 if (s.kind == 0) {
                     Vec3 p = shotPos(s);
                     log("detonating shot {} power {} at {}", nextShot, s.power, p);
@@ -239,7 +282,7 @@ public final class SelfTest {
             }
         }
         // bunker smoke test views: from inside the room, then outside in front of the doorway
-        int bunker = SHOTS[SHOTS.length - 1].at;
+        int bunker = SHOTS[SHOTS.length - 3].at;
         if (!dedicated && t == bunker + 55) for (ServerPlayer p : l.players()) {
             BlockPos o = origin;
             p.teleportTo(level, o.getX() + 22.6, o.getY() + 1.0, o.getZ() - 27.4, -32f, -12f);
@@ -248,7 +291,7 @@ public final class SelfTest {
             BlockPos o = origin;
             p.teleportTo(level, o.getX() + 26.5, o.getY() + 1.5, o.getZ() - 12.0, 165f, -4f);
         }
-        if (t == SHOTS[SHOTS.length - 1].at + 260) verify(l);
+        if (t == SHOTS[SHOTS.length - 1].at + 900) verify(l);
     }
 
     public static void onExplosion(ServerLevel l, Vec3 c, float power, int destroyedCount, CraterSolver.Result r) {

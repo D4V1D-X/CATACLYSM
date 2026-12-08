@@ -48,6 +48,10 @@ public final class FxEngine {
     public final Shockwaves waves = new Shockwaves();
     public final LightSources lights = new LightSources();
     public final List<ExplosionEffect> effects = new ArrayList<>();
+    public final List<FxEffect> extras = new ArrayList<>();
+    /** raised while a nuclear cloud is up: more particles, drawn much further away */
+    public static int budgetBoost;
+    public static float viewBoost;
 
     private final BufferBuilder particleBuffer = new BufferBuilder(1 << 20);
     private final BufferBuilder solidBuffer = new BufferBuilder(1 << 19);
@@ -70,6 +74,9 @@ public final class FxEngine {
         waves.clear();
         lights.clear();
         effects.clear();
+        extras.clear();
+        budgetBoost = 0;
+        viewBoost = 0f;
         com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.clear();
         ScreenEffects.reset();
     }
@@ -95,6 +102,12 @@ public final class FxEngine {
         }
         if (effects.size() > 64) effects.remove(0);
         com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.onExplosion(pkt);
+    }
+
+    public void onNuke(com.d4v1dx.cataclysm.network.NukeFxPacket pkt) {
+        if (Minecraft.getInstance().level == null) return;
+        extras.add(new NukeEffect(pkt));
+        if (extras.size() > 6) extras.remove(0);
     }
 
     public void onEnvironment(EnvFxPacket pkt) {
@@ -154,6 +167,26 @@ public final class FxEngine {
             }
             if (!alive) it.remove();
         }
+        int boost = 0;
+        float view = 0f;
+        Iterator<FxEffect> xit = extras.iterator();
+        while (xit.hasNext()) {
+            FxEffect e = xit.next();
+            boolean alive;
+            try {
+                alive = e.tick(level);
+            } catch (Throwable t) {
+                CataclysmMod.LOGGER.error("CATACLYSM effect failed", t);
+                alive = false;
+            }
+            if (!alive) xit.remove();
+            else {
+                boost += e.particleBudget();
+                view = Math.max(view, e.viewDistance());
+            }
+        }
+        budgetBoost = Math.min(20000, boost);
+        viewBoost = view;
         float hit = waves.tick(cam.x, cam.y, cam.z);
         if (hit > 0f) ScreenEffects.onShockArrival(hit);
         particles.tick(level, cam.x, cam.y, cam.z, time, waves);
@@ -213,7 +246,7 @@ public final class FxEngine {
         Vec3 cp = camera.getPosition();
         float partial = event.getPartialTick();
         Minecraft mc = Minecraft.getInstance();
-        float maxDist = Math.max(64f, FxSettings.simDistance * 2.5f);
+        float maxDist = Math.max(Math.max(64f, FxSettings.simDistance * 2.5f), viewBoost);
         beginWorldSpace(event.getPoseStack());
         try {
             if (debris.n > 0) {
@@ -261,6 +294,8 @@ public final class FxEngine {
         float partial = event.getPartialTick();
         lights.clear();
         for (ExplosionEffect e : effects) e.contributeLight(lights, partial);
+        for (FxEffect e : extras) e.contributeLight(lights, partial);
+        com.d4v1dx.cataclysm.client.missile.MissileClient.contributeLights(lights, partial);
         try {
             com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.render(event);
         } catch (Throwable t) {
@@ -274,7 +309,7 @@ public final class FxEngine {
         Vector3f right = new Vector3f(1f, 0f, 0f).rotate(camera.rotation());
         Vector3f up = new Vector3f(0f, 1f, 0f).rotate(camera.rotation());
         Vector3f fwd = camera.getLookVector();
-        float maxDist = Math.max(64f, FxSettings.simDistance * 2.5f);
+        float maxDist = Math.max(Math.max(64f, FxSettings.simDistance * 2.5f), viewBoost);
         beginWorldSpace(event.getPoseStack());
         try {
             particleBuffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);

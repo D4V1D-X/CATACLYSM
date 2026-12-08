@@ -106,26 +106,38 @@ public final class SmokeSystem {
         }
     }
 
+    /** A cloud from something other than an explosion (rocket exhaust, fires...): queued like explosion clouds. */
+    public void emit(double x, double y, double z, float power, float blocksOfSmoke, float[] color, float heat, int ticks) {
+        if (!FxSettings.volumetric) return;
+        long seed = Double.doubleToLongBits(x * 13 + z * 7 + y);
+        synchronized (pending) {
+            pending.add(() -> spawnCloud(x, y, z, power, blocksOfSmoke * FxSettings.smokeDensity, color, heat, ticks, seed, 1f));
+        }
+    }
+
     private void spawn(ExplosionFxPacket pkt) {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) return;
         float p = Math.max(0.5f, pkt.power);
         boolean water = (pkt.flags & ExplosionFxPacket.FLAG_WATER) != 0;
         boolean burning = (pkt.flags & ExplosionFxPacket.FLAG_BURNING) != 0;
         float blocksOfSmoke = 50f * (float) Math.pow(p, 1.45) * FxSettings.smokeDensity * (water ? 0.6f : 1f);
+        spawnCloud(pkt.x, pkt.y, pkt.z, p, blocksOfSmoke, smokeColor(pkt.dustColor, water, burning), water ? 0.6f : 2.0f,
+                Math.min(30, 8 + (int) p), pkt.seed * 0x9E3779B97F4A7C15L, 1f);
+    }
+
+    private void spawnCloud(double px, double py, double pz, float p, float blocksOfSmoke, float[] col, float heat, int ticks, long seed, float pushMul) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return;
         float srcRadius = Math.max(1.2f, p * 0.45f);
-        int ticks = Math.min(30, 8 + (int) p);
-        long seed = pkt.seed * 0x9E3779B97F4A7C15L;
 
         // the pressure wave also shoves smoke that is already hanging around
         for (SmokeVolume v : volumes) {
-            if (pkt.x > v.ox - p * 3 && pkt.x < v.maxX() + p * 3 && pkt.y > v.oy - p * 3 && pkt.y < v.maxY() + p * 3
-                    && pkt.z > v.oz - p * 3 && pkt.z < v.maxZ() + p * 3) v.blastPush(pkt.x, pkt.y, pkt.z, p * 2.6f, 5f + p * 0.8f);
+            if (px > v.ox - p * 3 && px < v.maxX() + p * 3 && py > v.oy - p * 3 && py < v.maxY() + p * 3
+                    && pz > v.oz - p * 3 && pz < v.maxZ() + p * 3) v.blastPush(px, py, pz, p * 2.6f, (5f + p * 0.8f) * pushMul);
         }
         // a blast inside an existing cloud feeds that cloud (chain reactions share one smoke)
         for (SmokeVolume v : volumes) {
-            if (v.contains(pkt.x, pkt.y, pkt.z, Math.max(4.0, p * 2.0))) {
-                v.inject(pkt.x, pkt.y, pkt.z, srcRadius, blocksOfSmoke, ticks, 2.0f, seed);
+            if (v.contains(px, py, pz, Math.max(4.0, p * 2.0))) {
+                v.inject(px, py, pz, srcRadius, blocksOfSmoke, ticks, heat, seed);
                 return;
             }
         }
@@ -138,13 +150,12 @@ public final class SmokeSystem {
         while (cells(ext, down + up, h) > budget && h < 2f) h *= 2f;
         int nx = Math.max(8, (int) Math.ceil(2f * ext / h)), nz = nx, ny = Math.max(8, (int) Math.ceil((down + up) / h));
         if ((long) nx * ny * nz > budget * 2L) return;
-        double ox = Math.floor((pkt.x - ext) / h) * h, oy = Math.floor((pkt.y - down) / h) * h, oz = Math.floor((pkt.z - ext) / h) * h;
-        float[] col = smokeColor(pkt.dustColor, water, burning);
+        double ox = Math.floor((px - ext) / h) * h, oy = Math.floor((py - down) / h) * h, oz = Math.floor((pz - ext) / h) * h;
         SmokeVolume v = new SmokeVolume(ox, oy, oz, nx, ny, nz, h, col[0], col[1], col[2]);
         long t0 = System.nanoTime();
         v.scanAll(level);
-        v.inject(pkt.x, pkt.y, pkt.z, srcRadius, blocksOfSmoke, ticks, water ? 0.6f : 2.0f, seed);
-        v.blastPush(pkt.x, pkt.y, pkt.z, p * 2.2f, 6f + p);
+        v.inject(px, py, pz, srcRadius, blocksOfSmoke, ticks, heat, seed);
+        v.blastPush(px, py, pz, p * 2.2f, (6f + p) * pushMul);
         while (volumes.size() >= MAX_VOLUMES) remove(volumes.get(0));
         volumes.add(v);
         if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED) {

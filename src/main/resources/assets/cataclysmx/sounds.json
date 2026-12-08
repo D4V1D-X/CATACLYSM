@@ -585,5 +585,53 @@
         "attenuation_distance": 10
       }
     ]
+  },
+  "missile.launch": {
+    "subtitle": "subtitles.cataclysmx.missile_launch",
+    "sounds": [
+      {
+        "name": "cataclysmx:missile/launch1",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "missile.flight": {
+    "subtitle": "subtitles.cataclysmx.missile_flight",
+    "sounds": [
+      {
+        "name": "cataclysmx:missile/flight1",
+        "attenuation_distance": 220,
+        "stream": true
+      }
+    ]
+  },
+  "missile.incoming": {
+    "subtitle": "subtitles.cataclysmx.missile_incoming",
+    "sounds": [
+      {
+        "name": "cataclysmx:missile/incoming1",
+        "attenuation_distance": 200
+      }
+    ]
+  },
+  "nuke.blast": {
+    "subtitle": "subtitles.cataclysmx.nuke",
+    "sounds": [
+      {
+        "name": "cataclysmx:nuke/blast1",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.rumble": {
+    "subtitle": "subtitles.cataclysmx.nuke",
+    "sounds": [
+      {
+        "name": "cataclysmx:nuke/blast1",
+        "stream": true,
+        "volume": 0.5,
+        "pitch": 0.8
+      }
+    ]
   }
 }

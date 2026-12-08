@@ -40,6 +40,11 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> GUN_AIM = reg("gun.aim");
     public static final RegistryObject<SoundEvent> GUN_INSPECT = reg("gun.inspect");
     public static final RegistryObject<SoundEvent> GUN_MELEE = reg("gun.melee");
+    public static final RegistryObject<SoundEvent> MISSILE_LAUNCH = reg("missile.launch");
+    public static final RegistryObject<SoundEvent> MISSILE_FLIGHT = reg("missile.flight");
+    public static final RegistryObject<SoundEvent> MISSILE_INCOMING = reg("missile.incoming");
+    public static final RegistryObject<SoundEvent> NUKE_BLAST = reg("nuke.blast");
+    public static final RegistryObject<SoundEvent> NUKE_RUMBLE = reg("nuke.rumble");
     public static final RegistryObject<SoundEvent> BODYCAM_BEEP = reg("bodycam.beep");
     public static final RegistryObject<SoundEvent> STEP_CONCRETE = reg("footstep.concrete");
     public static final RegistryObject<SoundEvent> STEP_GENERIC = reg("footstep.generic");

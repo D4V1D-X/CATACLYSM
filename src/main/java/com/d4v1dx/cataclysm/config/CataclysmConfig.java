@@ -109,6 +109,12 @@ public final class CataclysmConfig {
         public final IntValue strikeCountdownSeconds;
         public final IntValue strikeMaxActive;
         public final IntValue strikeRange;
+        public final IntValue missileMaxRange;
+        public final DoubleValue missilePower;
+        public final BooleanValue nukesEnabled;
+        public final DoubleValue nukePower;
+        public final IntValue nukeBlastRadius;
+        public final BooleanValue nukeBlastWave;
 
         Common(ForgeConfigSpec.Builder b) {
             b.comment("World destruction. These settings are used by the server (or by your single-player world).").push("destruction");
@@ -153,6 +159,12 @@ public final class CataclysmConfig {
             b.pop();
 
             b.push("entities");
+            missileMaxRange = b.comment("Furthest a Missile Launcher can send a missile (blocks).").defineInRange("missileMaxRange", 1500, 32, 30000);
+            missilePower = b.comment("Explosion power of a conventional missile (TNT = 4).").defineInRange("missilePower", 10.0, 1.0, 60.0);
+            nukesEnabled = b.comment("Allow nuclear missiles to detonate (if false they explode like a conventional missile).").define("nukesEnabled", true);
+            nukePower = b.comment("Power of the nuclear fireball's central explosion (the crater).").defineInRange("nukePower", 40.0, 8.0, 120.0);
+            nukeBlastRadius = b.comment("Radius of the nuclear blast wave that shatters glass, strips trees, flattens wood and sets fires (blocks).").defineInRange("nukeBlastRadius", 110, 16, 400);
+            nukeBlastWave = b.comment("Run the nuclear blast wave over the surroundings (block changes + damage).").define("nukeBlastWave", true);
             blastShove = b.comment("Loose blocks around the crater that survive the blast are torn free and thrown by it as falling blocks (physics), landing somewhere else.").define("blastShove", true);
             blastShoveMax = b.comment("Most blocks one explosion can throw (scaled by power).").defineInRange("blastShoveMax", 40, 0, 400);
             bonusKnockback = b.comment("Extra knockback added on top of vanilla explosion knockback (0 = vanilla).").defineInRange("bonusKnockback", 0.6, 0.0, 5.0);

@@ -24,6 +24,7 @@ public final class ClientBootstrap {
         modBus.addListener(VanillaSuppression::registerProviders);
         modBus.addListener(ClientBootstrap::onKeys);
         modBus.addListener(ClientBootstrap::onSetup);
+        modBus.addListener(ClientBootstrap::onRenderers);
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new CataclysmConfigScreen(parent)));
         MinecraftForge.EVENT_BUS.register(ClientEvents.class);
@@ -41,5 +42,12 @@ public final class ClientBootstrap {
     private static void onSetup(FMLClientSetupEvent event) {
         FxAtlas.startGeneration();
         FxSettings.refresh();
+        event.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(
+                com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER_MENU.get(), com.d4v1dx.cataclysm.client.missile.MissileLauncherScreen::new));
+    }
+
+    private static void onRenderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE.get(), com.d4v1dx.cataclysm.client.missile.MissileRenderer::new);
+        event.registerBlockEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER_BE.get(), com.d4v1dx.cataclysm.client.missile.LauncherRenderer::new);
     }
 }

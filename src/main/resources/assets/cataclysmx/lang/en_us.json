@@ -33,5 +33,13 @@
   "key.cataclysmx.fire_mode": "Switch fire mode",
   "key.cataclysmx.inspect": "Inspect weapon",
   "key.cataclysmx.melee": "Weapon melee",
-  "itemGroup.cataclysmx": "CATACLYSM"
+  "itemGroup.cataclysmx": "CATACLYSM",
+  "block.cataclysmx.missile_launcher": "Missile Launcher",
+  "item.cataclysmx.missile": "Cruise Missile",
+  "item.cataclysmx.nuclear_missile": "Nuclear Missile",
+  "entity.cataclysmx.missile": "Missile",
+  "subtitles.cataclysmx.missile_launch": "Missile launches",
+  "subtitles.cataclysmx.missile_flight": "Rocket engine roars",
+  "subtitles.cataclysmx.missile_incoming": "Missile incoming",
+  "subtitles.cataclysmx.nuke": "Nuclear detonation"
 }

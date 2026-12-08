@@ -16,7 +16,7 @@ import java.util.List;
  */
 public final class ClientSelfTest {
     private static final int[] OFFSETS = {1, 4, 9, 18, 35, 70, 140};
-    private static final int EXPECTED = 8;
+    private static final int EXPECTED = 10;
 
     private record Shot(long tick, String name) {
     }
@@ -35,6 +35,10 @@ public final class ClientSelfTest {
         explosions++;
         lastExplosionTick = ticks;
         if (explosions == 8) smokeCenter = new double[]{pkt.x, pkt.y, pkt.z, ticks};
+        if (explosions == 10) {
+            for (int off : new int[]{200, 320, 480, 640}) SHOTS.add(new Shot(ticks + off, String.format("nuke_t%03d.png", off)));
+            SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+        }
         if (explosions == 1 || explosions == 5) {
             SHOTS.add(new Shot(ticks + 36, String.format("blast%d_vol_t036.png", explosions)));
             SHOTS.add(new Shot(ticks + 100, String.format("blast%d_vol_t100.png", explosions)));
@@ -43,6 +47,17 @@ public final class ClientSelfTest {
         for (int off : OFFSETS) SHOTS.add(new Shot(ticks + off, String.format("blast%d_t%03d.png", explosions, off)));
         CataclysmMod.LOGGER.info("[cataclysmx selftest] client received explosion {} power {} with {} debris entries",
                 explosions, pkt.power, pkt.count);
+    }
+
+    public static void onMissile(int kind) {
+        if (!SelfTest.ENABLED || done) return;
+        String k = kind == 1 ? "nuclear" : "missile";
+        SHOTS.add(new Shot(ticks + 20, k + "_ignition.png"));
+        SHOTS.add(new Shot(ticks + 52, k + "_liftoff.png"));
+        SHOTS.add(new Shot(ticks + 80, k + "_climb.png"));
+        SHOTS.add(new Shot(ticks + 120, k + "_flight.png"));
+        SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+        CataclysmMod.LOGGER.info("[cataclysmx selftest] missile kind {} seen on the client", kind);
     }
 
     public static void onStrike() {

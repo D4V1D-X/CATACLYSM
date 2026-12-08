@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "cataclysmx:block/missile_launcher"
+    },
+    "powered=true": {
+      "model": "cataclysmx:block/missile_launcher"
+    }
+  }
+}

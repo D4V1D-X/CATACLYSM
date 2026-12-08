@@ -23,6 +23,12 @@ public final class ModItems {
 
     public static final RegistryObject<Item> PISTOL = ITEMS.register("pistol",
             () -> new PistolItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MISSILE = ITEMS.register("missile",
+            () -> new com.d4v1dx.cataclysm.item.MissileItem(com.d4v1dx.cataclysm.item.MissileItem.HE, new Item.Properties().stacksTo(4)));
+    public static final RegistryObject<Item> NUCLEAR_MISSILE = ITEMS.register("nuclear_missile",
+            () -> new com.d4v1dx.cataclysm.item.MissileItem(com.d4v1dx.cataclysm.item.MissileItem.NUCLEAR, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> MISSILE_LAUNCHER = ITEMS.register("missile_launcher",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.MISSILE_LAUNCHER.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> PISTOL_AMMO = ITEMS.register("pistol_ammo", () -> new Item(new Item.Properties()));
 
     /** The mod's own creative inventory tab (like TaCZ): weapons, ammunition and explosives in one place. */
@@ -35,6 +41,9 @@ public final class ModItems {
                 out.accept(gun);
                 out.accept(PISTOL_AMMO.get());
                 out.accept(STRIKE_DESIGNATOR.get());
+                out.accept(MISSILE_LAUNCHER.get());
+                out.accept(MISSILE.get());
+                out.accept(NUCLEAR_MISSILE.get());
                 out.accept(Items.TNT);
                 out.accept(Items.TNT_MINECART);
                 out.accept(Items.FLINT_AND_STEEL);

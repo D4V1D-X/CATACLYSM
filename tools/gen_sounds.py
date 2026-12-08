@@ -327,8 +327,73 @@ def gun_handling(kind, seed=1):
     return out
 
 
+def rocket_roar(d, seed=3):
+    # turbulent rocket exhaust: low rumble, mid roar and crackle bursts
+    rng = np.random.default_rng(seed)
+    tt = t(d)
+    rumble = lp(noise(d), 120) * 2.5
+    roar = bp(noise(d), 200, 2500) * 0.9
+    crack = hp(noise(d), 1500) * (rng.random(len(tt)) < 0.004) * 6
+    crack = lp(crack, 6000)
+    mod = 0.75 + 0.25 * lp(noise(d), 8) * 4
+    return (rumble + roar + crack * 0.5) * mod
+
+
+def missile_sound(kind):
+    if kind == 'launch':
+        d = 7.0
+        tt = t(d)
+        x = rocket_roar(d, 5)
+        e = np.clip(tt / 2.2, 0, 1) ** 1.5 * np.exp(-np.clip(tt - 4.0, 0, None) / 1.2)
+        ign = bp(noise(d), 300, 3000) * env(d, 0.01, 0.25) * 0.8  # igniter pop
+        return soft_clip((x * e + ign) * 1.2)
+    if kind == 'flight':
+        d = 4.0
+        x = rocket_roar(d, 9)
+        # loop-friendly: crossfade the ends
+        n = int(0.3 * SR)
+        x[:n] = x[:n] * np.linspace(0, 1, n) + x[-n:] * np.linspace(1, 0, n)
+        return x[:-n]
+    if kind == 'incoming':
+        d = 3.2
+        tt = t(d)
+        f = 2400 - 1500 * (tt / d) ** 1.4
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        whistle = np.sin(ph) * 0.35 + bp(noise(d), 600, 3500) * 0.5
+        return whistle * np.clip(tt / 2.6, 0, 1) ** 2 * (tt < 3.1)
+    raise ValueError(kind)
+
+
+def nuke_blast(src_path):
+    import subprocess as sp, tempfile as tf
+    d = 12.0
+    out = np.zeros(int(d * SR))
+    # the user's huge blast recording, slowed and deepened
+    try:
+        with tf.NamedTemporaryFile(suffix='.raw', delete=False) as tmp:
+            name = tmp.name
+        sp.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src_path, '-f', 's16le', '-ac', '1', '-ar', str(SR), name], check=True)
+        rec = np.fromfile(name, dtype=np.int16).astype(np.float64) / 32768.0
+        os.remove(name)
+        slow = 0.62
+        idx = np.arange(0, len(rec) - 1, slow)
+        rec = np.interp(idx, np.arange(len(rec)), rec)
+        place(out, rec[:len(out)] * 1.0, 0.0)
+    except Exception as ex:
+        print('no recording', ex)
+    tt = t(d)
+    crack = hp(noise(d), 800) * env(d, 0.002, 0.08) * 1.4
+    boom = lp(noise(d), 60) * env(d, 0.03, 2.5) * 6.0
+    roll = lp(noise(d), 180) * env(d, 0.8, 4.5) * 2.2 * (0.7 + 0.3 * np.sin(tt * 1.3))
+    return soft_clip(out * 0.8 + crack + boom + roll, 1.3)
+
+
 if __name__ == '__main__':
     import sys
+    if len(sys.argv) > 1 and sys.argv[1] == 'missile':
+        for k in ['launch', 'flight', 'incoming']: write(f'missile/{k}1', missile_sound(k))
+        write('nuke/blast1', nuke_blast(os.path.join(OUT, 'user', 'blast_huge.ogg')))
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == 'handling':
         for k in ['select', 'draw', 'aim', 'inspect', 'melee']: write(f'gun/{k}1', gun_handling(k))
         sys.exit(0)

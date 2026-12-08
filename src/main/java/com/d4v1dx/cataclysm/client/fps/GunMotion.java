@@ -43,7 +43,8 @@ public final class GunMotion {
     private boolean wasOnGround = true;
     private double lastVy;
     private final Spring kick = new Spring(), rise = new Spring(), roll = new Spring(), yaw = new Spring();
-    private final Spring swayYaw = new Spring(), swayPitch = new Spring(), land = new Spring();
+    private final Spring swayYaw = new Spring(), swayPitch = new Spring(), land = new Spring(), sprintKick = new Spring();
+    private boolean wasSprinting;
     private float swayTargetYaw, swayTargetPitch;
     private final java.util.Random rand = new java.util.Random();
 
@@ -226,6 +227,9 @@ public final class GunMotion {
         aim = approach(aim, aiming ? 1f : 0f, dt / 0.19f);
         boolean sprinting = (p.isSprinting() || com.d4v1dx.cataclysm.client.GunClient.forceSprint) && !aiming;
         sprint = approach(sprint, sprinting ? 1f : 0f, dt / (sprinting ? 0.22f : 0.14f));
+        if (sprinting != wasSprinting) sprintKick.v += sprinting ? -2.2f : 2.6f;
+        wasSprinting = sprinting;
+        sprintKick.step(dt, 140f, 11f, 0f);
         crouch = approach(crouch, p.isCrouching() ? 1f : 0f, dt / 0.15f);
         strafe = approach(strafe, Mth.clamp(p.xxa, -1f, 1f), dt / 0.2f);
 
@@ -284,7 +288,7 @@ public final class GunMotion {
         float walk = Mth.lerp(pt, p.walkDistO, p.walkDist);
         float bob = Mth.clamp(Mth.lerp(pt, p.oBob, p.bob) * 9f, 0f, 1.4f);
         float ph = walk * (float) Math.PI;
-        float bobAmp = bob * hip * (1f + sp * 0.9f);
+        float bobAmp = bob * hip * (1f - sp * 0.65f); // the run cycle below takes over while sprinting
         tx += Mth.sin(ph) * 0.011f * bobAmp;
         ty += -Math.abs(Mth.cos(ph)) * 0.013f * bobAmp;
         rz += Mth.sin(ph) * 2.0f * bobAmp;
@@ -313,13 +317,32 @@ public final class GunMotion {
         ty += land.x * 0.03f;
         rx += land.x * 6f;
 
-        // sprint: lowered and canted inwards
+        // sprint: pistol carried low and canted in, arms pumping with the stride
         tx += -0.02f * sp;
         ty += -0.055f * sp;
         tz += 0.03f * sp;
         rx += -30f * sp;
         ry += 28f * sp;
         rz += 18f * sp;
+        if (sp > 0.01f) {
+            float stride = Mth.sin(ph);                                   // left / right
+            float lift = Math.abs(Mth.sin(ph));                           // between footfalls
+            float plant = (float) Math.pow(Math.abs(Mth.cos(ph)), 6.0);   // the moment a foot lands
+            float pump = Mth.cos(ph * 2f);                                // forward / back, twice a cycle
+            float run = sp * Mth.clamp(bob * 1.2f + 0.25f, 0f, 1.2f);
+            tx += stride * 0.034f * run;
+            ty += (lift * 0.026f - plant * 0.03f) * run;
+            tz += pump * 0.014f * run;
+            rz += stride * 11f * run;
+            ry += stride * 7f * run;
+            rx += (-lift * 5f + plant * 7f) * run;
+            // breathing hard: a faster, deeper heave on top
+            ty += Mth.sin(time * 5.2f) * 0.004f * sp;
+            rx += Mth.sin(time * 5.2f + 0.8f) * 0.9f * sp;
+        }
+        // entering / leaving the sprint: the gun swings down or comes back up with a little overshoot
+        rx += sprintKick.x * 9f;
+        ty += sprintKick.x * 0.02f;
 
         // wall collision: high ready
         float c = easeInOut(collide) * (1f - sp);

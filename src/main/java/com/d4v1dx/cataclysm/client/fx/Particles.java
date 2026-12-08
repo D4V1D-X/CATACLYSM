@@ -53,7 +53,7 @@ public final class Particles {
     private int convN;
 
     public int limit() {
-        return Math.min(MAX, FxSettings.particleLimit);
+        return Math.min(MAX, FxSettings.particleLimit + FxEngine.budgetBoost);
     }
 
     /** Fraction of the budget in use (0..1). */
