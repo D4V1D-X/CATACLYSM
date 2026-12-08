@@ -75,6 +75,7 @@ public final class FxEngine {
         lights.clear();
         effects.clear();
         extras.clear();
+        NukeEffect.restoreVanillaClouds();
         budgetBoost = 0;
         viewBoost = 0f;
         com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.clear();
@@ -95,19 +96,36 @@ public final class FxEngine {
         if (level == null) return;
         VanillaSuppression.register(pkt.x, pkt.y, pkt.z, level.getGameTime());
         Camera cam = mc.gameRenderer.getMainCamera();
+        // a nuke's own ground-zero explosion: the nuclear effect draws the fireball, cloud and smoke itself, so this
+        // one only throws debris and leaves scorch marks (no second fireball, column, soot or smoke volume)
+        boolean nuclear = false;
+        for (FxEffect e : extras) {
+            if (e instanceof NukeEffect n && n.covers(pkt.x, pkt.y, pkt.z)) {
+                nuclear = true;
+                break;
+            }
+        }
         try {
-            effects.add(new ExplosionEffect(this, level, pkt, cam.getPosition(), cam.getLookVector()));
+            particles.mute = nuclear;
+            ExplosionEffect fx = new ExplosionEffect(this, level, pkt, cam.getPosition(), cam.getLookVector());
+            fx.quiet = nuclear;
+            effects.add(fx);
         } catch (Throwable t) {
             CataclysmMod.LOGGER.error("CATACLYSM failed to start explosion effect", t);
+        } finally {
+            particles.mute = false;
         }
         if (effects.size() > 64) effects.remove(0);
-        com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.onExplosion(pkt);
+        if (!nuclear) com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.onExplosion(pkt);
     }
 
     public void onNuke(com.d4v1dx.cataclysm.network.NukeFxPacket pkt) {
         if (Minecraft.getInstance().level == null) return;
         extras.add(new NukeEffect(pkt));
-        if (extras.size() > 6) extras.remove(0);
+        if (extras.size() > 6) {
+            FxEffect old = extras.remove(0);
+            if (old instanceof NukeEffect n) n.discard();
+        }
     }
 
     public void onEnvironment(EnvFxPacket pkt) {
@@ -160,10 +178,13 @@ public final class FxEngine {
             ExplosionEffect e = it.next();
             boolean alive;
             try {
+                particles.mute = e.quiet;
                 alive = e.tick(level);
             } catch (Throwable t) {
                 CataclysmMod.LOGGER.error("CATACLYSM explosion effect failed", t);
                 alive = false;
+            } finally {
+                particles.mute = false;
             }
             if (!alive) it.remove();
         }
@@ -179,7 +200,10 @@ public final class FxEngine {
                 CataclysmMod.LOGGER.error("CATACLYSM effect failed", t);
                 alive = false;
             }
-            if (!alive) xit.remove();
+            if (!alive) {
+                xit.remove();
+                if (e instanceof NukeEffect n) n.discard();
+            }
             else {
                 boost += e.particleBudget();
                 view = Math.max(view, e.viewDistance());

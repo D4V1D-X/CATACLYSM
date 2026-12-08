@@ -311,7 +311,7 @@ public final class ExplosionEffect {
 
         // --- shock ring and condensation shell
         if (FxSettings.shockwaves) {
-            engine.waves.add(x, y, z, power);
+            if (!engine.particles.mute) engine.waves.add(x, y, z, power);
             if (nearGround && y - groundY < power + 1) {
                 int k = p.spawn(Particles.RING, x, groundY + 0.12, z, 0, 0, 0, 16, 1f, Math.min(power * 7.5f, power * 3f + 22f), FxAtlas.RING, 1f);
                 if (k >= 0) p.color(k, dustR * 1.1f, dustG * 1.1f, dustB * 1.1f, 0.6f);
@@ -354,6 +354,7 @@ public final class ExplosionEffect {
         float vis = Math.max(0f, Math.min(1f, (facing + 0.35f) / 1.35f));
         float distF = (float) Math.max(0.0, 1.0 - dist / (power * 24 + 24));
         float flash = vis * distF * distF * Math.min(1.3f, 0.35f + scale * 0.65f) * (water ? 0.3f : 1f) * (enclosed ? 0.6f : 1f);
+        if (engine.particles.mute) return; // a nuke's ground-zero blast: the nuclear effect flashes, shakes and booms on its own clock
         ScreenEffects.addFlash(flash * FxSettings.flash, fire);
         if (dist < power * 3) ScreenEffects.addTrauma(Math.min(1f, scale * 0.6f)); // standing in it: shake now
         FxSounds.explosion(new Vec3(x, y, z), power, dist, water, enclosed, pkt.destroyedTotal, shattered);
@@ -418,6 +419,9 @@ public final class ExplosionEffect {
                 u[0] * speed, u[1] * speed + 0.05f, u[2] * speed, 60 + rand.f() * 90, 0.08f + rand.f() * 0.06f, 0f, FxAtlas.EMBER, 0.35f);
         if (k >= 0) p.heat[k] = 0.6f + rand.f() * 0.4f;
     }
+
+    /** the nuclear effect draws this blast itself: only debris and scorch marks from here */
+    public boolean quiet;
 
     /** Returns false when the effect has completely finished. */
     public boolean tick(ClientLevel level) {

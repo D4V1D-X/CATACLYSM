@@ -47,6 +47,49 @@ public final class NukeEffect implements FxEffect {
         hCap = 128f * S;
     }
 
+    private static int hiding;
+    private static net.minecraft.client.CloudStatus savedClouds;
+    private boolean hidClouds;
+
+    /**
+     * The flat vanilla cloud layer would slice through the mushroom (drawn over it as pale blocks): the blast
+     * clears it while the cloud stands, and the player's setting comes back afterwards.
+     */
+    private void hideVanillaClouds(boolean hide) {
+        var opt = Minecraft.getInstance().options.cloudStatus();
+        if (hide && !hidClouds) {
+            hidClouds = true;
+            if (hiding++ == 0) {
+                savedClouds = opt.get();
+                opt.set(net.minecraft.client.CloudStatus.OFF);
+            }
+        } else if (!hide && hidClouds) {
+            hidClouds = false;
+            if (--hiding == 0) restoreVanillaClouds();
+        }
+    }
+
+    /** Called when the effect is dropped early (or ends): release the cloud layer and the volumes. */
+    void discard() {
+        hideVanillaClouds(false);
+        if (cloud != null) cloud.finish();
+    }
+
+    /** Puts the player's cloud setting back (also when effects are cleared on leaving a world). */
+    static void restoreVanillaClouds() {
+        hiding = 0;
+        if (savedClouds != null) {
+            Minecraft.getInstance().options.cloudStatus().set(savedClouds);
+            savedClouds = null;
+        }
+    }
+
+    /** True for the ordinary explosion the server sets off at ground zero, which this effect replaces. */
+    boolean covers(double px, double py, double pz) {
+        double dx = px - x, dy = py - y, dz = pz - z;
+        return age < 80 && dx * dx + dy * dy + dz * dz < Math.max(64.0, fb * fb);
+    }
+
     double capYAt(float t) {
         return capY(t);
     }
@@ -86,6 +129,7 @@ public final class NukeEffect implements FxEffect {
     public boolean tick(ClientLevel level) {
         age++;
         if (age == 1) {
+            hideVanillaClouds(true);
             cloud = NukeCloud.start(this, LIFE);
             com.d4v1dx.cataclysm.client.ClientSelfTest.onNuke();
             if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED || Boolean.getBoolean("cataclysmx.clientselftest")) {
@@ -213,18 +257,19 @@ public final class NukeEffect implements FxEffect {
                 }
             }
         }
-        // ---- ejecta: dark debris thrown up and out of the crater
-        if (age < 26) {
-            for (int i = 0; i < 12; i++) {
+        // ---- ejecta: earth thrown up and out of the crater in a low, wide spray that falls back
+        if (age < 18) {
+            for (int i = 0; i < 6; i++) {
                 double a = r.f() * Math.PI * 2;
-                float out = (0.5f + r.f() * 1.3f) * S, up = (0.8f + r.f() * 1.6f) * S;
-                int k = p.spawn(Particles.DUST, x + Math.cos(a) * fb * 0.4, y + 1, z + Math.sin(a) * fb * 0.4,
-                        (float) Math.cos(a) * out, up, (float) Math.sin(a) * out, 120 + r.f() * 120, 2.5f * S, 7f * S,
+                float out = (0.7f + r.f() * 1.3f) * S, up = (0.3f + r.f() * 0.6f) * S;
+                int k = p.spawn(Particles.DUST, x + Math.cos(a) * fb * 0.5, y + 1, z + Math.sin(a) * fb * 0.5,
+                        (float) Math.cos(a) * out, up, (float) Math.sin(a) * out, 70 + r.f() * 70, 2.5f * S, 6f * S,
                         FxAtlas.SMOKE + r.nextInt(FxAtlas.SMOKE_COUNT), 0.9f);
                 if (k >= 0) {
-                    p.color(k, 0.28f, 0.23f, 0.19f, 0.9f);
-                    p.grav[k] = 0.025f;
-                    p.drag[k] = 0.02f;
+                    p.color(k, 0.47f, 0.4f, 0.33f, 0.7f);
+                    p.grav[k] = 0.03f;
+                    p.drag[k] = 0.03f;
+                    p.flags[k] |= Particles.F_NOSHADOW;
                     sky(p, k);
                 }
             }
@@ -362,7 +407,10 @@ public final class NukeEffect implements FxEffect {
                 }
             }
         }
-        if (age >= LIFE && cloud != null) cloud.finish();
+        if (age >= LIFE) {
+            if (cloud != null) cloud.finish();
+            hideVanillaClouds(false);
+        }
         return age < LIFE;
     }
 

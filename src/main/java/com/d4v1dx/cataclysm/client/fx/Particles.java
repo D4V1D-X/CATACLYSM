@@ -65,7 +65,11 @@ public final class Particles {
      * Creates a particle and fills sensible per-kind defaults. Returns the index for further tweaking, or -1 when the
      * budget is exhausted. {@code priority} in (0,1]: low priority spawns are refused earlier as the pool fills up.
      */
+    /** While set, spawns are refused (an effect whose visuals are being replaced by something else). */
+    public boolean mute;
+
     public int spawn(byte k, double px, double py, double pz, float pvx, float pvy, float pvz, float lifeTicks, float size0, float size1, int spr, float priority) {
+        if (mute) return -1;
         int lim = limit();
         if (n >= lim || n >= lim * Math.min(1f, 0.55f + priority * 0.45f)) return -1;
         int i = n++;
