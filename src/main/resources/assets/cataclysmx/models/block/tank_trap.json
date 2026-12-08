@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "cataclysmx:block/tank_trap"
+  },
+  "render_type": "minecraft:cutout"
+}

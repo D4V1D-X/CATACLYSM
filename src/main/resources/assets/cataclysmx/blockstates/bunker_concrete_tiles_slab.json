@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "cataclysmx:block/bunker_concrete_tiles_slab"
+    },
+    "type=top": {
+      "model": "cataclysmx:block/bunker_concrete_tiles_slab_top"
+    },
+    "type=double": {
+      "model": "cataclysmx:block/bunker_concrete_tiles"
+    }
+  }
+}

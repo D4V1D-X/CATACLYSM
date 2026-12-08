@@ -43,6 +43,27 @@ public final class ModItems {
     public static final RegistryObject<Item> HAZARD_BLOCK = block("hazard_block", ModBlocks.HAZARD_BLOCK);
     public static final RegistryObject<Item> REINFORCED_CONCRETE = block("reinforced_concrete", ModBlocks.REINFORCED_CONCRETE);
 
+    public static final RegistryObject<Item> SILO_BLAST_DOOR = ITEMS.register("silo_blast_door",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.SILO_BLAST_DOOR.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> ELEVATOR_CALL_PANEL = block("elevator_call_panel", ModBlocks.ELEVATOR_CALL_PANEL);
+    public static final RegistryObject<Item> CARGO_ELEVATOR = ITEMS.register("cargo_elevator",
+            () -> new com.d4v1dx.cataclysm.item.CargoElevatorItem(new Item.Properties().stacksTo(16)));
+
+    /** Bunker building: the silo doors, the elevator and the whole bunker block set. */
+    public static final RegistryObject<CreativeModeTab> BUNKER_TAB = TABS.register("cataclysmx_bunker", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.cataclysmx_bunker"))
+            .icon(() -> new ItemStack(SILO_BLAST_DOOR.get()))
+            .displayItems((params, out) -> {
+                out.accept(SILO_BLAST_DOOR.get());
+                out.accept(SILO_HATCH.get());
+                out.accept(CARGO_ELEVATOR.get());
+                out.accept(ELEVATOR_CALL_PANEL.get());
+                out.accept(REINFORCED_CONCRETE.get());
+                out.accept(HAZARD_BLOCK.get());
+                out.accept(CAUTION_TAPE.get());
+                for (RegistryObject<Item> i : BunkerBlocks.ITEMS) out.accept(i.get());
+            }).build());
+
     private static RegistryObject<Item> block(String id, RegistryObject<net.minecraft.world.level.block.Block> b) {
         return ITEMS.register(id, () -> new net.minecraft.world.item.BlockItem(b.get(), new Item.Properties()));
     }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "cataclysmx:block/server_rack_top",
+    "front": "cataclysmx:block/server_rack_front",
+    "side": "cataclysmx:block/server_rack_side"
+  }
+}

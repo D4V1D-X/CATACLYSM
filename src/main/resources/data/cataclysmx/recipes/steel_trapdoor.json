@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_plate"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:steel_trapdoor",
+    "count": 2
+  }
+}

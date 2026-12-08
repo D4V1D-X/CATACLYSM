@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "cataclysmx:bunker_concrete_stairs",
+    "cataclysmx:bunker_concrete_bricks_stairs",
+    "cataclysmx:military_green_concrete_stairs",
+    "cataclysmx:reinforced_concrete_stairs",
+    "cataclysmx:steel_plate_stairs"
+  ]
+}

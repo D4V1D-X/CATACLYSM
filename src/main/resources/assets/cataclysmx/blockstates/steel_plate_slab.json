@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "cataclysmx:block/steel_plate_slab"
+    },
+    "type=top": {
+      "model": "cataclysmx:block/steel_plate_slab_top"
+    },
+    "type=double": {
+      "model": "cataclysmx:block/steel_plate"
+    }
+  }
+}

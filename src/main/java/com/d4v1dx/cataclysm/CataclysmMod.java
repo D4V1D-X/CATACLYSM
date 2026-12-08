@@ -28,6 +28,7 @@ public final class CataclysmMod {
     public CataclysmMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModSounds.SOUNDS.register(modBus);
+        com.d4v1dx.cataclysm.registry.BunkerBlocks.init();
         com.d4v1dx.cataclysm.registry.ModBlocks.BLOCKS.register(modBus);
         com.d4v1dx.cataclysm.registry.ModBlocks.BLOCK_ENTITIES.register(modBus);
         com.d4v1dx.cataclysm.registry.ModBlocks.MENUS.register(modBus);

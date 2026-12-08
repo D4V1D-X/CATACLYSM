@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BRB",
+    "SSS"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:stone_button"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "cataclysmx:steel_plate"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:control_panel",
+    "count": 1
+  }
+}

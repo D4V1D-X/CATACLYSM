@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TTT",
+    "PRP",
+    "SCS"
+  ],
+  "key": {
+    "T": {
+      "item": "cataclysmx:tread_plate"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "S": {
+      "item": "cataclysmx:steel_plate"
+    },
+    "C": {
+      "item": "minecraft:chain"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:cargo_elevator",
+    "count": 1
+  }
+}

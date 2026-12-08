@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "cataclysmx:block/silo_blast_door_leaf",
+    "side": "cataclysmx:block/silo_blast_door_edge",
+    "bottom": "cataclysmx:block/silo_blast_door_edge",
+    "particle": "cataclysmx:block/silo_blast_door_edge"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "cataclysmx:tread_plate"
+  },
+  "result": "cataclysmx:tread_plate_slab",
+  "count": 2
+}

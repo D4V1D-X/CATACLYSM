@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "cataclysmx:rubber_floor"
+  },
+  "result": "cataclysmx:rubber_floor_slab",
+  "count": 2
+}

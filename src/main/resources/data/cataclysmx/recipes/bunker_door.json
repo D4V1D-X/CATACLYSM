@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SS",
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_plate"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:bunker_door",
+    "count": 3
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "cataclysmx:steel_plate"
+  },
+  "result": "cataclysmx:elevator_rail",
+  "count": 1
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "cataclysmx:bunker_concrete"
+  },
+  "result": "cataclysmx:bunker_concrete_tiles",
+  "count": 1
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "cataclysmx:block/steel_catwalk"
+    },
+    "type=top": {
+      "model": "cataclysmx:block/steel_catwalk_top"
+    },
+    "type=double": {
+      "model": "cataclysmx:block/steel_catwalk_double"
+    }
+  }
+}

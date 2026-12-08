@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "cataclysmx:block/steel_pipes_end",
+    "side": "cataclysmx:block/steel_pipes_side"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "texture": "cataclysmx:block/steel_ladder",
+    "particle": "cataclysmx:block/steel_ladder"
+  },
+  "render_type": "minecraft:cutout"
+}

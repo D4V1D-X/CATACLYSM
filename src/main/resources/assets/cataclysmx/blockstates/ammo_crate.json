@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cataclysmx:block/ammo_crate"
+    },
+    "facing=east": {
+      "model": "cataclysmx:block/ammo_crate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cataclysmx:block/ammo_crate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cataclysmx:block/ammo_crate",
+      "y": 270
+    }
+  }
+}

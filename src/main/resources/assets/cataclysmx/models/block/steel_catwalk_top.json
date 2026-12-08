@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "cataclysmx:block/steel_catwalk",
+    "top": "cataclysmx:block/steel_catwalk",
+    "side": "cataclysmx:block/steel_catwalk"
+  },
+  "render_type": "minecraft:cutout"
+}

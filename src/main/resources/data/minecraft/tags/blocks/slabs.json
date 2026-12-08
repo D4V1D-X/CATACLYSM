@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "cataclysmx:bunker_concrete_slab",
+    "cataclysmx:bunker_concrete_bricks_slab",
+    "cataclysmx:bunker_concrete_tiles_slab",
+    "cataclysmx:military_green_concrete_slab",
+    "cataclysmx:reinforced_concrete_slab",
+    "cataclysmx:steel_plate_slab",
+    "cataclysmx:tread_plate_slab",
+    "cataclysmx:steel_catwalk",
+    "cataclysmx:sandbags_slab",
+    "cataclysmx:rubber_floor_slab"
+  ]
+}

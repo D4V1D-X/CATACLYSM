@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cataclysmx:block/danger_sign"
+    },
+    "facing=east": {
+      "model": "cataclysmx:block/danger_sign",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cataclysmx:block/danger_sign",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cataclysmx:block/danger_sign",
+      "y": 270
+    }
+  }
+}

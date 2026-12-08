@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "cataclysmx:military_green_concrete"
+  },
+  "result": "cataclysmx:military_green_concrete_stairs",
+  "count": 1
+}

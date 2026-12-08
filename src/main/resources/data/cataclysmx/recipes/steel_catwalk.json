@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "cataclysmx:steel_grate"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:steel_catwalk",
+    "count": 6
+  }
+}

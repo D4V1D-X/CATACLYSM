@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "cataclysmx:block/rubber_floor_slab"
+    },
+    "type=top": {
+      "model": "cataclysmx:block/rubber_floor_slab_top"
+    },
+    "type=double": {
+      "model": "cataclysmx:block/rubber_floor"
+    }
+  }
+}

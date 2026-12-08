@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "cataclysmx:steel_plate"
+  },
+  "result": "cataclysmx:ventilation_grille",
+  "count": 1
+}

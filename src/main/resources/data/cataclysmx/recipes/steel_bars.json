@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "cataclysmx:steel_plate"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:steel_bars",
+    "count": 16
+  }
+}

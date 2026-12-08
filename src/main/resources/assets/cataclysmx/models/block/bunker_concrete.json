@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "cataclysmx:block/bunker_concrete"
+  }
+}

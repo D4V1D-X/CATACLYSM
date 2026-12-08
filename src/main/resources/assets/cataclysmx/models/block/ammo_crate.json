@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "cataclysmx:block/ammo_crate_top",
+    "front": "cataclysmx:block/ammo_crate_front",
+    "side": "cataclysmx:block/ammo_crate_side"
+  }
+}

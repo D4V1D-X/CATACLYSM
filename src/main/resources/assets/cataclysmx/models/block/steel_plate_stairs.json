@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "cataclysmx:block/steel_plate",
+    "top": "cataclysmx:block/steel_plate",
+    "side": "cataclysmx:block/steel_plate"
+  }
+}

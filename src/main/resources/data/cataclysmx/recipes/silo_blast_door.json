@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RHR",
+    "HPH",
+    "RHR"
+  ],
+  "key": {
+    "R": {
+      "item": "cataclysmx:reinforced_concrete"
+    },
+    "H": {
+      "item": "cataclysmx:silo_hatch"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:silo_blast_door",
+    "count": 1
+  }
+}

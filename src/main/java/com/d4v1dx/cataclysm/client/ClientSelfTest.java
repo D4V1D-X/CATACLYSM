@@ -30,7 +30,24 @@ public final class ClientSelfTest {
     private ClientSelfTest() {
     }
 
-    private static boolean screenShots;
+    private static boolean screenShots, doorShot, elevatorShot;
+
+    /** A blast door is most of the way open. */
+    public static void onBlastDoor() {
+        if (!SelfTest.ENABLED || done || doorShot) return;
+        doorShot = true;
+        SHOTS.add(new Shot(ticks + 1, "blastdoor_open.png"));
+        SHOTS.add(new Shot(ticks + 30, "blastdoor_open2.png"));
+        SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+    }
+
+    /** An elevator arrived after a long ride. */
+    public static void onElevator() {
+        if (!SelfTest.ENABLED || done || elevatorShot) return;
+        elevatorShot = true;
+        SHOTS.add(new Shot(ticks + 2, "elevator_arrived.png"));
+        SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+    }
 
     /** A smoke-screen cloud started: photograph it as it spreads. */
     public static void onSmokeScreen() {

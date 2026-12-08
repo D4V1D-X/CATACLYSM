@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S",
+    "B",
+    "R"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_plate"
+    },
+    "B": {
+      "item": "minecraft:stone_button"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:elevator_call_panel",
+    "count": 2
+  }
+}

@@ -190,6 +190,78 @@ public final class SelfTest {
     }
 
     /** A small silo around the cluster-missile launcher: concrete walls, a closed hatch on top, caution tape. */
+    /** A 7x7 silo capped by a Silo Blast Door, which must swing open for the nuclear launch. */
+    private static void buildBigSilo(ServerLevel l, BlockPos lp) {
+        net.minecraft.world.level.block.state.BlockState wall = com.d4v1dx.cataclysm.registry.ModBlocks.REINFORCED_CONCRETE.get().defaultBlockState();
+        for (int y = 0; y <= 6; y++) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            if (Math.abs(dx) == 4 || Math.abs(dz) == 4) l.setBlock(lp.offset(dx, y, dz), wall, Block.UPDATE_ALL);
+            else if (y > 0) l.setBlock(lp.offset(dx, y, dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        com.d4v1dx.cataclysm.block.SiloBlastDoorBlock.build(l, lp.above(6), true);
+        log("big silo with blast door built over {}", lp);
+    }
+
+    private static BlockPos showDoor, showShaft, showTopPanel;
+    private static com.d4v1dx.cataclysm.entity.CargoElevatorEntity showCar;
+    private static net.minecraft.world.entity.decoration.ArmorStand showRider;
+    private static int showTop;
+    static boolean doorOk = true, elevatorOk = true;
+
+    /** Blast door on the surface over a shaft, and a cargo elevator shaft beside it carrying an armour stand up. */
+    private static void showcase(ServerLevel l, int phase) {
+        net.minecraft.world.level.block.state.BlockState concrete = com.d4v1dx.cataclysm.registry.BunkerBlocks.BUNKER_CONCRETE.get().defaultBlockState();
+        if (phase == 0) {
+            BlockPos base = origin.offset(-70, 0, 70);
+            int gy = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base.getX(), base.getZ());
+            showTop = gy;
+            // blast door flush with the ground over an open shaft
+            showDoor = new BlockPos(base.getX(), gy - 1, base.getZ());
+            for (int y = -10; y <= 0; y++) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+                BlockPos p = showDoor.offset(dx, y, dz);
+                if (Math.abs(dx) == 4 || Math.abs(dz) == 4) l.setBlock(p, concrete, Block.UPDATE_ALL);
+                else if (y < 0) l.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) l.setBlock(showDoor.offset(dx, -11, dz), concrete, Block.UPDATE_ALL);
+            com.d4v1dx.cataclysm.block.SiloBlastDoorBlock.build(l, showDoor, true);
+            // elevator shaft 12 blocks deep, 3x3, walled
+            showShaft = new BlockPos(base.getX() + 12, gy, base.getZ());
+            int bottom = gy - 12;
+            for (int y = bottom; y < gy; y++) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                BlockPos p = new BlockPos(showShaft.getX() + dx, y, showShaft.getZ() + dz);
+                l.setBlock(p, Math.abs(dx) == 2 || Math.abs(dz) == 2 || y == bottom ? concrete : Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                l.setBlock(new BlockPos(showShaft.getX() + dx, gy - 1, showShaft.getZ() + dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            net.minecraft.world.level.block.state.BlockState panel = com.d4v1dx.cataclysm.registry.ModBlocks.ELEVATOR_CALL_PANEL.get().defaultBlockState()
+                    .setValue(com.d4v1dx.cataclysm.block.bunker.FacingBlock.FACING, net.minecraft.core.Direction.WEST);
+            for (int fy : new int[]{bottom + 1, gy}) {
+                l.setBlock(new BlockPos(showShaft.getX() + 4, fy, showShaft.getZ()), concrete, Block.UPDATE_ALL);
+                l.setBlock(new BlockPos(showShaft.getX() + 3, fy, showShaft.getZ()), panel, Block.UPDATE_ALL);
+            }
+            showTopPanel = new BlockPos(showShaft.getX() + 3, gy, showShaft.getZ());
+            showCar = new com.d4v1dx.cataclysm.entity.CargoElevatorEntity(l, showShaft.getX() + 0.5,
+                    bottom + 1 - com.d4v1dx.cataclysm.entity.CargoElevatorEntity.HEIGHT + 0.02, showShaft.getZ() + 0.5);
+            l.addFreshEntity(showCar);
+            showRider = new net.minecraft.world.entity.decoration.ArmorStand(l, showShaft.getX() + 0.5, bottom + 1.03, showShaft.getZ() + 0.5);
+            l.addFreshEntity(showRider);
+            if (!dedicated) for (ServerPlayer p : l.players())
+                look(p, new Vec3(base.getX() + 6, gy + 9, base.getZ() + 22), new Vec3(base.getX() + 5, gy, base.getZ()));
+            log("showcase: blast door at {}, elevator shaft at {} floors {}", showDoor, showShaft, showCar.floors());
+        } else if (phase == 1) {
+            if (l.getBlockEntity(showDoor) instanceof com.d4v1dx.cataclysm.block.SiloBlastDoorBlockEntity be) be.setOpen(true);
+            boolean called = com.d4v1dx.cataclysm.block.ElevatorCallPanelBlock.call(l, showTopPanel);
+            log("showcase: door opening, elevator called {}", called);
+        } else if (phase == 2) {
+            float prog = l.getBlockEntity(showDoor) instanceof com.d4v1dx.cataclysm.block.SiloBlastDoorBlockEntity be ? be.progress : -1;
+            boolean passable = l.getBlockState(showDoor.offset(1, 0, 1)).getCollisionShape(l, showDoor.offset(1, 0, 1)).isEmpty();
+            double carTop = showCar.getY() + com.d4v1dx.cataclysm.entity.CargoElevatorEntity.HEIGHT;
+            doorOk = prog >= 1f && passable;
+            elevatorOk = Math.abs(carTop - showTop) < 0.1 && showRider.getY() > showTop - 0.3;
+            log("showcase: door progress {} passable {}; elevator top {} (floor {}), rider y {} -> door {} elevator {}",
+                    prog, passable, String.format("%.2f", carTop), showTop, String.format("%.2f", showRider.getY()), doorOk ? "OK" : "FAIL", elevatorOk ? "OK" : "FAIL");
+        }
+    }
+
     private static void buildSilo(ServerLevel l, BlockPos lp) {
         net.minecraft.world.level.block.state.BlockState wall = com.d4v1dx.cataclysm.registry.ModBlocks.REINFORCED_CONCRETE.get().defaultBlockState();
         for (int y = 0; y <= 6; y++) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
@@ -220,6 +292,7 @@ public final class SelfTest {
     private static void prepareLauncher(ServerLevel l, Shot s) {
         BlockPos lp = launcherPos(s);
         if (s.kind == 3) buildSilo(l, lp);
+        if (s.kind == 4) buildBigSilo(l, lp);
         l.setBlock(lp.east(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         l.setBlock(lp, com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER.get().defaultBlockState(), Block.UPDATE_ALL);
         if (l.getBlockEntity(lp) instanceof com.d4v1dx.cataclysm.block.MissileLauncherBlockEntity be) {
@@ -323,7 +396,10 @@ public final class SelfTest {
             com.d4v1dx.cataclysm.missile.Warheads.detonate(l, new Vec3(o.getX() - 39.5, gy, o.getZ() + 40.5), com.d4v1dx.cataclysm.item.MissileItem.SMOKE);
             log("smoke screen warhead at ground {}", gy);
         }
-        if (t == SHOTS[SHOTS.length - 1].at + 1000) verify(l);
+        if (t == SHOTS[SHOTS.length - 1].at + 1000) showcase(l, 0);
+        if (t == SHOTS[SHOTS.length - 1].at + 1040) showcase(l, 1);
+        if (t == SHOTS[SHOTS.length - 1].at + 1200) showcase(l, 2);
+        if (t == SHOTS[SHOTS.length - 1].at + 1260) verify(l);
     }
 
     public static void onExplosion(ServerLevel l, Vec3 c, float power, int destroyedCount, CraterSolver.Result r) {
@@ -360,7 +436,7 @@ public final class SelfTest {
         boolean clusterOk = com.d4v1dx.cataclysm.destruction.TntClustering.lastMerge >= 25 && com.d4v1dx.cataclysm.destruction.TntClustering.lastPower > 12f;
         boolean pass = explosions >= SHOTS.length && destroyed > 150 && cracked > 20 && envBlocks > 5
                 && houseAir > 8 && materialsOk && queued == 0 && clusterOk && com.d4v1dx.cataclysm.strike.StrikeManager.active() == 0
-                && com.d4v1dx.cataclysm.destruction.CraterShaper.totalPlaced > 20;
+                && com.d4v1dx.cataclysm.destruction.CraterShaper.totalPlaced > 20 && doorOk && elevatorOk;
         if (pass) {
             log("CATACLYSM SELFTEST PASS");
             CataclysmMod.LOGGER.info("CATACLYSM SELFTEST PASS");

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "cataclysmx:block/steel_pipes"
+    },
+    "axis=z": {
+      "model": "cataclysmx:block/steel_pipes_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "cataclysmx:block/steel_pipes_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

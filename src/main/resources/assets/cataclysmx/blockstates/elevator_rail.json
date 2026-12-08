@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "cataclysmx:block/elevator_rail"
+    },
+    "axis=z": {
+      "model": "cataclysmx:block/elevator_rail_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "cataclysmx:block/elevator_rail_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

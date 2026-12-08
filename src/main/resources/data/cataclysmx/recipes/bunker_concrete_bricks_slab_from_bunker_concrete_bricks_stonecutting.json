@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "cataclysmx:bunker_concrete_bricks"
+  },
+  "result": "cataclysmx:bunker_concrete_bricks_slab",
+  "count": 2
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "cataclysmx:block/bunker_concrete_bricks",
+    "top": "cataclysmx:block/bunker_concrete_bricks",
+    "side": "cataclysmx:block/bunker_concrete_bricks"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "cataclysmx:block/rubber_floor",
+    "top": "cataclysmx:block/rubber_floor",
+    "side": "cataclysmx:block/rubber_floor"
+  }
+}

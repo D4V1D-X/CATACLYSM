@@ -119,9 +119,12 @@ public class MissileLauncherBlockEntity extends BlockEntity implements MenuProvi
         MissileEntity m = new MissileEntity(sl, start, new Vec3(targetX + 0.5, ty, targetZ + 0.5), mi.kind);
         com.d4v1dx.cataclysm.missile.MissileManager.launch(sl, m);
         // blast doors over the silo swing open for the launch and close again afterwards
-        if (SiloHatchBlock.setShaft(sl, worldPosition, true) > 0) {
+        if (SiloHatchBlock.setShaft(sl, worldPosition, true) + SiloBlastDoorBlock.setShaft(sl, worldPosition, true) > 0) {
             BlockPos pad = worldPosition;
-            com.d4v1dx.cataclysm.destruction.ServerTasks.schedule(sl, MissileEntity.IGNITION + 140, l -> SiloHatchBlock.setShaft(l, pad, false));
+            com.d4v1dx.cataclysm.destruction.ServerTasks.schedule(sl, MissileEntity.IGNITION + 140, l -> {
+                SiloHatchBlock.setShaft(l, pad, false);
+                SiloBlastDoorBlock.setShaft(l, pad, false);
+            });
         }
         st.shrink(1);
         changed();

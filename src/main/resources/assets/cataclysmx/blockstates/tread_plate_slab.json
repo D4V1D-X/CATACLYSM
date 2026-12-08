@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "cataclysmx:block/tread_plate_slab"
+    },
+    "type=top": {
+      "model": "cataclysmx:block/tread_plate_slab_top"
+    },
+    "type=double": {
+      "model": "cataclysmx:block/tread_plate"
+    }
+  }
+}

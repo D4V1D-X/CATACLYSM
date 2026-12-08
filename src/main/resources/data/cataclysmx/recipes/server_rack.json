@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SRS",
+    "SRS",
+    "SRS"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:server_rack",
+    "count": 1
+  }
+}

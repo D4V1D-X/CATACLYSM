@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "cataclysmx:blast_glass"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:blast_glass_pane",
+    "count": 16
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "cataclysmx:block/elevator_rail_end",
+    "side": "cataclysmx:block/elevator_rail_side"
+  }
+}

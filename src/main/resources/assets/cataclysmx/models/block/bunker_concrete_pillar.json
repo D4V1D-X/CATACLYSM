@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "cataclysmx:block/bunker_concrete_pillar_end",
+    "side": "cataclysmx:block/bunker_concrete_pillar_side"
+  }
+}

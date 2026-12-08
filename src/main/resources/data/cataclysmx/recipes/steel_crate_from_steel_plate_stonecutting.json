@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "cataclysmx:steel_plate"
+  },
+  "result": "cataclysmx:steel_crate",
+  "count": 1
+}
