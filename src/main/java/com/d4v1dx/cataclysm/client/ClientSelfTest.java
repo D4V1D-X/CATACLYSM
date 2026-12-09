@@ -107,6 +107,7 @@ public final class ClientSelfTest {
 
     private static double[] gz;
     private static float bobForce = -1f;
+    private static net.minecraft.world.level.GameType prevMode;
 
     /** Render-tick start: pin the walking bob for the view-bob check. */
     public static void beforeFrame() {
@@ -124,8 +125,10 @@ public final class ClientSelfTest {
                 var sp = srv.getPlayerList().getPlayers().get(0);
                 var l = srv.overworld();
                 double px = gz[0] + gz[3] * 0.7, pz = gz[2];
-                double py = gz[1] + 1;
-                sp.teleportTo(l, px, py, pz, 90f, -6f);
+                double py = gz[1] + 14;
+                prevMode = sp.gameMode.getGameModeForPlayer();
+                sp.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                sp.teleportTo(l, px, py, pz, 90f, -4f);
                 CataclysmMod.LOGGER.info("[cataclysmx selftest] bob check from {} {} {} (ground zero {} {} {}, R {})", px, py, pz, gz[0], gz[1], gz[2], gz[3]);
             });
         }
@@ -134,7 +137,11 @@ public final class ClientSelfTest {
         if (n == 500 && mc.screen instanceof FreezeScreen) mc.setScreen(null);
         bobForce = n >= 466 && n < 480 ? 0f : n >= 480 && n < 500 ? 0.1f : -1f;
         com.d4v1dx.cataclysm.client.smoke.SmokeSystem.legacyRay = n >= 488 && n < 500;
-        if (n == 500) mc.options.bobView().set(false);
+        if (n == 500) {
+            mc.options.bobView().set(false);
+            var srv = mc.getSingleplayerServer();
+            if (srv != null && prevMode != null) srv.execute(() -> srv.getPlayerList().getPlayers().get(0).setGameMode(prevMode));
+        }
     }
 
     public static void tick() {
