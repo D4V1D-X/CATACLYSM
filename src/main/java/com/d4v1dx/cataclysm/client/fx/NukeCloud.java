@@ -391,13 +391,15 @@ final class NukeCloud {
                 float inner = rho < rs ? 0.3f * smooth(0.08f * rs, 0.8f * rs, rho) : 0f;
                 float prof = Math.max(front, inner);
                 if (prof < 0.03f) continue;
-                float hgt = S * (5f + 9f * front) + 3f;
+                // separate heaps of dust: each mound gets its own height from a coarse 2D noise
+                float heap = Noise.fbm3(wx * fq * 0.45f, 3.7f, wz * fq * 0.45f, 2, 8405);
+                float hgt = (S * (5f + 9f * front) + 3f) * (0.35f + 1.3f * heap * heap);
                 for (int iy = 0; iy < ny; iy++) {
                     float hy = (float) (v.oy + (iy + 0.5) * h - y);
                     if (hy > hgt * 1.5f) break;
                     // cauliflower mounds: lumps that round off upwards
                     float n = Noise.fbm3(wx * fq, hy * fq * 1.3f - t * 0.008f, wz * fq, 3, 8404);
-                    float mound = smooth(0.46f, 0.6f, n + 0.45f * (1f - hy / Math.max(1f, hgt)));
+                    float mound = smooth(0.5f, 0.62f, n + 0.5f * (1f - hy / Math.max(1f, hgt)));
                     float d = 0.26f * prof * mound * smooth(hgt * 1.4f, hgt * 0.15f, hy) * fade;
                     if (d > 1e-4f) put(out, ix + nx * (iy + ny * iz), d, 0f, 0f);
                 }
