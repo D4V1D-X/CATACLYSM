@@ -233,7 +233,7 @@ public final class MapBuilder {
             if (Math.abs(nat - h) < 1) continue;
             for (int y = h; y <= Math.max(nat, h) + 24; y++) set(dx, y, dz, air);
             for (int y = h - 1; y >= h - 40; y--) {
-                if (y < nat - 3 && get(dx, y, dz).isSolidRender(level, new BlockPos(X + dx, y, Z + dz))) break;
+                if (y < h - 3 && y < nat - 3 && get(dx, y, dz).isSolidRender(level, new BlockPos(X + dx, y, Z + dz))) break;
                 set(dx, y, dz, y == h - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : y > h - 4 ? Blocks.DIRT.defaultBlockState() : Blocks.STONE.defaultBlockState());
             }
         }
