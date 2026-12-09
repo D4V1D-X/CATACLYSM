@@ -89,11 +89,21 @@ public final class MapTour {
                     BlockPos lever = new BlockPos(X + 11, L, Z + 50);
                     var st = l.getBlockState(lever);
                     if (st.getBlock() instanceof LeverBlock lb) lb.pull(st, l, lever);
-                    CataclysmMod.LOGGER.info("[cataclysmx map] tour: lever {}", l.getBlockState(lever));
+                    CataclysmMod.LOGGER.info("[cataclysmx map] tour: lever {}, launcher {}", l.getBlockState(lever), l.getBlockState(lever.east()));
+                    if (l.getBlockEntity(lever.east()) instanceof com.d4v1dx.cataclysm.block.MissileLauncherBlockEntity be)
+                        CataclysmMod.LOGGER.info("[cataclysmx map] tour: launcher target {} {} {}, missile {}", be.hasTarget, be.targetX, be.targetZ, be.missile());
+                    BlockPos big = new BlockPos(X + 18, L - 11, Z + 34);
+                    if (l.getBlockEntity(big) instanceof com.d4v1dx.cataclysm.block.MissileLauncherBlockEntity be)
+                        CataclysmMod.LOGGER.info("[cataclysmx map] tour: silo A launcher target {}, missile {}, lever {}", be.hasTarget, be.missile(), l.getBlockState(big.west()));
                 }
             });
         }
         int at = i == SHOTS.length - 1 ? 70 : 180;
+        if (i == SHOTS.length - 1 && phase == 40) srv.execute(() -> {
+            ServerLevel l = srv.overworld();
+            CataclysmMod.LOGGER.info("[cataclysmx map] tour: after launch hatch {}, missiles {}", l.getBlockState(new BlockPos(X + 12, Y - 1, Z + 50)),
+                    l.getEntitiesOfClass(com.d4v1dx.cataclysm.entity.MissileEntity.class, new AABB(X - 100, L - 20, Z - 100, X + 100, Y + 300, Z + 200)).size());
+        });
         if (phase == at) {
             try {
                 Screenshot.grab(mc.gameDirectory, String.format("map_%02d.png", i), mc.getMainRenderTarget(), msg -> {
