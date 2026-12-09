@@ -93,6 +93,19 @@ public final class NukeEffect implements FxEffect {
         return age < 80 && dx * dx + dy * dy + dz * dz < Math.max(64.0, fb * fb);
     }
 
+    /**
+     * True if a small explosion at this point is swallowed by this nuke: inside its fireball, or inside the dust surge
+     * while it is rolling out. Its own smoke and debris would only show as black blots in the nuclear dust.
+     */
+    boolean engulfs(double px, double py, double pz) {
+        if (age > LIFE * 0.7) return false;
+        double dx = px - x, dz = pz - z, h = Math.sqrt(dx * dx + dz * dz);
+        float t = Math.max(age, 1);
+        double surge = tactical ? R * 0.95 * (1 - Math.exp(-t / 46.0)) : R * 1.1 * (1 - Math.exp(-t / 32.0));
+        double reach = Math.max(fb * 2.5, surge * 1.15 + 6 * S);
+        return h < reach && py - y < Math.max(40, fb * 4);
+    }
+
     double capYAt(float t) {
         return capY(t);
     }

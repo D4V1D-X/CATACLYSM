@@ -214,10 +214,9 @@ public class StrikeControlScreen extends AbstractContainerScreen<StrikeControlMe
         // the selected launchers' impacts, as the server will compute them
         List<Integer> sel = selectedReady();
         if (st().hasTarget && !sel.isEmpty()) {
-            int smallest = Integer.MAX_VALUE;
-            for (int i : sel) smallest = Math.min(smallest, MissileItem.blastRadius(es.get(i).kind()));
-            int[][] aim = sel.size() == 1 ? new int[][]{{st().targetX, st().targetZ}}
-                    : StrikeControlBlockEntity.salvoPattern(st().targetX, st().targetZ, sel.size(), StrikeControlBlockEntity.salvoSpacing(smallest));
+            int[] kinds = new int[sel.size()];
+            for (int k = 0; k < kinds.length; k++) kinds[k] = es.get(sel.get(k)).kind();
+            int[][] aim = StrikeControlBlockEntity.aimPoints(st().targetX, st().targetZ, kinds);
             for (int k = 0; k < sel.size(); k++) {
                 Entry e = es.get(sel.get(k));
                 double ax = map.screenX(ox, aim[k][0] + 0.5), az = map.screenZ(oy, aim[k][1] + 0.5);

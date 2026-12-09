@@ -149,6 +149,45 @@ public class StrikeControlBlockEntity extends BlockEntity implements MenuProvide
         return out;
     }
 
+    /**
+     * Impact points for a salvo, in the order of {@code kinds}. Missiles of one sort share the target and the ring
+     * around it; when nukes and conventional missiles are mixed, the nukes take the middle and the conventional ones
+     * land on a ring just outside the biggest nuclear blast instead of disappearing inside it.
+     */
+    public static int[][] aimPoints(int tx, int tz, int[] kinds) {
+        int n = kinds.length;
+        int[][] out = new int[n][];
+        if (n == 1) {
+            out[0] = new int[]{tx, tz};
+            return out;
+        }
+        List<Integer> nukes = new ArrayList<>(), others = new ArrayList<>();
+        int minAll = Integer.MAX_VALUE, minNuke = Integer.MAX_VALUE, maxNuke = 0;
+        for (int i = 0; i < n; i++) {
+            int r = MissileItem.blastRadius(kinds[i]);
+            minAll = Math.min(minAll, r);
+            if (MissileItem.nuclear(kinds[i])) {
+                nukes.add(i);
+                minNuke = Math.min(minNuke, r);
+                maxNuke = Math.max(maxNuke, r);
+            } else others.add(i);
+        }
+        if (nukes.isEmpty() || others.isEmpty()) {
+            int[][] p = salvoPattern(tx, tz, n, salvoSpacing(minAll));
+            System.arraycopy(p, 0, out, 0, n);
+            return out;
+        }
+        int sp = salvoSpacing(minNuke);
+        int[][] np = salvoPattern(tx, tz, nukes.size(), sp);
+        for (int k = 0; k < nukes.size(); k++) out[nukes.get(k)] = np[k];
+        int ring = (int) (maxNuke * 1.15) + 8 + (nukes.size() > 1 ? sp * (nukes.size() > 7 ? 2 : 1) : 0);
+        for (int k = 0; k < others.size(); k++) {
+            double a = k * Math.PI * 2 / others.size() + Math.PI / 4;
+            out[others.get(k)] = new int[]{tx + (int) Math.round(Math.cos(a) * ring), tz + (int) Math.round(Math.sin(a) * ring)};
+        }
+        return out;
+    }
+
     /** Spacing between salvo impacts: a bit less than the blast radius of the smallest warhead in it. */
     public static int salvoSpacing(int smallestBlast) {
         return Math.max(8, Math.min(60, (int) (smallestBlast * 0.75)));
@@ -159,7 +198,8 @@ public class StrikeControlBlockEntity extends BlockEntity implements MenuProvide
         if (!(level instanceof ServerLevel sl)) return Component.empty();
         if (!hasTarget) return Component.literal("Set a target on the map first").withStyle(ChatFormatting.RED);
         List<MissileLauncherBlockEntity> ready = new ArrayList<>();
-        int noContact = 0, empty = 0, smallest = Integer.MAX_VALUE;
+        List<Integer> kinds = new ArrayList<>();
+        int noContact = 0, empty = 0;
         for (int idx : selection) {
             if (idx < 0 || idx >= links.size()) continue;
             if (!salvo && !ready.isEmpty()) break;
@@ -173,14 +213,14 @@ public class StrikeControlBlockEntity extends BlockEntity implements MenuProvide
                 continue;
             }
             ready.add(be);
-            smallest = Math.min(smallest, MissileItem.blastRadius(mi.kind));
+            kinds.add(mi.kind);
         }
         if (ready.isEmpty()) {
             sl.playSound(null, worldPosition, SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 1f, 0.8f);
             return Component.literal(noContact > 0 ? "No contact with the launcher (its chunk is not loaded)" : empty > 0 ? "No missile loaded" : "Pick a launcher first")
                     .withStyle(ChatFormatting.RED);
         }
-        int[][] aim = ready.size() == 1 ? new int[][]{{targetX, targetZ}} : salvoPattern(targetX, targetZ, ready.size(), salvoSpacing(smallest));
+        int[][] aim = aimPoints(targetX, targetZ, kinds.stream().mapToInt(Integer::intValue).toArray());
         int fired = 0;
         Component lastErr = null;
         for (int i = 0; i < ready.size(); i++) {

@@ -423,6 +423,12 @@ public final class ExplosionEffect {
     /** the nuclear effect draws this blast itself: only debris and scorch marks from here */
     public boolean quiet;
 
+    /** Swallowed by a nuclear dust cloud: no debris either (only the scorch marks). */
+    public void bury() {
+        quiet = true;
+        debrisChance = 0f;
+    }
+
     /** Returns false when the effect has completely finished. */
     public boolean tick(ClientLevel level) {
         age++;

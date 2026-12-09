@@ -98,10 +98,17 @@ public final class FxEngine {
         Camera cam = mc.gameRenderer.getMainCamera();
         // a nuke's own ground-zero explosion: the nuclear effect draws the fireball, cloud and smoke itself, so this
         // one only throws debris and leaves scorch marks (no second fireball, column, soot or smoke volume)
-        boolean nuclear = false;
+        boolean nuclear = false, buried = false;
         for (FxEffect e : extras) {
             if (e instanceof NukeEffect n && n.covers(pkt.x, pkt.y, pkt.z)) {
                 nuclear = true;
+                break;
+            }
+        }
+        // a smaller blast going off inside a nuke's fireball or dust surge (a mixed salvo): the dust swallows it whole
+        if (!nuclear) for (FxEffect e : extras) {
+            if (e instanceof NukeEffect n && n.engulfs(pkt.x, pkt.y, pkt.z)) {
+                nuclear = buried = true;
                 break;
             }
         }
@@ -109,6 +116,7 @@ public final class FxEngine {
             particles.mute = nuclear;
             ExplosionEffect fx = new ExplosionEffect(this, level, pkt, cam.getPosition(), cam.getLookVector());
             fx.quiet = nuclear;
+            if (buried) fx.bury();
             effects.add(fx);
         } catch (Throwable t) {
             CataclysmMod.LOGGER.error("CATACLYSM failed to start explosion effect", t);
