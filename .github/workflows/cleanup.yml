@@ -1,0 +1,26 @@
+name: Repo cleanup
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ .github/workflows/cleanup.yml ]
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Delete the map and SWAT releases, old branches, and move tags onto the rewritten history
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete map -y --cleanup-tag || true
+          gh release delete swat-footage -y --cleanup-tag || true
+          for b in map map-logs swat swat-logs trailer nukefilm; do git push origin --delete "refs/heads/$b" || true; done
+          git push -f origin be840e93658f166e9d771662cfb322f8fa73b0ed:refs/tags/WIP 6f8bfce98279dc91ff054539b55960c2f7ddfd18:refs/tags/nukefilm-footage cfe71630bf98f6c4cbdbd4349359bc1d158f63d6:refs/tags/trailer-footage
+          git ls-remote origin
