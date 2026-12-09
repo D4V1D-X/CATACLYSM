@@ -192,6 +192,17 @@ public final class MapBuilder {
         level.addFreshEntity(s);
     }
 
+    /** Height of the real ground (top solid non-tree block + 1) at a world column. */
+    private static int ground(int x, int z) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
+        while (p.getY() > level.getMinBuildHeight()) {
+            BlockState st = level.getBlockState(p);
+            if (st.isSolidRender(level, p) && !st.is(net.minecraft.tags.BlockTags.LOGS) && !st.is(net.minecraft.tags.BlockTags.LEAVES)) break;
+            p.move(Direction.DOWN);
+        }
+        return p.getY() + 1;
+    }
+
     // ------------------------------------------------------------------ the base
 
     private static void build() {
@@ -200,7 +211,7 @@ public final class MapBuilder {
         // the compound sits at the median ground height of its footprint
         java.util.List<Integer> hs = new java.util.ArrayList<>();
         for (int dx = -20; dx <= 32; dx += 4) for (int dz = -16; dz <= 64; dz += 4)
-            hs.add(level.getHeight(Heightmap.Types.OCEAN_FLOOR, X + dx, Z + dz));
+            hs.add(ground(X + dx, Z + dz));
         java.util.Collections.sort(hs);
         Y = Math.max(level.getSeaLevel() + 2, hs.get(hs.size() / 2));
         L = Y - 24;
@@ -208,6 +219,24 @@ public final class MapBuilder {
                 tread = b(BunkerBlocks.TREAD_PLATE), tiles = b(BunkerBlocks.BUNKER_CONCRETE_TILES), green = b(BunkerBlocks.MILITARY_GREEN_CONCRETE),
                 air = Blocks.AIR.defaultBlockState(), rubber = b(BunkerBlocks.RUBBER_FLOOR), steel = b(BunkerBlocks.STEEL_PLATE);
         log("building at {} {} {} (floor {})", X, Y, Z, L);
+
+        // ---- blend the hills around the compound down/up to its level over a 16-block apron
+        int M = 16;
+        for (int dx = -22 - M; dx <= 34 + M; dx++) for (int dz = -18 - M; dz <= 66 + M; dz++) {
+            int ox = Math.max(Math.max(-22 - dx, dx - 34), 0), oz = Math.max(Math.max(-18 - dz, dz - 66), 0);
+            int d = Math.max(ox, oz);
+            if (d == 0 || d > M) continue;
+            int nat = ground(X + dx, Z + dz);
+            double t = d / (double) M;
+            t = t * t * (3 - 2 * t);
+            int h = (int) Math.round(Y + (nat - Y) * t);
+            if (Math.abs(nat - h) < 1) continue;
+            for (int y = h; y <= Math.max(nat, h) + 24; y++) set(dx, y, dz, air);
+            for (int y = h - 1; y >= h - 40; y--) {
+                if (y < nat - 3 && get(dx, y, dz).isSolidRender(level, new BlockPos(X + dx, y, Z + dz))) break;
+                set(dx, y, dz, y == h - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : y > h - 4 ? Blocks.DIRT.defaultBlockState() : Blocks.STONE.defaultBlockState());
+            }
+        }
 
         // ---- the compound: flattened ground
         for (int dx = -22; dx <= 34; dx++) for (int dz = -18; dz <= 66; dz++) {
