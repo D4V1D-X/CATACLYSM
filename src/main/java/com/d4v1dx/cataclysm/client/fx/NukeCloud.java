@@ -67,7 +67,7 @@ final class NukeCloud {
         sW += 2 * sh;
         int sx = (int) Math.ceil(2 * sW / sh), sy = Math.max(4, (int) Math.ceil(sH / sh) + 2);
         surge = fx.tactical
-                ? new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.8f, 0.64f, 0.5f)
+                ? new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.58f, 0.45f, 0.34f)
                 : new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.5f, 0.42f, 0.34f);
         surge.noiseScale = Math.min(1f, 4f / sh) * 0.4f;
         // ---- the shock dome: a thin white hemisphere racing out at the speed of sound, gone in about a second
@@ -391,15 +391,15 @@ final class NukeCloud {
                 float inner = rho < rs ? 0.3f * smooth(0.08f * rs, 0.8f * rs, rho) : 0f;
                 float prof = Math.max(front, inner);
                 if (prof < 0.03f) continue;
-                float hgt = S * (4f + 7f * front) + 3f;
+                float hgt = S * (5f + 9f * front) + 3f;
                 for (int iy = 0; iy < ny; iy++) {
                     float hy = (float) (v.oy + (iy + 0.5) * h - y);
                     if (hy > hgt * 1.5f) break;
                     // cauliflower mounds: lumps that round off upwards
                     float n = Noise.fbm3(wx * fq, hy * fq * 1.3f - t * 0.008f, wz * fq, 3, 8404);
-                    float mound = smooth(0.42f, 0.62f, n + 0.4f * (1f - hy / Math.max(1f, hgt)));
-                    float d = 0.2f * prof * mound * smooth(hgt * 1.4f, hgt * 0.15f, hy) * fade;
-                    if (d > 1e-4f) put(out, ix + nx * (iy + ny * iz), d, 0.06f, 0f);
+                    float mound = smooth(0.46f, 0.6f, n + 0.45f * (1f - hy / Math.max(1f, hgt)));
+                    float d = 0.26f * prof * mound * smooth(hgt * 1.4f, hgt * 0.15f, hy) * fade;
+                    if (d > 1e-4f) put(out, ix + nx * (iy + ny * iz), d, 0f, 0f);
                 }
             }
         }

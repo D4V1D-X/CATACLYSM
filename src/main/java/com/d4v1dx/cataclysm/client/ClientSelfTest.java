@@ -69,9 +69,7 @@ public final class ClientSelfTest {
         strikeTick = ticks;
         screen.testSelectAll();
         SHOTS.add(new Shot(ticks + 20, "strike_control_gui.png"));
-        SHOTS.add(new Shot(ticks + 46, "launch_site.png"));
-        SHOTS.add(new Shot(ticks + 97, "salvo_liftoff.png"));
-        SHOTS.add(new Shot(ticks + 106, "salvo_climb.png"));
+        SHOTS.add(new Shot(ticks + 42, "launch_site.png"));
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
     }
 
@@ -111,8 +109,19 @@ public final class ClientSelfTest {
                 explosions, pkt.power, pkt.count);
     }
 
+    private static boolean salvoShots;
+
     public static void onMissile(int kind) {
         if (!SelfTest.ENABLED || done) return;
+        if (strikeShots) { // the salvo from the strike control test: film the first launch from the pads
+            if (salvoShots) return;
+            salvoShots = true;
+            SHOTS.add(new Shot(ticks + 30, "salvo_ignition.png"));
+            SHOTS.add(new Shot(ticks + 56, "salvo_liftoff.png"));
+            SHOTS.add(new Shot(ticks + 76, "salvo_climb.png"));
+            SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+            return;
+        }
         String k = kind == 1 ? "nuclear" : "missile";
         SHOTS.add(new Shot(ticks + 20, k + "_ignition.png"));
         SHOTS.add(new Shot(ticks + 52, k + "_liftoff.png"));

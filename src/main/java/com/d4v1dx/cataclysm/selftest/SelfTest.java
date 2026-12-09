@@ -403,8 +403,8 @@ public final class SelfTest {
         if (t == last + 1225) strikeTest(l, 2);
         if (t == last + 1262) strikeTest(l, 3);
         if (t == last + 1270) strikeTest(l, 4);
-        if (t == last + 1340) strikeTest(l, 5);
-        if (t == last + 1850) verify(l);
+        if (t == last + 1375) strikeTest(l, 5);
+        if (t == last + 2300) verify(l);
     }
 
     private static BlockPos site, console, salvoTarget;
@@ -460,7 +460,7 @@ public final class SelfTest {
             ctl.setSalvo(true);
             log("strike: console {} has {} links, small launcher refuses a nuke: {}", console, ctl.links().size(), smallRefusesNuke);
         } else if (phase == 1) {
-            if (!dedicated) for (ServerPlayer p : l.players()) look(p, Vec3.atCenterOf(site).add(5.5, 4.5, 7.5), Vec3.atCenterOf(site).add(-1, 2.5, -8));
+            if (!dedicated) for (ServerPlayer p : l.players()) look(p, Vec3.atCenterOf(site).add(3.5, 3.2, 6.5), Vec3.atCenterOf(site).add(-1, 1.5, -6));
         } else if (phase == 2) {
             if (!dedicated && l.getBlockEntity(console) instanceof com.d4v1dx.cataclysm.block.StrikeControlBlockEntity ctl)
                 for (ServerPlayer p : l.players()) ctl.open(p);
@@ -475,7 +475,7 @@ public final class SelfTest {
             if (!dedicated) for (ServerPlayer p : l.players()) look(p, Vec3.atCenterOf(site).add(14, 6, 10), Vec3.atCenterOf(site).add(-2, 6, -10));
         } else if (phase == 5) {
             if (!dedicated) for (ServerPlayer p : l.players())
-                look(p, Vec3.atCenterOf(salvoTarget).add(120, 30, 150), Vec3.atCenterOf(salvoTarget).add(0, 45, 0));
+                look(p, Vec3.atCenterOf(salvoTarget).add(85, 12, 115), Vec3.atCenterOf(salvoTarget).add(0, 52, 0));
         }
     }
 
