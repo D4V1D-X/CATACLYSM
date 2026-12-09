@@ -107,7 +107,6 @@ public final class ClientSelfTest {
 
     private static double[] gz;
     private static float bobForce = -1f;
-    private static net.minecraft.world.level.GameType prevMode;
 
     /** Render-tick start: pin the walking bob for the view-bob check. */
     public static void beforeFrame() {
@@ -115,32 +114,39 @@ public final class ClientSelfTest {
         if (!SelfTest.ENABLED || bobForce < 0f || mc.player == null) return;
         mc.player.bob = mc.player.oBob = bobForce;
         mc.player.walkDist = mc.player.walkDistO = 0.25f;
+        if (pin != null) {
+            var pl = mc.player;
+            pl.setPos(pin[0], pin[1], pin[2]);
+            pl.xo = pl.xOld = pin[0];
+            pl.yo = pl.yOld = pin[1];
+            pl.zo = pl.zOld = pin[2];
+            pl.setYRot((float) pin[3]);
+            pl.yRotO = (float) pin[3];
+            pl.setXRot((float) pin[4]);
+            pl.xRotO = (float) pin[4];
+            pl.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        }
+    }
+
+    private static double[] pin;
+
+    /** True while the view-bob check holds the effects still. */
+    public static boolean frozen() {
+        return SelfTest.ENABLED && pin != null;
     }
 
     private static void bobCheck(Minecraft mc, long n) {
-        if (n == 440 && gz != null) {
+        if (n == 466 && mc.player != null) {
             mc.options.bobView().set(true);
-            var srv = mc.getSingleplayerServer();
-            if (srv != null) srv.execute(() -> {
-                var sp = srv.getPlayerList().getPlayers().get(0);
-                var l = srv.overworld();
-                double px = gz[0] + gz[3] * 0.7, pz = gz[2];
-                double py = gz[1] + 14;
-                prevMode = sp.gameMode.getGameModeForPlayer();
-                sp.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
-                sp.teleportTo(l, px, py, pz, 90f, -4f);
-                CataclysmMod.LOGGER.info("[cataclysmx selftest] bob check from {} {} {} (ground zero {} {} {}, R {})", px, py, pz, gz[0], gz[1], gz[2], gz[3]);
-            });
+            var pl = mc.player;
+            pin = new double[]{pl.getX(), pl.getY(), pl.getZ(), pl.getYRot(), pl.getXRot()};
+            CataclysmMod.LOGGER.info("[cataclysmx selftest] bob check at {} {} {} (ground zero {})", pin[0], pin[1], pin[2], gz == null ? "?" : gz[0] + " " + gz[1] + " " + gz[2]);
         }
-        // freeze the world (a blank pause screen) so the three frames differ only in the bob / the ray
-        if (n == 466) mc.setScreen(new FreezeScreen());
-        if (n == 500 && mc.screen instanceof FreezeScreen) mc.setScreen(null);
         bobForce = n >= 466 && n < 480 ? 0f : n >= 480 && n < 500 ? 0.1f : -1f;
         com.d4v1dx.cataclysm.client.smoke.SmokeSystem.legacyRay = n >= 488 && n < 500;
         if (n == 500) {
             mc.options.bobView().set(false);
-            var srv = mc.getSingleplayerServer();
-            if (srv != null && prevMode != null) srv.execute(() -> srv.getPlayerList().getPlayers().get(0).setGameMode(prevMode));
+            pin = null;
         }
     }
 
@@ -302,22 +308,6 @@ public final class ClientSelfTest {
                 CataclysmMod.LOGGER.error("[cataclysmx selftest] screenshot failed", t);
             }
             break; // one per frame
-        }
-    }
-
-    /** Invisible screen that pauses the singleplayer game. */
-    private static final class FreezeScreen extends net.minecraft.client.gui.screens.Screen {
-        FreezeScreen() {
-            super(net.minecraft.network.chat.Component.empty());
-        }
-
-        @Override
-        public boolean isPauseScreen() {
-            return true;
-        }
-
-        @Override
-        public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float pt) {
         }
     }
 }

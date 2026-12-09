@@ -46,6 +46,7 @@ public final class ClientEvents {
         ClientSelfTest.tick();
         if (mc.isPaused()) return;
         StrikeHud.tick();
+        if (ClientSelfTest.frozen()) return;
         FxEngine.INSTANCE.tick();
     }
 
