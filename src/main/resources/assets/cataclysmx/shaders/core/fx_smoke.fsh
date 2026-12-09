@@ -9,6 +9,7 @@ uniform sampler2D Sampler0; // scene depth
 uniform sampler3D DensityA; // newest tick
 uniform sampler3D DensityB; // previous tick
 uniform mat4 InvProj;
+uniform mat4 InvViewProj; // inverse of the exact projection * view the world is drawn with (view bobbing included)
 uniform vec2 ScreenSize;
 uniform vec3 BoxMin;
 uniform vec3 BoxSize;
@@ -61,22 +62,28 @@ float dens(vec3 uvw) {
 }
 
 void main() {
-    vec3 rd = normalize(relPos);
+    // the ray through this pixel, rebuilt from the world's own matrices: view bobbing and hurt shake move the eye,
+    // so a ray from the camera origin through relPos would drift against the terrain while walking
+    vec2 suv = gl_FragCoord.xy / ScreenSize;
+    vec2 ndc = suv * 2.0 - 1.0;
+    vec4 pn = InvViewProj * vec4(ndc, -1.0, 1.0);
+    vec4 pf = InvViewProj * vec4(ndc, 1.0, 1.0);
+    vec3 ro = pn.xyz / pn.w;
+    vec3 rd = normalize(pf.xyz / pf.w - ro);
     vec3 inv = 1.0 / rd;
-    vec3 ta = BoxMin * inv;
-    vec3 tb = (BoxMin + BoxSize) * inv;
+    vec3 ta = (BoxMin - ro) * inv;
+    vec3 tb = (BoxMin + BoxSize - ro) * inv;
     vec3 tmn = min(ta, tb), tmx = max(ta, tb);
     float tNear = max(max(tmn.x, tmn.y), tmn.z);
     float tFar = min(min(tmx.x, tmx.y), tmx.z);
     // shade each pixel exactly once: on the far side of the box from inside it, on the near side from outside
-    float here = length(relPos);
+    float here = length(relPos - ro);
     // from inside the volume a screen quad is drawn instead of the box faces: every pixel marches once
     if (Inside < 0.5 && abs(here - tNear) > 0.002 * tNear + 0.02) discard;
 
-    vec2 suv = gl_FragCoord.xy / ScreenSize;
     float z = texture(Sampler0, suv).r;
-    vec4 vp = InvProj * vec4(suv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0);
-    float scene = z >= 1.0 ? 1e6 : length(vp.xyz / vp.w);
+    vec4 ps = InvViewProj * vec4(ndc, z * 2.0 - 1.0, 1.0);
+    float scene = z >= 1.0 ? 1e6 : dot(ps.xyz / ps.w - ro, rd);
 
     float t0 = max(tNear, 0.0);
     float t1 = min(tFar, scene);
@@ -98,7 +105,7 @@ void main() {
 
     for (int s = 0; s < 160; s++) {
         if (s >= steps) break;
-        vec3 pos = rd * t;
+        vec3 pos = ro + rd * t;
         vec3 uvw = (pos - BoxMin) / BoxSize;
         vec4 c = cell(uvw);
         float d = c.r * c.r * 4.0;

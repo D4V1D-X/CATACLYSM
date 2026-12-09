@@ -390,6 +390,8 @@ public final class SmokeSystem {
         mv.pushPose();
         mv.mulPoseMatrix(event.getPoseStack().last().pose());
         RenderSystem.applyModelViewMatrix();
+        // the exact matrices the world is drawn with (projection carries view bobbing / hurt shake)
+        sh.safeGetUniform("InvViewProj").set(new Matrix4f(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix()).invert());
         RenderSystem.setShader(() -> sh);
         RenderSystem.setShaderTexture(0, depth);
         RenderSystem.enableBlend();

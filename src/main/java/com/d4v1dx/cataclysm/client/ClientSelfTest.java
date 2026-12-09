@@ -59,10 +59,14 @@ public final class ClientSelfTest {
     }
 
     /** Called by the nuclear effect on its first tick, so the shots line up with its own clock. */
-    public static void onNuke() {
+    public static void onNuke(double x, double y, double z, float radius) {
         if (!SelfTest.ENABLED || done || nukeShots) return;
         nukeShots = true;
         nukeTick = ticks;
+        gz = new double[]{x, y, z, radius};
+        // view-bob check: the same view with the walking bob off and on; the smoke must move exactly like the terrain
+        SHOTS.add(new Shot(ticks + 476, "bob_off.png"));
+        SHOTS.add(new Shot(ticks + 486, "bob_on.png"));
         for (int off : new int[]{8, 14, 22, 120, 200, 320, 420}) SHOTS.add(new Shot(ticks + off - 1, String.format("nuke_t%03d.png", off)));
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
     }
@@ -100,9 +104,38 @@ public final class ClientSelfTest {
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
     }
 
+    private static double[] gz;
+    private static float bobForce = -1f;
+
+    /** Render-tick start: pin the walking bob for the view-bob check. */
+    public static void beforeFrame() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!SelfTest.ENABLED || bobForce < 0f || mc.player == null) return;
+        mc.player.bob = mc.player.oBob = bobForce;
+        mc.player.walkDist = mc.player.walkDistO = 0.25f;
+    }
+
+    private static void bobCheck(Minecraft mc, long n) {
+        if (n == 440 && gz != null) {
+            mc.options.bobView().set(true);
+            var srv = mc.getSingleplayerServer();
+            if (srv != null) srv.execute(() -> {
+                var sp = srv.getPlayerList().getPlayers().get(0);
+                var l = srv.overworld();
+                double px = gz[0] + gz[3] * 0.7, pz = gz[2];
+                int py = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(px), (int) Math.floor(pz));
+                sp.teleportTo(l, px, py, pz, 90f, -14f);
+                CataclysmMod.LOGGER.info("[cataclysmx selftest] bob check from {} {} {} (ground zero {} {} {}, R {})", px, py, pz, gz[0], gz[1], gz[2], gz[3]);
+            });
+        }
+        if (n >= 440 && n <= 492) BodyCam.forceOff = true;
+        bobForce = n >= 468 && n < 480 ? 0f : n >= 480 && n <= 490 ? 0.1f : -1f;
+    }
+
     public static void tick() {
         if (!SelfTest.ENABLED || done) return;
         ticks++;
+        if (nukeShots) bobCheck(Minecraft.getInstance(), ticks - nukeTick);
         if (ticks % 100 == 0) CataclysmMod.LOGGER.info("[cataclysmx selftest] {}", FxEngine.INSTANCE.stats());
         FxEngine.debugHideParticles = !SHOTS.isEmpty() && SHOTS.get(0).name.contains("_vol") && SHOTS.get(0).tick <= ticks + 1;
         if (smokeCenter != null) {
@@ -116,7 +149,7 @@ public final class ClientSelfTest {
             gunStart = ticks;
             CataclysmMod.LOGGER.info("[cataclysmx selftest] weapon phase started");
         }
-        BodyCam.forceOff = gunStart < 0 || noBodycam;
+        BodyCam.forceOff = gunStart < 0 || noBodycam || (nukeShots && ticks - nukeTick >= 440 && ticks - nukeTick <= 492);
         if (gunStart >= 0) gunPhase(mc0, ticks - gunStart);
         boolean finished = explosionsDone && gunDone && SHOTS.isEmpty();
         boolean timeout = ticks > 20 * 60 * 12;

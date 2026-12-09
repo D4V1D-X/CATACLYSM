@@ -51,7 +51,10 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onRenderTick(TickEvent.RenderTickEvent event) {
-        if (event.phase == TickEvent.Phase.START) GunClient.frame();
+        if (event.phase == TickEvent.Phase.START) {
+            GunClient.frame();
+            ClientSelfTest.beforeFrame();
+        }
         if (event.phase == TickEvent.Phase.END) ClientSelfTest.onFrame();
     }
 

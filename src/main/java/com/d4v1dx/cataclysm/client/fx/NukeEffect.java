@@ -120,6 +120,19 @@ public final class NukeEffect implements FxEffect {
         return 2400f;
     }
 
+    /** Smoke already hanging around ground zero (the missile's own trail) is torn away when the blast front reaches it. */
+    private void clearOldSmoke() {
+        Particles p = FxEngine.INSTANCE.particles;
+        double reach = Math.max(R * 1.2, 60);
+        for (int i = 0; i < p.n; i++) {
+            byte k = p.kind[i];
+            if (k != Particles.SMOKE && k != Particles.STEAM && k != Particles.DUST && k != Particles.FIRE) continue;
+            double dx = p.x[i] - x, dz = p.z[i] - z, d = Math.sqrt(dx * dx + dz * dz + Math.max(0, p.y[i] - y) * Math.max(0, p.y[i] - y) * 0.25);
+            if (d > reach) continue;
+            p.life[i] = Math.min(p.life[i], p.age[i] + 3f + (float) (d / 17.0) + r.f() * 5f);
+        }
+    }
+
     private static float sunShade(double nx, double ny, double nz) {
         double d = nx * FxLight.sunX + ny * FxLight.sunY + nz * FxLight.sunZ;
         return (float) (0.5 + 0.5 * Math.max(0, d) * FxLight.day + 0.12);
@@ -131,7 +144,8 @@ public final class NukeEffect implements FxEffect {
         if (age == 1) {
             hideVanillaClouds(true);
             cloud = NukeCloud.start(this, LIFE);
-            com.d4v1dx.cataclysm.client.ClientSelfTest.onNuke();
+            clearOldSmoke();
+            com.d4v1dx.cataclysm.client.ClientSelfTest.onNuke(x, y, z, R);
             if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED || Boolean.getBoolean("cataclysmx.clientselftest")) {
                 com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke cloud volume {}", cloud == null ? "off"
                         : cloud.cloud.nx + "x" + cloud.cloud.ny + "x" + cloud.cloud.nz + " cell " + cloud.cloud.h + ", surge "
@@ -188,7 +202,7 @@ public final class NukeEffect implements FxEffect {
         float cr = capR(t), rm = cr * 0.44f, rise = riseSpeed(t);
 
         // ---- fireball: white-hot swelling sphere and blinding core
-        if (age < 70) {
+        if (age < (vol ? 10 : 70)) {
             float grow = 1f - (float) Math.exp(-age / 6.0);
             float rad = fb * grow;
             double fy = y + fb * 0.55 + Math.max(0, age - 20) * rise * 0.7;
@@ -196,7 +210,7 @@ public final class NukeEffect implements FxEffect {
                 float[] u = unit();
                 if (u[1] < -0.2f) u[1] = -u[1] * 0.3f; // it sits on the ground
                 int k = p.spawn(Particles.FIRE, x + u[0] * rad * 0.85, fy + u[1] * rad * 0.85, z + u[2] * rad * 0.85,
-                        u[0] * 0.12f * S, u[1] * 0.12f * S + 0.06f, u[2] * 0.12f * S, 26 + r.f() * 20, fb * 0.32f, fb * 0.55f,
+                        u[0] * 0.12f * S, u[1] * 0.12f * S + 0.06f, u[2] * 0.12f * S, vol ? 10 + r.f() * 6 : 26 + r.f() * 20, fb * 0.32f, fb * 0.55f,
                         FxAtlas.FIRE + r.nextInt(FxAtlas.FIRE_COUNT), 1f);
                 if (k >= 0) {
                     p.heat[k] = 1f - age / 140f;
@@ -317,7 +331,7 @@ public final class NukeEffect implements FxEffect {
             }
         }
         // ---- pileus: a thin ice cap over the top while it climbs fast
-        if (age > 45 && age < 300) {
+        if (!vol && age > 45 && age < 300) {
             float fade = (float) Math.sin(Math.PI * (age - 45) / 255.0);
             double top = cy + rm * 0.75 + 5 * S;
             for (int i = 0; i < 5; i++) {
