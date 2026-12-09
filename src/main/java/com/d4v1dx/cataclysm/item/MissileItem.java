@@ -24,7 +24,7 @@ public class MissileItem extends Item {
     public static final Spec[] SPECS = {
             new Spec("Cruise Missile", 3.2f, 0.22f, 0.75f, 0xEFEFEB, 0xD02020, 0x262626, -1, false,
                     "High-explosive warhead.", "A big crater where it lands."),
-            new Spec("Nuclear Missile", 5.6f, 0.38f, 1.25f, 0xEDEDEA, 0x1E1E20, 0xF0C818, 0x151515, true,
+            new Spec("Nuclear Missile", 7.6f, 0.52f, 1.7f, 0xEDEDEA, 0x1E1E20, 0xF0C818, 0x151515, true,
                     "Strategic nuclear warhead: a city-sized blast wave,", "a crater, firestorm and a mushroom cloud."),
             new Spec("Incendiary Missile", 3.2f, 0.22f, 0.75f, 0x7A2A1A, 0xF07010, 0xF0B020, 0x202020, false,
                     "Small blast that rains fire over", "a wide area."),
@@ -36,7 +36,7 @@ public class MissileItem extends Item {
                     "Fuel-air warhead: sprays a fuel cloud, then", "ignites it into a huge fireball and pressure wave."),
             new Spec("Smoke Missile", 2.8f, 0.21f, 0.7f, 0xE6E6E2, 0x3A8A3A, 0x3A8A3A, -1, false,
                     "No blast: releases a huge smoke screen", "that fills streets and buildings."),
-            new Spec("Tactical Nuke", 3.9f, 0.27f, 0.95f, 0xE8E8E4, 0x1E1E20, 0xF0C818, 0x151515, true,
+            new Spec("Tactical Nuke", 4.6f, 0.34f, 1.1f, 0xE8E8E4, 0x1E1E20, 0xF0C818, 0x151515, true,
                     "Low-yield nuclear warhead: a smaller", "mushroom cloud and blast wave."),
     };
 
@@ -49,6 +49,11 @@ public class MissileItem extends Item {
 
     public static Spec spec(int kind) {
         return SPECS[Math.max(0, Math.min(KINDS - 1, kind))];
+    }
+
+    /** The two nuclear missiles are too big for a Missile Launcher and stand on a Launch Pad. */
+    public static boolean needsPad(int kind) {
+        return kind == NUCLEAR || kind == TACTICAL_NUKE;
     }
 
     public static boolean nuclear(int kind) {
@@ -75,7 +80,8 @@ public class MissileItem extends Item {
         ChatFormatting c = nuclear(kind) ? ChatFormatting.YELLOW : ChatFormatting.GRAY;
         tooltip.add(Component.literal(s.line1()).withStyle(c));
         tooltip.add(Component.literal(s.line2()).withStyle(c));
-        tooltip.add(Component.literal("Load it into a Missile Launcher, pick the target on its map,").withStyle(ChatFormatting.DARK_GRAY));
-        tooltip.add(Component.literal("then power the launcher with redstone.").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal(needsPad(kind) ? "Right-click a Launch Pad to load it (too big for a Missile Launcher)."
+                : "Right-click a Missile Launcher or Launch Pad to load it.").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal("Link the launcher to a Strike Control to aim and fire it.").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

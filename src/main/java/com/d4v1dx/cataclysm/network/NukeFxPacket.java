@@ -12,8 +12,15 @@ public final class NukeFxPacket {
     public final double x, y, z;
     public final float power;
     public final int radius;
+    /** low-yield tactical warhead: a squat orange cauliflower cloud and a billowing dust skirt */
+    public final boolean tactical;
 
     public NukeFxPacket(double x, double y, double z, float power, int radius) {
+        this(x, y, z, power, radius, false);
+    }
+
+    public NukeFxPacket(double x, double y, double z, float power, int radius, boolean tactical) {
+        this.tactical = tactical;
         this.x = x;
         this.y = y;
         this.z = z;
@@ -27,10 +34,11 @@ public final class NukeFxPacket {
         b.writeDouble(z);
         b.writeFloat(power);
         b.writeVarInt(radius);
+        b.writeBoolean(tactical);
     }
 
     public static NukeFxPacket decode(FriendlyByteBuf b) {
-        return new NukeFxPacket(b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readVarInt());
+        return new NukeFxPacket(b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readVarInt(), b.readBoolean());
     }
 
     public static void handle(NukeFxPacket msg, Supplier<NetworkEvent.Context> ctx) {

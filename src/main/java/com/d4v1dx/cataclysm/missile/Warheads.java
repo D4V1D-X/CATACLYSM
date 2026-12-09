@@ -38,7 +38,7 @@ public final class Warheads {
             }
             case MissileItem.TACTICAL_NUKE -> {
                 if (nukes) NukeManager.detonate(level, at, MissileItem.blastRadius(kind),
-                        (float) Math.max(16, CataclysmConfig.getD(CataclysmConfig.COMMON.nukePower) * 0.5));
+                        (float) Math.max(16, CataclysmConfig.getD(CataclysmConfig.COMMON.nukePower) * 0.5), true);
                 else boom(level, at, he, false);
             }
             case MissileItem.INCENDIARY -> incendiary(level, at);

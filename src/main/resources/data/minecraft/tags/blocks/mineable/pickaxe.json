@@ -61,6 +61,8 @@
     "cataclysmx:concrete_barrier",
     "cataclysmx:elevator_rail",
     "cataclysmx:silo_blast_door",
-    "cataclysmx:elevator_call_panel"
+    "cataclysmx:elevator_call_panel",
+    "cataclysmx:launch_pad",
+    "cataclysmx:strike_control"
   ]
 }

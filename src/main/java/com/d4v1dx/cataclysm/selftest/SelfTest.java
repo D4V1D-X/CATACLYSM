@@ -193,11 +193,11 @@ public final class SelfTest {
     /** A 7x7 silo capped by a Silo Blast Door, which must swing open for the nuclear launch. */
     private static void buildBigSilo(ServerLevel l, BlockPos lp) {
         net.minecraft.world.level.block.state.BlockState wall = com.d4v1dx.cataclysm.registry.ModBlocks.REINFORCED_CONCRETE.get().defaultBlockState();
-        for (int y = 0; y <= 6; y++) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+        for (int y = 0; y <= 10; y++) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
             if (Math.abs(dx) == 4 || Math.abs(dz) == 4) l.setBlock(lp.offset(dx, y, dz), wall, Block.UPDATE_ALL);
             else if (y > 0) l.setBlock(lp.offset(dx, y, dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
-        com.d4v1dx.cataclysm.block.SiloBlastDoorBlock.build(l, lp.above(6), true);
+        com.d4v1dx.cataclysm.block.SiloBlastDoorBlock.build(l, lp.above(10), true);
         log("big silo with blast door built over {}", lp);
     }
 
@@ -291,7 +291,8 @@ public final class SelfTest {
         if (s.kind == 3) buildSilo(l, lp);
         if (s.kind == 4) buildBigSilo(l, lp);
         l.setBlock(lp.east(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        l.setBlock(lp, com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER.get().defaultBlockState(), Block.UPDATE_ALL);
+        if (s.kind == 4) com.d4v1dx.cataclysm.block.LaunchPadBlock.build(l, lp, true); // the nuclear missile needs a Launch Pad
+        else l.setBlock(lp, com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER.get().defaultBlockState(), Block.UPDATE_ALL);
         if (l.getBlockEntity(lp) instanceof com.d4v1dx.cataclysm.block.MissileLauncherBlockEntity be) {
             be.items.setItem(0, new net.minecraft.world.item.ItemStack(s.kind == 4
                     ? com.d4v1dx.cataclysm.registry.ModItems.NUCLEAR_MISSILE.get() : com.d4v1dx.cataclysm.registry.ModItems.CLUSTER_MISSILE.get()));
@@ -396,7 +397,86 @@ public final class SelfTest {
         if (t == SHOTS[SHOTS.length - 1].at + 1000) showcase(l, 0);
         if (t == SHOTS[SHOTS.length - 1].at + 1040) showcase(l, 1);
         if (t == SHOTS[SHOTS.length - 1].at + 1200) showcase(l, 2);
-        if (t == SHOTS[SHOTS.length - 1].at + 1260) verify(l);
+        int last = SHOTS[SHOTS.length - 1].at;
+        if (t == last + 1000) strikeTest(l, 0);
+        if (t == last + 1210) strikeTest(l, 1);
+        if (t == last + 1225) strikeTest(l, 2);
+        if (t == last + 1262) strikeTest(l, 3);
+        if (t == last + 1270) strikeTest(l, 4);
+        if (t == last + 1340) strikeTest(l, 5);
+        if (t == last + 1850) verify(l);
+    }
+
+    private static BlockPos site, console, salvoTarget;
+    static boolean strikeOk = true;
+
+    /**
+     * Strike Control end to end: two Launch Pads (tactical and strategic nukes) and two Missile Launchers linked to a
+     * console the way the Link does it; the console's screen is opened for the camera; then a salvo of the tactical nuke
+     * and the two conventional missiles is fired at a spot 230 blocks away (the strategic one stays on its pad).
+     */
+    private static void strikeTest(ServerLevel l, int phase) {
+        if (phase == 0) {
+            BlockPos base = origin.offset(dedicated ? -70 : -100, 0, 30);
+            int gy = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base.getX(), base.getZ());
+            site = new BlockPos(base.getX(), gy, base.getZ());
+            for (int dx = -14; dx <= 14; dx++) for (int dz = -16; dz <= 6; dz++) for (int dy = 0; dy <= 10; dy++)
+                l.setBlock(site.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            BlockPos tac = site.offset(-7, 0, -10), nuc = site.offset(0, 0, -10), he = site.offset(6, 0, -10), cl = site.offset(9, 0, -10);
+            com.d4v1dx.cataclysm.block.LaunchPadBlock.build(l, tac, true);
+            com.d4v1dx.cataclysm.block.LaunchPadBlock.build(l, nuc, true);
+            l.setBlock(he, com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER.get().defaultBlockState(), Block.UPDATE_ALL);
+            l.setBlock(cl, com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER.get().defaultBlockState(), Block.UPDATE_ALL);
+            console = site.offset(0, 0, 2);
+            com.d4v1dx.cataclysm.block.StrikeControlBlock.build(l, console, net.minecraft.core.Direction.SOUTH, true);
+            Object[][] load = {{tac, com.d4v1dx.cataclysm.registry.ModItems.TACTICAL_NUKE.get()}, {nuc, com.d4v1dx.cataclysm.registry.ModItems.NUCLEAR_MISSILE.get()},
+                    {he, com.d4v1dx.cataclysm.registry.ModItems.MISSILE.get()}, {cl, com.d4v1dx.cataclysm.registry.ModItems.CLUSTER_MISSILE.get()}};
+            if (!(l.getBlockEntity(console) instanceof com.d4v1dx.cataclysm.block.StrikeControlBlockEntity ctl)) {
+                strikeOk = false;
+                log("strike: no console block entity at {}", console);
+                return;
+            }
+            for (Object[] o : load) {
+                BlockPos p = (BlockPos) o[0];
+                net.minecraft.world.item.ItemStack st = new net.minecraft.world.item.ItemStack((net.minecraft.world.item.Item) o[1]);
+                if (l.getBlockEntity(p) instanceof com.d4v1dx.cataclysm.block.MissileLauncherBlockEntity be) {
+                    boolean ok = be.accepts(st);
+                    if (ok) be.items.setItem(0, st);
+                    // the Link resolves any pad part to its core
+                    BlockPos found = com.d4v1dx.cataclysm.block.MissileLauncherBlockEntity.find(l, be.isPad() ? p.offset(2, 0, -1) : p);
+                    log("strike: {} at {} accepts {} -> {}, link via part -> {}, {}", be.displayName(), p, st.getHoverName().getString(), ok,
+                            found, ctl.link(found == null ? p : found));
+                    if (!ok || found == null || !found.equals(p)) strikeOk = false;
+                } else {
+                    strikeOk = false;
+                    log("strike: no launcher at {}", p);
+                }
+            }
+            boolean smallRefusesNuke = l.getBlockEntity(he) instanceof com.d4v1dx.cataclysm.block.MissileLauncherBlockEntity be
+                    && !be.accepts(new net.minecraft.world.item.ItemStack(com.d4v1dx.cataclysm.registry.ModItems.NUCLEAR_MISSILE.get()));
+            if (!smallRefusesNuke) strikeOk = false;
+            salvoTarget = site.offset(0, 0, -230);
+            ctl.setTarget(salvoTarget.getX(), salvoTarget.getZ());
+            ctl.setSalvo(true);
+            log("strike: console {} has {} links, small launcher refuses a nuke: {}", console, ctl.links().size(), smallRefusesNuke);
+        } else if (phase == 1) {
+            if (!dedicated) for (ServerPlayer p : l.players()) look(p, Vec3.atCenterOf(site).add(5.5, 4.5, 7.5), Vec3.atCenterOf(site).add(-1, 2.5, -8));
+        } else if (phase == 2) {
+            if (!dedicated && l.getBlockEntity(console) instanceof com.d4v1dx.cataclysm.block.StrikeControlBlockEntity ctl)
+                for (ServerPlayer p : l.players()) ctl.open(p);
+        } else if (phase == 3) {
+            for (ServerPlayer p : l.players()) p.closeContainer();
+        } else if (phase == 4) {
+            if (l.getBlockEntity(console) instanceof com.d4v1dx.cataclysm.block.StrikeControlBlockEntity ctl) {
+                net.minecraft.network.chat.Component msg = ctl.fire(null, new int[]{0, 2, 3});
+                log("strike: salvo -> {}", msg.getString());
+                if (!msg.getString().startsWith("Salvo away: 3")) strikeOk = false;
+            }
+            if (!dedicated) for (ServerPlayer p : l.players()) look(p, Vec3.atCenterOf(site).add(14, 6, 10), Vec3.atCenterOf(site).add(-2, 6, -10));
+        } else if (phase == 5) {
+            if (!dedicated) for (ServerPlayer p : l.players())
+                look(p, Vec3.atCenterOf(salvoTarget).add(120, 30, 150), Vec3.atCenterOf(salvoTarget).add(0, 45, 0));
+        }
     }
 
     public static void onExplosion(ServerLevel l, Vec3 c, float power, int destroyedCount, CraterSolver.Result r) {
@@ -433,7 +513,8 @@ public final class SelfTest {
         boolean clusterOk = com.d4v1dx.cataclysm.destruction.TntClustering.lastMerge >= 25 && com.d4v1dx.cataclysm.destruction.TntClustering.lastPower > 12f;
         boolean pass = explosions >= SHOTS.length && destroyed > 150 && cracked > 20 && envBlocks > 5
                 && houseAir > 8 && materialsOk && queued == 0 && clusterOk && com.d4v1dx.cataclysm.strike.StrikeManager.active() == 0
-                && com.d4v1dx.cataclysm.destruction.CraterShaper.totalPlaced > 20 && doorOk && elevatorOk;
+                && com.d4v1dx.cataclysm.destruction.CraterShaper.totalPlaced > 20 && doorOk && elevatorOk && strikeOk;
+        log("strike control test {}", strikeOk ? "OK" : "FAIL");
         if (pass) {
             log("CATACLYSM SELFTEST PASS");
             CataclysmMod.LOGGER.info("CATACLYSM SELFTEST PASS");

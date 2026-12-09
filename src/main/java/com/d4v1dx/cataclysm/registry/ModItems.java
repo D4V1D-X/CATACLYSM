@@ -70,6 +70,12 @@ public final class ModItems {
 
     public static final RegistryObject<Item> MISSILE_LAUNCHER = ITEMS.register("missile_launcher",
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.MISSILE_LAUNCHER.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> LAUNCH_PAD = ITEMS.register("launch_pad",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.LAUNCH_PAD.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> STRIKE_CONTROL = ITEMS.register("strike_control",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.STRIKE_CONTROL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> LINK = ITEMS.register("link",
+            () -> new com.d4v1dx.cataclysm.item.LinkItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PISTOL_AMMO = ITEMS.register("pistol_ammo", () -> new Item(new Item.Properties()));
 
     /** The mod's own creative inventory tab (like TaCZ): weapons, ammunition and explosives in one place. */
@@ -82,7 +88,10 @@ public final class ModItems {
                 out.accept(gun);
                 out.accept(PISTOL_AMMO.get());
                 out.accept(STRIKE_DESIGNATOR.get());
+                out.accept(STRIKE_CONTROL.get());
+                out.accept(LINK.get());
                 out.accept(MISSILE_LAUNCHER.get());
+                out.accept(LAUNCH_PAD.get());
                 out.accept(SILO_HATCH.get());
                 out.accept(REINFORCED_CONCRETE.get());
                 out.accept(HAZARD_BLOCK.get());

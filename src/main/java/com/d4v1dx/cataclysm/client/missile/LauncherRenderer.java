@@ -8,28 +8,28 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.item.ItemStack;
 
-/** The loaded missile standing on the pad. */
-public class LauncherRenderer implements BlockEntityRenderer<MissileLauncherBlockEntity> {
+/** The loaded missile standing on the launcher or on the launch pad's deflector. */
+public class LauncherRenderer<T extends MissileLauncherBlockEntity> implements BlockEntityRenderer<T> {
     public LauncherRenderer(BlockEntityRendererProvider.Context ctx) {
     }
 
     @Override
-    public void render(MissileLauncherBlockEntity be, float partial, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
+    public void render(T be, float partial, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
         ItemStack st = be.missile();
         if (st.isEmpty() || !(st.getItem() instanceof MissileItem mi)) return;
         ps.pushPose();
-        ps.translate(0.5, 0.38, 0.5);
+        ps.translate(0.5, be.padTop(), 0.5);
         MissileModel.draw(ps, buffers, light, mi.kind);
         ps.popPose();
     }
 
     @Override
-    public boolean shouldRenderOffScreen(MissileLauncherBlockEntity be) {
+    public boolean shouldRenderOffScreen(T be) {
         return true;
     }
 
     @Override
     public int getViewDistance() {
-        return 160;
+        return 192;
     }
 }

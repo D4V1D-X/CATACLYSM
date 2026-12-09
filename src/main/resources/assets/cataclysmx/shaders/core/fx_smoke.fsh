@@ -143,7 +143,7 @@ void main() {
                 float heat = c.g * 2.0;
                 vec3 emit = vec3(1.0, 0.42, 0.12) * pow(clamp(heat - 1.45, 0.0, 0.55), 2.0) * 6.0 * (1.0 - Procedural); // only the first instant
                 float glow = c.a * Procedural;
-                emit += vec3(1.0, 0.45, 0.2) * glow * 1.7 + vec3(1.0, 0.85, 0.6) * pow(glow, 4.0) * 2.5;
+                emit += vec3(1.0, 0.46, 0.15) * glow * 2.6 + vec3(1.0, 0.82, 0.5) * pow(glow, 2.5) * 4.5; // fire: orange, white-hot where it is densest
                 float a = 1.0 - exp(-d * Ext * dt);
                 col += T * a * (lum * tint + emit);
                 T *= 1.0 - a;

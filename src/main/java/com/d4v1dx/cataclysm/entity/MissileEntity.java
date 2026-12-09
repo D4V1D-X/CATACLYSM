@@ -161,7 +161,7 @@ public class MissileEntity extends Entity {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(6);
+        return getBoundingBox().inflate(length() + 2);
     }
 
     @Override

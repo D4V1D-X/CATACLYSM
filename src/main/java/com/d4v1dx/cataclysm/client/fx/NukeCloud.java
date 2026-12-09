@@ -36,19 +36,22 @@ final class NukeCloud {
 
         // ---- the mushroom: sized for the cloud at its widest and highest
         float maxCr = fx.capRAt(life);
-        float halfW = maxCr * 1.62f;
-        float height = (float) (fx.capYAt(life) - y) + maxCr * 0.44f * 1.25f;
+        float halfW = maxCr * (fx.tactical ? 1.85f : 1.62f);
+        float height = (float) (fx.capYAt(life) - y) + maxCr * (fx.tactical ? 1.3f : 0.44f * 1.25f);
         float h = (float) Math.cbrt((2.0 * halfW) * (2.0 * halfW) * height / CELL_BUDGET[q]);
         h = Math.max(1f, h);
         halfW += 2 * h;
         height += 3 * h;
         int nx = (int) Math.ceil(2 * halfW / h), ny = (int) Math.ceil(height / h);
-        cloud = new SmokeVolume(x - nx * h * 0.5, y - 2 * h, z - nx * h * 0.5, nx, ny, nx, h, 0.86f, 0.72f, 0.58f);
+        cloud = fx.tactical
+                ? new SmokeVolume(x - nx * h * 0.5, y - 2 * h, z - nx * h * 0.5, nx, ny, nx, h, 0.84f, 0.52f, 0.38f)
+                : new SmokeVolume(x - nx * h * 0.5, y - 2 * h, z - nx * h * 0.5, nx, ny, nx, h, 0.86f, 0.72f, 0.58f);
         cloud.noiseScale = Math.min(1f, 4f / h) * 0.35f;
         cloud.generator = new SmokeVolume.Generator() {
             @Override
             public void fill(byte[] out, SmokeVolume v, int age) {
-                fillCloud(out, v, age);
+                if (fx.tactical) fillTacticalCloud(out, v, age);
+                else fillCloud(out, v, age);
             }
 
             @Override
@@ -58,12 +61,14 @@ final class NukeCloud {
         };
 
         // ---- the base surge: wide and flat
-        float sW = fx.R * 1.1f * 1.06f + 10 * S, sH = 8 * S + 10;
+        float sW = fx.R * 1.1f * 1.06f + 10 * S, sH = fx.tactical ? 16 * S + 16 : 8 * S + 10;
         float sh = (float) Math.cbrt((2.0 * sW) * (2.0 * sW) * sH / (CELL_BUDGET[q] * 0.6));
         sh = Math.max(1f, sh);
         sW += 2 * sh;
         int sx = (int) Math.ceil(2 * sW / sh), sy = Math.max(4, (int) Math.ceil(sH / sh) + 2);
-        surge = new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.5f, 0.42f, 0.34f);
+        surge = fx.tactical
+                ? new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.8f, 0.64f, 0.5f)
+                : new SmokeVolume(x - sx * sh * 0.5, y - 2 * sh, z - sx * sh * 0.5, sx, sy, sx, sh, 0.5f, 0.42f, 0.34f);
         surge.noiseScale = Math.min(1f, 4f / sh) * 0.4f;
         // ---- the shock dome: a thin white hemisphere racing out at the speed of sound, gone in about a second
         float dR = fx.R * 1.7f + 4 * S;
@@ -89,7 +94,8 @@ final class NukeCloud {
         surge.generator = new SmokeVolume.Generator() {
             @Override
             public void fill(byte[] out, SmokeVolume v, int age) {
-                fillSurge(out, v, age);
+                if (fx.tactical) fillTacticalSurge(out, v, age);
+                else fillSurge(out, v, age);
             }
 
             @Override
@@ -143,8 +149,8 @@ final class NukeCloud {
         float cyRel = (float) (fx.capYAt(t) - y);
         float cr = fx.capRAt(t), rm = cr * 0.44f;
         float fadeIn = smooth(8f, 40f, t), fadeOut = 1f - smooth(life * 0.68f, life, t);
-        float glowT = (float) Math.pow(Math.max(0f, 1f - t / 650f), 1.3);
-        float whiteTop = 0.3f + 0.6f * smooth(40f, 360f, t);
+        float glowT = (float) Math.pow(Math.max(0f, 1f - t / 900f), 1.15);
+        float whiteTop = 0.12f + 0.75f * smooth(220f, 620f, t);
         float stemOn = smooth(14f, 60f, t);
         float top = cyRel - rm * 0.4f;
         float ringIn = smooth(50f, 100f, t), ringOut = 1f - smooth(700f, 980f, t);
@@ -179,7 +185,8 @@ final class NukeCloud {
                             float wcap = whiteTop * (0.08f + 0.92f * smooth(-0.4f * rm, 0.8f * rm, dvy));
                             dTot += d;
                             wSum += d * wcap;
-                            glow = Math.max(glow, glowT * smooth(1.2f, 0.45f, q) * (0.4f + 0.6f * smooth(0.6f * rm, -0.7f * rm, dvy)));
+                            // the whole cap burns, brightest in the rolling top where the fireball is
+                            glow = Math.max(glow, glowT * smooth(1.25f, 0.3f, q) * (0.55f + 0.45f * smooth(-0.6f * rm, 0.5f * rm, dvy)));
                         }
                     }
 
@@ -289,6 +296,110 @@ final class NukeCloud {
                     float lump = Math.max(0f, 1.9f * n - 0.45f);
                     float d = 0.16f * prof * lump * smooth(hgt * 1.5f, hgt * 0.2f, hy) * fade;
                     if (d > 1e-4f) put(out, ix + nx * (iy + ny * iz), d, 0f, 0f);
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ tactical warhead
+
+    /** A squat, boiling cauliflower of orange-brown dust, glowing from inside while it is young, on a thick dusty stem. */
+    private void fillTacticalCloud(byte[] out, SmokeVolume v, int age) {
+        java.util.Arrays.fill(out, (byte) 0);
+        float t = age;
+        if (t < 6) return;
+        float cy = (float) (fx.capYAt(t) - y);
+        float cr = fx.capRAt(t);
+        float rb = cr * 0.9f + fb * 0.4f, ry = rb * 0.8f;
+        float fadeIn = smooth(6f, 30f, t), fadeOut = 1f - smooth(life * 0.62f, life, t);
+        float glowT = (float) Math.pow(Math.max(0f, 1f - t / 520f), 1.2);
+        float stemOn = smooth(10f, 50f, t);
+        float fs = 1f / (rb * 0.42f), fb2 = 1f / (rb * 0.17f), fss = 1f / (fb * 0.4f);
+        float scroll = t * 0.005f;
+        float stemMaxR = fb * 2.6f;
+        float reach = rb * 1.5f;
+        float h = v.h;
+        int nx = v.nx, ny = v.ny, nz = v.nz;
+        for (int iz = 0; iz < nz; iz++) {
+            float wz = (float) (v.oz + (iz + 0.5) * h - z);
+            for (int ix = 0; ix < nx; ix++) {
+                float wx = (float) (v.ox + (ix + 0.5) * h - x);
+                float rho = (float) Math.sqrt(wx * wx + wz * wz);
+                if (rho > reach && rho > stemMaxR) continue;
+                for (int iy = 0; iy < ny; iy++) {
+                    float hy = (float) (v.oy + (iy + 0.5) * h - y);
+                    float dTot = 0f, wSum = 0f, glow = 0f;
+                    // cap: a ball of billows on billows
+                    float dvy = hy - cy;
+                    float qb = (float) Math.sqrt((rho / rb) * (rho / rb) + (dvy / ry) * (dvy / ry));
+                    if (qb < 1.6f) {
+                        float n1 = Noise.fbm3(wx * fs, dvy * fs - scroll, wz * fs, 3, 8101);
+                        float n2 = Noise.fbm3(wx * fb2, dvy * fb2 - scroll * 2f, wz * fb2, 2, 8102);
+                        float q = qb + (n1 - 0.5f) * 0.75f + (n2 - 0.5f) * 0.38f;
+                        float d = 0.27f * smooth(1.0f, 0.42f, q) * fadeIn;
+                        if (d > 0f) {
+                            dTot += d;
+                            wSum += d * (0.04f + 0.2f * smooth(-0.2f * ry, 0.9f * ry, dvy) * smooth(60f, 500f, t));
+                            // fire glowing deep inside, hottest in the lower middle
+                            glow = Math.max(glow, glowT * smooth(0.95f, 0.25f, q) * (0.55f + 0.45f * smooth(0.4f * ry, -0.5f * ry, dvy)));
+                        }
+                    }
+                    // stem: thick, dark and lumpy, flaring into a dust skirt at the ground
+                    float top = cy - ry * 0.5f;
+                    if (stemOn > 0f && hy > -h && hy < top + ry * 0.4f && rho < stemMaxR) {
+                        float frac = Math.max(0f, Math.min(1f, hy / Math.max(1f, top)));
+                        float sr = fb * (0.55f + 0.3f * frac) + (frac < 0.18f ? (1f - frac / 0.18f) * (1f - frac / 0.18f) * fb * 1.6f : 0f);
+                        if (rho < sr * 1.8f) {
+                            float ns = Noise.fbm3(wx * fss, hy * fss * 0.7f - t * 0.035f, wz * fss, 3, 8203);
+                            float qs = rho / sr + (ns - 0.5f) * 1.0f;
+                            float d = 0.2f * smooth(1.0f, 0.3f, qs) * stemOn * (hy <= top ? 1f : smooth(top + ry * 0.4f, top, hy));
+                            if (d > 0f) {
+                                dTot += d;
+                                wSum += d * 0.02f;
+                                if (hy < fb) glow = Math.max(glow, glowT * 0.6f * smooth(fb, 0f, hy) * smooth(1f, 0.3f, qs));
+                            }
+                        }
+                    }
+                    if (dTot <= 1e-4f) continue;
+                    put(out, ix + nx * (iy + ny * iz), dTot * fadeOut, wSum / dTot, glow);
+                }
+            }
+        }
+    }
+
+    /** The base surge of a small shot: a ring of boiling dust mounds rolling out low along the ground. */
+    private void fillTacticalSurge(byte[] out, SmokeVolume v, int age) {
+        java.util.Arrays.fill(out, (byte) 0);
+        float t = age;
+        if (t < 4) return;
+        float R = fx.R;
+        float rs = R * 0.95f * (float) (1 - Math.exp(-t / 46.0));
+        float fade = smooth(3f, 14f, t) * (1f - smooth(life * 0.4f, life * 0.95f, t));
+        if (fade <= 0f) return;
+        float band = 0.14f * rs + 6f * S;
+        float fq = 1f / (5f * S + 3f);
+        float h = v.h;
+        int nx = v.nx, ny = v.ny, nz = v.nz;
+        for (int iz = 0; iz < nz; iz++) {
+            float wz = (float) (v.oz + (iz + 0.5) * h - z);
+            for (int ix = 0; ix < nx; ix++) {
+                float wx = (float) (v.ox + (ix + 0.5) * h - x);
+                float rho = (float) Math.sqrt(wx * wx + wz * wz);
+                if (rho > rs + band * 2.4f) continue;
+                float dr = (rho - rs * 0.92f) / band;
+                float front = (float) Math.exp(-dr * dr * (dr > 0 ? 1.8f : 0.5f));
+                float inner = rho < rs ? 0.3f * smooth(0.08f * rs, 0.8f * rs, rho) : 0f;
+                float prof = Math.max(front, inner);
+                if (prof < 0.03f) continue;
+                float hgt = S * (4f + 7f * front) + 3f;
+                for (int iy = 0; iy < ny; iy++) {
+                    float hy = (float) (v.oy + (iy + 0.5) * h - y);
+                    if (hy > hgt * 1.5f) break;
+                    // cauliflower mounds: lumps that round off upwards
+                    float n = Noise.fbm3(wx * fq, hy * fq * 1.3f - t * 0.008f, wz * fq, 3, 8404);
+                    float mound = smooth(0.42f, 0.62f, n + 0.4f * (1f - hy / Math.max(1f, hgt)));
+                    float d = 0.2f * prof * mound * smooth(hgt * 1.4f, hgt * 0.15f, hy) * fade;
+                    if (d > 1e-4f) put(out, ix + nx * (iy + ny * iz), d, 0.06f, 0f);
                 }
             }
         }

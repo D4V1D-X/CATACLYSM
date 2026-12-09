@@ -2,7 +2,6 @@ package com.d4v1dx.cataclysm.block;
 
 import com.d4v1dx.cataclysm.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -21,13 +20,13 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 
 import javax.annotation.Nullable;
 
 /**
- * Missile Launcher: a steel launch pad. Right click to load a missile and pick the target on its map; a redstone
- * signal (rising edge) launches it.
+ * Missile Launcher: a small steel launch stand that holds one missile (not the two nuclear ones, which need a Launch
+ * Pad). Right click with a missile to load it, empty-handed to unload; aim and fire it from a linked Strike Control.
+ * A redstone signal (rising edge) also fires it at the last target it was given.
  */
 public class MissileLauncherBlock extends BaseEntityBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -67,9 +66,7 @@ public class MissileLauncherBlock extends BaseEntityBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!level.isClientSide && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof MissileLauncherBlockEntity be) {
-            NetworkHooks.openScreen(sp, be, buf -> buf.writeBlockPos(pos));
-        }
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof MissileLauncherBlockEntity be) return be.use(player, hand);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 

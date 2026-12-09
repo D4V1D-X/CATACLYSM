@@ -43,12 +43,13 @@ public final class ClientBootstrap {
         FxAtlas.startGeneration();
         FxSettings.refresh();
         event.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(
-                com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER_MENU.get(), com.d4v1dx.cataclysm.client.missile.MissileLauncherScreen::new));
+                com.d4v1dx.cataclysm.registry.ModBlocks.STRIKE_CONTROL_MENU.get(), com.d4v1dx.cataclysm.client.missile.StrikeControlScreen::new));
     }
 
     private static void onRenderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE.get(), com.d4v1dx.cataclysm.client.missile.MissileRenderer::new);
         event.registerBlockEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.MISSILE_LAUNCHER_BE.get(), com.d4v1dx.cataclysm.client.missile.LauncherRenderer::new);
+        event.registerBlockEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.LAUNCH_PAD_BE.get(), com.d4v1dx.cataclysm.client.missile.LauncherRenderer::new);
         event.registerBlockEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.SILO_BLAST_DOOR_BE.get(), com.d4v1dx.cataclysm.client.bunker.SiloBlastDoorRenderer::new);
         event.registerEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.CARGO_ELEVATOR.get(), com.d4v1dx.cataclysm.client.bunker.CargoElevatorRenderer::new);
     }

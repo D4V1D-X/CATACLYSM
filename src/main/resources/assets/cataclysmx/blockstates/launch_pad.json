@@ -1,0 +1,154 @@
+{
+  "variants": {
+    "part=0,powered=false": {
+      "model": "cataclysmx:block/launch_pad_0"
+    },
+    "part=0,powered=true": {
+      "model": "cataclysmx:block/launch_pad_0"
+    },
+    "part=1,powered=false": {
+      "model": "cataclysmx:block/launch_pad_1"
+    },
+    "part=1,powered=true": {
+      "model": "cataclysmx:block/launch_pad_1"
+    },
+    "part=2,powered=false": {
+      "model": "cataclysmx:block/launch_pad_2"
+    },
+    "part=2,powered=true": {
+      "model": "cataclysmx:block/launch_pad_2"
+    },
+    "part=3,powered=false": {
+      "model": "cataclysmx:block/launch_pad_3"
+    },
+    "part=3,powered=true": {
+      "model": "cataclysmx:block/launch_pad_3"
+    },
+    "part=4,powered=false": {
+      "model": "cataclysmx:block/launch_pad_4"
+    },
+    "part=4,powered=true": {
+      "model": "cataclysmx:block/launch_pad_4"
+    },
+    "part=5,powered=false": {
+      "model": "cataclysmx:block/launch_pad_5"
+    },
+    "part=5,powered=true": {
+      "model": "cataclysmx:block/launch_pad_5"
+    },
+    "part=6,powered=false": {
+      "model": "cataclysmx:block/launch_pad_6"
+    },
+    "part=6,powered=true": {
+      "model": "cataclysmx:block/launch_pad_6"
+    },
+    "part=7,powered=false": {
+      "model": "cataclysmx:block/launch_pad_7"
+    },
+    "part=7,powered=true": {
+      "model": "cataclysmx:block/launch_pad_7"
+    },
+    "part=8,powered=false": {
+      "model": "cataclysmx:block/launch_pad_8"
+    },
+    "part=8,powered=true": {
+      "model": "cataclysmx:block/launch_pad_8"
+    },
+    "part=9,powered=false": {
+      "model": "cataclysmx:block/launch_pad_9"
+    },
+    "part=9,powered=true": {
+      "model": "cataclysmx:block/launch_pad_9"
+    },
+    "part=10,powered=false": {
+      "model": "cataclysmx:block/launch_pad_10"
+    },
+    "part=10,powered=true": {
+      "model": "cataclysmx:block/launch_pad_10"
+    },
+    "part=11,powered=false": {
+      "model": "cataclysmx:block/launch_pad_11"
+    },
+    "part=11,powered=true": {
+      "model": "cataclysmx:block/launch_pad_11"
+    },
+    "part=12,powered=false": {
+      "model": "cataclysmx:block/launch_pad_12"
+    },
+    "part=12,powered=true": {
+      "model": "cataclysmx:block/launch_pad_12"
+    },
+    "part=13,powered=false": {
+      "model": "cataclysmx:block/launch_pad_13"
+    },
+    "part=13,powered=true": {
+      "model": "cataclysmx:block/launch_pad_13"
+    },
+    "part=14,powered=false": {
+      "model": "cataclysmx:block/launch_pad_14"
+    },
+    "part=14,powered=true": {
+      "model": "cataclysmx:block/launch_pad_14"
+    },
+    "part=15,powered=false": {
+      "model": "cataclysmx:block/launch_pad_15"
+    },
+    "part=15,powered=true": {
+      "model": "cataclysmx:block/launch_pad_15"
+    },
+    "part=16,powered=false": {
+      "model": "cataclysmx:block/launch_pad_16"
+    },
+    "part=16,powered=true": {
+      "model": "cataclysmx:block/launch_pad_16"
+    },
+    "part=17,powered=false": {
+      "model": "cataclysmx:block/launch_pad_17"
+    },
+    "part=17,powered=true": {
+      "model": "cataclysmx:block/launch_pad_17"
+    },
+    "part=18,powered=false": {
+      "model": "cataclysmx:block/launch_pad_18"
+    },
+    "part=18,powered=true": {
+      "model": "cataclysmx:block/launch_pad_18"
+    },
+    "part=19,powered=false": {
+      "model": "cataclysmx:block/launch_pad_19"
+    },
+    "part=19,powered=true": {
+      "model": "cataclysmx:block/launch_pad_19"
+    },
+    "part=20,powered=false": {
+      "model": "cataclysmx:block/launch_pad_20"
+    },
+    "part=20,powered=true": {
+      "model": "cataclysmx:block/launch_pad_20"
+    },
+    "part=21,powered=false": {
+      "model": "cataclysmx:block/launch_pad_21"
+    },
+    "part=21,powered=true": {
+      "model": "cataclysmx:block/launch_pad_21"
+    },
+    "part=22,powered=false": {
+      "model": "cataclysmx:block/launch_pad_22"
+    },
+    "part=22,powered=true": {
+      "model": "cataclysmx:block/launch_pad_22"
+    },
+    "part=23,powered=false": {
+      "model": "cataclysmx:block/launch_pad_23"
+    },
+    "part=23,powered=true": {
+      "model": "cataclysmx:block/launch_pad_23"
+    },
+    "part=24,powered=false": {
+      "model": "cataclysmx:block/launch_pad_24"
+    },
+    "part=24,powered=true": {
+      "model": "cataclysmx:block/launch_pad_24"
+    }
+  }
+}

@@ -78,7 +78,11 @@ public final class NukeManager {
     }
 
     public static void detonate(ServerLevel level, Vec3 at, int radius, float power) {
-        NukeFxPacket pkt = new NukeFxPacket(at.x, at.y, at.z, power, radius);
+        detonate(level, at, radius, power, false);
+    }
+
+    public static void detonate(ServerLevel level, Vec3 at, int radius, float power, boolean tactical) {
+        NukeFxPacket pkt = new NukeFxPacket(at.x, at.y, at.z, power, radius, tactical);
         for (ServerPlayer p : level.players()) {
             if (p.distanceToSqr(at) < 6000.0 * 6000.0) CataclysmNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), pkt);
         }

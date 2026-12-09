@@ -32,6 +32,8 @@ public final class NukeEffect implements FxEffect {
     private static final int LIFE = 1600;
     final double x, y, z;
     final float R, S, fb, hCap;
+    /** low-yield tactical warhead (orange cauliflower cloud, billowing dust skirt) */
+    final boolean tactical;
     private NukeCloud cloud;
     private final FastRand r = new FastRand(0x4E554B45L);
     private int age;
@@ -42,6 +44,7 @@ public final class NukeEffect implements FxEffect {
         y = pkt.y;
         z = pkt.z;
         R = pkt.radius;
+        tactical = pkt.tactical;
         S = Math.max(0.5f, R / 110f);
         fb = 13.5f * S;
         hCap = 128f * S;
@@ -145,7 +148,7 @@ public final class NukeEffect implements FxEffect {
             hideVanillaClouds(true);
             cloud = NukeCloud.start(this, LIFE);
             clearOldSmoke();
-            com.d4v1dx.cataclysm.client.ClientSelfTest.onNuke(x, y, z, R);
+            com.d4v1dx.cataclysm.client.ClientSelfTest.onNuke(x, y, z, R, tactical);
             if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED || Boolean.getBoolean("cataclysmx.clientselftest")) {
                 com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke cloud volume {}", cloud == null ? "off"
                         : cloud.cloud.nx + "x" + cloud.cloud.ny + "x" + cloud.cloud.nz + " cell " + cloud.cloud.h + ", surge "

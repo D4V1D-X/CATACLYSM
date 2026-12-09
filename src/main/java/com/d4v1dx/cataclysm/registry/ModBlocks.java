@@ -4,7 +4,6 @@ import com.d4v1dx.cataclysm.CataclysmMod;
 import com.d4v1dx.cataclysm.block.MissileLauncherBlock;
 import com.d4v1dx.cataclysm.block.MissileLauncherBlockEntity;
 import com.d4v1dx.cataclysm.entity.MissileEntity;
-import com.d4v1dx.cataclysm.menu.MissileLauncherMenu;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.inventory.MenuType;
@@ -58,8 +57,21 @@ public final class ModBlocks {
     public static final RegistryObject<BlockEntityType<MissileLauncherBlockEntity>> MISSILE_LAUNCHER_BE = BLOCK_ENTITIES.register("missile_launcher",
             () -> BlockEntityType.Builder.of(MissileLauncherBlockEntity::new, MISSILE_LAUNCHER.get()).build(null));
 
-    public static final RegistryObject<MenuType<MissileLauncherMenu>> MISSILE_LAUNCHER_MENU = MENUS.register("missile_launcher",
-            () -> IForgeMenuType.create(MissileLauncherMenu::new));
+    public static final RegistryObject<Block> LAUNCH_PAD = BLOCKS.register("launch_pad",
+            () -> new com.d4v1dx.cataclysm.block.LaunchPadBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(20f, 2400f)
+                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK)));
+    @SuppressWarnings("ConstantConditions")
+    public static final RegistryObject<BlockEntityType<com.d4v1dx.cataclysm.block.LaunchPadBlock.LaunchPadBlockEntity>> LAUNCH_PAD_BE = BLOCK_ENTITIES.register("launch_pad",
+            () -> BlockEntityType.Builder.of(com.d4v1dx.cataclysm.block.LaunchPadBlock.LaunchPadBlockEntity::new, LAUNCH_PAD.get()).build(null));
+
+    public static final RegistryObject<Block> STRIKE_CONTROL = BLOCKS.register("strike_control",
+            () -> new com.d4v1dx.cataclysm.block.StrikeControlBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f, 60f)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion().lightLevel(st -> 6)));
+    @SuppressWarnings("ConstantConditions")
+    public static final RegistryObject<BlockEntityType<com.d4v1dx.cataclysm.block.StrikeControlBlockEntity>> STRIKE_CONTROL_BE = BLOCK_ENTITIES.register("strike_control",
+            () -> BlockEntityType.Builder.of(com.d4v1dx.cataclysm.block.StrikeControlBlockEntity::new, STRIKE_CONTROL.get()).build(null));
+    public static final RegistryObject<MenuType<com.d4v1dx.cataclysm.menu.StrikeControlMenu>> STRIKE_CONTROL_MENU = MENUS.register("strike_control",
+            () -> IForgeMenuType.create(com.d4v1dx.cataclysm.menu.StrikeControlMenu::new));
 
     public static final RegistryObject<EntityType<MissileEntity>> MISSILE = ENTITIES.register("missile",
             () -> EntityType.Builder.<MissileEntity>of(MissileEntity::new, MobCategory.MISC).sized(0.6f, 0.6f)

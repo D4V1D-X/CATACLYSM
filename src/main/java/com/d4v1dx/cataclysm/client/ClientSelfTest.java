@@ -59,8 +59,32 @@ public final class ClientSelfTest {
     }
 
     /** Called by the nuclear effect on its first tick, so the shots line up with its own clock. */
-    public static void onNuke(double x, double y, double z, float radius) {
-        if (!SelfTest.ENABLED || done || nukeShots) return;
+    private static boolean strikeShots, tacticalShots;
+    private static long strikeTick = -1;
+
+    /** The Strike Control screen opened (the self test opens it for the camera): photograph it, then the salvo. */
+    public static void onStrikeScreen(com.d4v1dx.cataclysm.client.missile.StrikeControlScreen screen) {
+        if (!SelfTest.ENABLED || done || strikeShots) return;
+        strikeShots = true;
+        strikeTick = ticks;
+        screen.testSelectAll();
+        SHOTS.add(new Shot(ticks + 20, "strike_control_gui.png"));
+        SHOTS.add(new Shot(ticks + 46, "launch_site.png"));
+        SHOTS.add(new Shot(ticks + 97, "salvo_liftoff.png"));
+        SHOTS.add(new Shot(ticks + 106, "salvo_climb.png"));
+        SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+    }
+
+    public static void onNuke(double x, double y, double z, float radius, boolean tactical) {
+        if (!SelfTest.ENABLED || done) return;
+        if (tactical) {
+            if (tacticalShots) return;
+            tacticalShots = true;
+            for (int off : new int[]{12, 40, 90, 160, 260, 380}) SHOTS.add(new Shot(ticks + off - 1, String.format("tactical_t%03d.png", off)));
+            SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+            return;
+        }
+        if (nukeShots) return;
         nukeShots = true;
         nukeTick = ticks;
         gz = new double[]{x, y, z, radius};
@@ -169,7 +193,8 @@ public final class ClientSelfTest {
         }
         BodyCam.forceOff = gunStart < 0 || noBodycam || (nukeShots && ticks - nukeTick >= 440 && ticks - nukeTick <= 502);
         if (gunStart >= 0) gunPhase(mc0, ticks - gunStart);
-        boolean finished = explosionsDone && gunDone && SHOTS.isEmpty();
+        boolean waitingForSalvo = strikeTick >= 0 && !tacticalShots && ticks < strikeTick + 900;
+        boolean finished = explosionsDone && gunDone && SHOTS.isEmpty() && !waitingForSalvo;
         boolean timeout = ticks > 20 * 60 * 12;
         if (finished || timeout) {
             done = true;
