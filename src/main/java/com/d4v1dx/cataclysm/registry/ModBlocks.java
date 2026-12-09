@@ -50,10 +50,6 @@ public final class ModBlocks {
     public static final RegistryObject<BlockEntityType<com.d4v1dx.cataclysm.block.SiloBlastDoorBlockEntity>> SILO_BLAST_DOOR_BE = BLOCK_ENTITIES.register("silo_blast_door",
             () -> BlockEntityType.Builder.of(com.d4v1dx.cataclysm.block.SiloBlastDoorBlockEntity::new, SILO_BLAST_DOOR.get()).build(null));
 
-    public static final RegistryObject<EntityType<com.d4v1dx.cataclysm.entity.SwatEntity>> SWAT = ENTITIES.register("swat",
-            () -> EntityType.Builder.<com.d4v1dx.cataclysm.entity.SwatEntity>of(com.d4v1dx.cataclysm.entity.SwatEntity::new, MobCategory.CREATURE)
-                    .sized(0.6f, 1.8f).clientTrackingRange(10).updateInterval(1).build("swat"));
-
     public static final RegistryObject<EntityType<com.d4v1dx.cataclysm.entity.CargoElevatorEntity>> CARGO_ELEVATOR = ENTITIES.register("cargo_elevator",
             () -> EntityType.Builder.<com.d4v1dx.cataclysm.entity.CargoElevatorEntity>of(com.d4v1dx.cataclysm.entity.CargoElevatorEntity::new, MobCategory.MISC)
                     .sized(3.0f, com.d4v1dx.cataclysm.entity.CargoElevatorEntity.HEIGHT).clientTrackingRange(10).updateInterval(5).fireImmune().build("cargo_elevator"));

@@ -120,7 +120,5 @@
   "message.cataclysmx.elevator_no_floor": "No floor that way (place Elevator Call Panels at each stop).",
   "message.cataclysmx.elevator_no_car": "No cargo elevator in this shaft.",
   "tooltip.cataclysmx.silo_blast_door": "7x7 armoured silo door. Opens with redstone or by hand, and by itself when a missile launches below.",
-  "tooltip.cataclysmx.cargo_elevator": "Place in a shaft. Ride it and use it looking up or down, or call it with Elevator Call Panels.",
-  "entity.cataclysmx.swat": "SWAT Officer",
-  "item.cataclysmx.swat_spawn_egg": "SWAT Officer Spawn Egg"
+  "tooltip.cataclysmx.cargo_elevator": "Place in a shaft. Ride it and use it looking up or down, or call it with Elevator Call Panels."
 }

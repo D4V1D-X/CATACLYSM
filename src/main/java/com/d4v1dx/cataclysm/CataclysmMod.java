@@ -38,8 +38,6 @@ public final class CataclysmMod {
         CataclysmConfig.register();
         CataclysmNetwork.register();
         modBus.addListener(this::commonSetup);
-        modBus.addListener((net.minecraftforge.event.entity.EntityAttributeCreationEvent e) ->
-                e.put(com.d4v1dx.cataclysm.registry.ModBlocks.SWAT.get(), com.d4v1dx.cataclysm.entity.SwatEntity.createAttributes().build()));
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.d4v1dx.cataclysm.client.ClientBootstrap.init(modBus));
     }
 

@@ -44,12 +44,9 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = CataclysmMod.MODID)
 public final class TrailerScenes {
     public static final boolean ENABLED = Boolean.getBoolean("cataclysmx.trailer");
-    /** which film: "trailer" (the mod trailer) or "swat" (the SWAT village raid) */
+    /** which film: "trailer" (the mod trailer) or "nukefilm" (the village film) */
     public static final String PRODUCTION = System.getProperty("cataclysmx.production", "trailer");
-    public static final boolean SWAT_FILM = ENABLED && "swat".equals(PRODUCTION);
     public static final boolean NUKE_FILM = ENABLED && "nukefilm".equals(PRODUCTION);
-    /** not a film: build the downloadable missile-base map and stop */
-    public static final boolean MAP = ENABLED && "map".equals(PRODUCTION);
     /** real milliseconds one game tick should take while recording (0 = normal speed) */
     public static volatile float slowTickMs;
     /** id of the last scene whose set is built */
@@ -85,15 +82,10 @@ public final class TrailerScenes {
 
     public static void onServerStarted(MinecraftServer s) {
         if (!ENABLED) return;
-        if (MAP) {
-            MapBuilder.onServerStarted(s);
-            return;
-        }
-        if (SWAT_FILM || NUKE_FILM) {
+        if (NUKE_FILM) {
             server = s;
             level = s.overworld();
-            if (SWAT_FILM) SwatScenes.onServerStarted(s);
-            else NukeFilmScenes.onServerStarted(s);
+            NukeFilmScenes.onServerStarted(s);
             return;
         }
         server = s;
@@ -115,11 +107,7 @@ public final class TrailerScenes {
     }
 
     public static void onPlayerJoin(Player p) {
-        if (!ENABLED || MAP || !(p instanceof ServerPlayer sp)) return;
-        if (SWAT_FILM) {
-            SwatScenes.onPlayerJoin(sp);
-            return;
-        }
+        if (!ENABLED || !(p instanceof ServerPlayer sp)) return;
         if (NUKE_FILM) {
             NukeFilmScenes.onPlayerJoin(sp);
             return;
