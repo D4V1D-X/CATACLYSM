@@ -281,6 +281,14 @@
                 0,
                 1
             ]
+        },
+        {
+            "name": "LegacyRay",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
         }
     ]
 }

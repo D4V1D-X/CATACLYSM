@@ -66,7 +66,8 @@ public final class ClientSelfTest {
         gz = new double[]{x, y, z, radius};
         // view-bob check: the same view with the walking bob off and on; the smoke must move exactly like the terrain
         SHOTS.add(new Shot(ticks + 476, "bob_off.png"));
-        SHOTS.add(new Shot(ticks + 486, "bob_on.png"));
+        SHOTS.add(new Shot(ticks + 484, "bob_on.png"));
+        SHOTS.add(new Shot(ticks + 492, "bob_on_oldray.png"));
         for (int off : new int[]{8, 14, 22, 120, 200, 320, 420}) SHOTS.add(new Shot(ticks + off - 1, String.format("nuke_t%03d.png", off)));
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
     }
@@ -123,13 +124,17 @@ public final class ClientSelfTest {
                 var sp = srv.getPlayerList().getPlayers().get(0);
                 var l = srv.overworld();
                 double px = gz[0] + gz[3] * 0.7, pz = gz[2];
-                int py = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(px), (int) Math.floor(pz));
-                sp.teleportTo(l, px, py, pz, 90f, -14f);
+                double py = gz[1] + 1;
+                sp.teleportTo(l, px, py, pz, 90f, -6f);
                 CataclysmMod.LOGGER.info("[cataclysmx selftest] bob check from {} {} {} (ground zero {} {} {}, R {})", px, py, pz, gz[0], gz[1], gz[2], gz[3]);
             });
         }
-        if (n >= 440 && n <= 492) BodyCam.forceOff = true;
-        bobForce = n >= 468 && n < 480 ? 0f : n >= 480 && n <= 490 ? 0.1f : -1f;
+        // freeze the world (a blank pause screen) so the three frames differ only in the bob / the ray
+        if (n == 466) mc.setScreen(new FreezeScreen());
+        if (n == 500 && mc.screen instanceof FreezeScreen) mc.setScreen(null);
+        bobForce = n >= 466 && n < 480 ? 0f : n >= 480 && n < 500 ? 0.1f : -1f;
+        com.d4v1dx.cataclysm.client.smoke.SmokeSystem.legacyRay = n >= 488 && n < 500;
+        if (n == 500) mc.options.bobView().set(false);
     }
 
     public static void tick() {
@@ -149,7 +154,7 @@ public final class ClientSelfTest {
             gunStart = ticks;
             CataclysmMod.LOGGER.info("[cataclysmx selftest] weapon phase started");
         }
-        BodyCam.forceOff = gunStart < 0 || noBodycam || (nukeShots && ticks - nukeTick >= 440 && ticks - nukeTick <= 492);
+        BodyCam.forceOff = gunStart < 0 || noBodycam || (nukeShots && ticks - nukeTick >= 440 && ticks - nukeTick <= 502);
         if (gunStart >= 0) gunPhase(mc0, ticks - gunStart);
         boolean finished = explosionsDone && gunDone && SHOTS.isEmpty();
         boolean timeout = ticks > 20 * 60 * 12;
@@ -290,6 +295,22 @@ public final class ClientSelfTest {
                 CataclysmMod.LOGGER.error("[cataclysmx selftest] screenshot failed", t);
             }
             break; // one per frame
+        }
+    }
+
+    /** Invisible screen that pauses the singleplayer game. */
+    private static final class FreezeScreen extends net.minecraft.client.gui.screens.Screen {
+        FreezeScreen() {
+            super(net.minecraft.network.chat.Component.empty());
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return true;
+        }
+
+        @Override
+        public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float pt) {
         }
     }
 }

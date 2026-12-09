@@ -9,6 +9,7 @@ uniform sampler2D Sampler0; // scene depth
 uniform sampler3D DensityA; // newest tick
 uniform sampler3D DensityB; // previous tick
 uniform mat4 InvProj;
+uniform float LegacyRay; // selftest only: the old camera-origin ray, for comparison
 uniform mat4 InvViewProj; // inverse of the exact projection * view the world is drawn with (view bobbing included)
 uniform vec2 ScreenSize;
 uniform vec3 BoxMin;
@@ -70,6 +71,10 @@ void main() {
     vec4 pf = InvViewProj * vec4(ndc, 1.0, 1.0);
     vec3 ro = pn.xyz / pn.w;
     vec3 rd = normalize(pf.xyz / pf.w - ro);
+    if (LegacyRay > 0.5) {
+        ro = vec3(0.0);
+        rd = normalize(relPos);
+    }
     vec3 inv = 1.0 / rd;
     vec3 ta = (BoxMin - ro) * inv;
     vec3 tb = (BoxMin + BoxSize - ro) * inv;

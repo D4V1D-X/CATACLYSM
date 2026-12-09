@@ -352,6 +352,9 @@ public final class SmokeSystem {
     }
 
     /** Ray-march every volume; called in the particle stage before the sprite particles (fire stays on top). */
+    /** selftest only: draw with the old camera-origin rays */
+    public static boolean legacyRay;
+
     public void render(RenderLevelStageEvent event) {
         if (volumes.isEmpty() || !FxSettings.volumetric) return;
         ShaderInstance sh = FxShaders.smoke;
@@ -391,6 +394,7 @@ public final class SmokeSystem {
         mv.mulPoseMatrix(event.getPoseStack().last().pose());
         RenderSystem.applyModelViewMatrix();
         // the exact matrices the world is drawn with (projection carries view bobbing / hurt shake)
+        sh.safeGetUniform("LegacyRay").set(legacyRay ? 1f : 0f);
         sh.safeGetUniform("InvViewProj").set(new Matrix4f(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix()).invert());
         RenderSystem.setShader(() -> sh);
         RenderSystem.setShaderTexture(0, depth);
