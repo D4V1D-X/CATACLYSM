@@ -127,6 +127,10 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot(ticks + 52, k + "_liftoff.png"));
         SHOTS.add(new Shot(ticks + 80, k + "_climb.png"));
         SHOTS.add(new Shot(ticks + 120, k + "_flight.png"));
+        if (kind == 1) {
+            SHOTS.add(new Shot(ticks + 150, k + "_pitchover.png"));
+            SHOTS.add(new Shot(ticks + 190, k + "_cruise.png"));
+        }
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
         CataclysmMod.LOGGER.info("[cataclysmx selftest] missile kind {} seen on the client", kind);
     }
