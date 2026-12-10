@@ -201,7 +201,7 @@ final class NukeCloud {
                             if (d > 0f) {
                                 dTot += d;
                                 wSum += d * (0.04f + 0.22f * frac);
-                                if (hy < fb) glow = Math.max(glow, glowT * 0.55f * smooth(fb, 0f, hy) * smooth(1f, 0.3f, qs));
+                                if (hy < fb) glow = Math.max(glow, glowT * glowT * 0.28f * smooth(fb, 0f, hy) * smooth(1f, 0.3f, qs));
                             }
                         }
                     }
@@ -285,10 +285,12 @@ final class NukeCloud {
                 float dr = (rho - rs * 0.95f) / band;
                 // steep outer face, long tail behind: a breaking wave rather than a ring
                 float front = (float) Math.exp(-dr * dr * (dr > 0 ? 2.2f : 0.6f));
-                float inner = rho < rs ? 0.22f * smooth(0.05f * rs, 0.85f * rs, rho) : 0f;
+                // behind the front the whole blasted area stays filled with dust, thickest and tallest at ground zero
+                float centre = smooth(rs * 0.55f + 4f * S, 0f, rho);
+                float inner = rho < rs ? 0.5f + 0.4f * centre : 0f;
                 float prof = Math.max(front, inner);
                 if (prof < 0.02f) continue;
-                float hgt = S * (0.8f + 3.8f * front) + 2f;
+                float hgt = S * (1.2f + 3.8f * front + 4.5f * centre) + 2f;
                 for (int iy = 0; iy < ny; iy++) {
                     float hy = (float) (v.oy + (iy + 0.5) * h - y);
                     if (hy > hgt * 1.6f) break;
@@ -356,7 +358,7 @@ final class NukeCloud {
                             if (d > 0f) {
                                 dTot += d;
                                 wSum += d * 0.02f;
-                                if (hy < fb) glow = Math.max(glow, glowT * 0.6f * smooth(fb, 0f, hy) * smooth(1f, 0.3f, qs));
+                                if (hy < fb) glow = Math.max(glow, glowT * glowT * 0.3f * smooth(fb, 0f, hy) * smooth(1f, 0.3f, qs));
                             }
                         }
                     }
@@ -388,12 +390,13 @@ final class NukeCloud {
                 if (rho > rs + band * 2.4f) continue;
                 float dr = (rho - rs * 0.92f) / band;
                 float front = (float) Math.exp(-dr * dr * (dr > 0 ? 1.8f : 0.5f));
-                float inner = rho < rs ? 0.3f * smooth(0.08f * rs, 0.8f * rs, rho) : 0f;
+                float centre = smooth(rs * 0.55f + 4f * S, 0f, rho);
+                float inner = rho < rs ? 0.55f + 0.35f * centre : 0f;
                 float prof = Math.max(front, inner);
                 if (prof < 0.03f) continue;
                 // separate heaps of dust: each mound gets its own height from a coarse 2D noise
                 float heap = Noise.fbm3(wx * fq * 0.45f, 3.7f, wz * fq * 0.45f, 2, 8405);
-                float hgt = (S * (5f + 9f * front) + 3f) * (0.35f + 1.3f * heap * heap);
+                float hgt = (S * (5f + 9f * front + 6f * centre) + 3f) * (0.45f + 1.2f * heap * heap);
                 for (int iy = 0; iy < ny; iy++) {
                     float hy = (float) (v.oy + (iy + 0.5) * h - y);
                     if (hy > hgt * 1.5f) break;

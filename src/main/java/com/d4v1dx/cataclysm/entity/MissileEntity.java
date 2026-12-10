@@ -93,32 +93,110 @@ public class MissileEntity extends Entity {
         return (float) (level().getGameTime() - entityData.get(LAUNCH)) + partial;
     }
 
-    public int flightTicks() {
+    // ------------------------------------------------------------------ flight plan
+    // Straight up off the pad to cruise altitude above the cloud layer, a pitch-over, a level cruise towards the
+    // target, then a pitch-down into a steep terminal dive. Short shots go up, roll over the top and come straight
+    // down. The plan is a fixed curve (sampled once, cached) flown with a speed profile: accelerating off the pad, then
+    // a cruise speed that grows with the range.
+
+    /** Vanilla's cloud layer sits at y 192; missiles cruise above it. */
+    public static final double CLOUDS = 192.0;
+    private static final double ACCEL = 0.08, TURN_R = 28, DIVE_R = 30, DIVE_ANGLE = Math.toRadians(72);
+    private Vector3f planS, planT;
+    private float[] planU, planY, planLen;
+    private double planVmax, planTotal;
+    private Vec3 planDir = new Vec3(1, 0, 0);
+
+    /** Cruise altitude: above the clouds, and well above both ends. */
+    public double cruiseAltitude() {
         Vec3 s = start(), t = target();
-        double dist = Math.sqrt((t.x - s.x) * (t.x - s.x) + (t.z - s.z) * (t.z - s.z));
-        return (int) Mth.clamp(70 + dist / 2.6, 90, 1400);
+        double d = Math.sqrt((t.x - s.x) * (t.x - s.x) + (t.z - s.z) * (t.z - s.z));
+        return Math.max(Math.max(CLOUDS + 32 + Math.min(70, d * 0.04), s.y + 48), t.y + 48);
     }
 
-    private double apex() {
+    private void plan() {
+        Vector3f vs = entityData.get(START), vt = entityData.get(TARGET);
+        if (planU != null && vs.equals(planS) && vt.equals(planT)) return;
+        planS = new Vector3f(vs);
+        planT = new Vector3f(vt);
         Vec3 s = start(), t = target();
-        double dist = Math.sqrt((t.x - s.x) * (t.x - s.x) + (t.z - s.z) * (t.z - s.z));
-        return Mth.clamp(dist * 0.45, 70, 300);
+        double dx = t.x - s.x, dz = t.z - s.z, D = Math.sqrt(dx * dx + dz * dz);
+        planDir = D > 1e-3 ? new Vec3(dx / D, 0, dz / D) : new Vec3(1, 0, 0);
+        double C = cruiseAltitude();
+        java.util.List<double[]> pts = new java.util.ArrayList<>();
+        double step = 0.5;
+        // dive geometry: an arc from level flight down to DIVE_ANGLE, then a straight line onto the target
+        double sinD = Math.sin(DIVE_ANGLE), cosD = Math.cos(DIVE_ANGLE);
+        double arcEndY = C - DIVE_R + DIVE_R * cosD;
+        double diveRun = DIVE_R * sinD + Math.max(0, arcEndY - t.y) / Math.tan(DIVE_ANGLE);
+        double xa = D - diveRun; // where the pitch-down starts
+        if (xa >= TURN_R) {
+            double y1 = C - TURN_R;
+            for (double y = s.y; y < y1; y += step) pts.add(new double[]{0, y});
+            for (double a = Math.PI; a > Math.PI / 2; a -= step / TURN_R) pts.add(new double[]{TURN_R + TURN_R * Math.cos(a), y1 + TURN_R * Math.sin(a)});
+            for (double u = TURN_R; u < xa; u += step) pts.add(new double[]{u, C});
+            for (double a = 0; a < DIVE_ANGLE; a += step / DIVE_R) pts.add(new double[]{xa + DIVE_R * Math.sin(a), C - DIVE_R + DIVE_R * Math.cos(a)});
+            double ux = xa + DIVE_R * sinD, uy = arcEndY;
+            double len = Math.sqrt((D - ux) * (D - ux) + (uy - t.y) * (uy - t.y));
+            for (double l = 0; l < len; l += step) pts.add(new double[]{ux + (D - ux) * l / len, uy + (t.y - uy) * l / len});
+        } else {
+            // close in: straight up, over the top, straight down
+            double r = Math.max(4, D / 2), y1 = C - r;
+            for (double y = s.y; y < y1; y += step) pts.add(new double[]{0, y});
+            for (double a = Math.PI; a > 0; a -= step / r) pts.add(new double[]{r + r * Math.cos(a), y1 + r * Math.sin(a)});
+            double ux = 2 * r;
+            double len = Math.sqrt((D - ux) * (D - ux) + (y1 - t.y) * (y1 - t.y));
+            for (double l = 0; l < len; l += step) pts.add(new double[]{ux + (D - ux) * l / len, y1 + (t.y - y1) * l / len});
+        }
+        pts.add(new double[]{D, t.y});
+        int n = pts.size();
+        planU = new float[n];
+        planY = new float[n];
+        planLen = new float[n];
+        double acc = 0;
+        for (int i = 0; i < n; i++) {
+            double[] q = pts.get(i);
+            if (i > 0) {
+                double[] o = pts.get(i - 1);
+                acc += Math.sqrt((q[0] - o[0]) * (q[0] - o[0]) + (q[1] - o[1]) * (q[1] - o[1]));
+            }
+            planU[i] = (float) q[0];
+            planY[i] = (float) q[1];
+            planLen[i] = (float) acc;
+        }
+        planTotal = acc;
+        planVmax = Mth.clamp(3.2 + D / 350.0, 3.2, 7.5);
+    }
+
+    /** Distance flown along the plan after tau ticks of powered flight. */
+    private double flown(double tau) {
+        double t1 = planVmax / ACCEL, s1 = 0.5 * ACCEL * t1 * t1;
+        return tau < t1 ? 0.5 * ACCEL * tau * tau : s1 + planVmax * (tau - t1);
+    }
+
+    public int flightTicks() {
+        plan();
+        double t1 = planVmax / ACCEL, s1 = 0.5 * ACCEL * t1 * t1;
+        double tau = planTotal < s1 ? Math.sqrt(2 * planTotal / ACCEL) : t1 + (planTotal - s1) / planVmax;
+        return (int) Math.ceil(tau);
     }
 
     /** Position along the flight at a given age. */
     public Vec3 posAt(float age) {
-        Vec3 s = start(), t = target();
+        Vec3 s = start();
         if (age < IGNITION) return s;
-        float f = Mth.clamp((age - IGNITION) / flightTicks(), 0f, 1f);
-        // slow lift-off, then ever faster
-        double u = Math.pow(f, 1.55);
-        double h = apex();
-        Vec3 horiz = new Vec3(s.x - t.x, 0, s.z - t.z);
-        double hl = horiz.length();
-        Vec3 back = hl > 1e-3 ? horiz.scale(1 / hl) : Vec3.ZERO;
-        Vec3 p0 = s, p1 = s.add(0, h * 1.1, 0), p2 = t.add(back.scale(hl * 0.18)).add(0, h * 0.75, 0), p3 = t;
-        double a = 1 - u;
-        return p0.scale(a * a * a).add(p1.scale(3 * a * a * u)).add(p2.scale(3 * a * u * u)).add(p3.scale(u * u * u));
+        plan();
+        double d = Math.min(planTotal, flown(age - IGNITION));
+        int lo = 0, hi = planLen.length - 1;
+        while (hi - lo > 1) {
+            int mid = (lo + hi) >>> 1;
+            if (planLen[mid] <= d) lo = mid;
+            else hi = mid;
+        }
+        double seg = planLen[hi] - planLen[lo];
+        double f = seg > 1e-6 ? (d - planLen[lo]) / seg : 0;
+        double u = planU[lo] + (planU[hi] - planU[lo]) * f, y = planY[lo] + (planY[hi] - planY[lo]) * f;
+        return new Vec3(s.x + planDir.x * u, y, s.z + planDir.z * u);
     }
 
     /** Unit direction of travel (straight up on the pad). */

@@ -114,6 +114,9 @@ void main() {
         vec3 uvw = (pos - BoxMin) / BoxSize;
         vec4 c = cell(uvw);
         float d = c.r * c.r * 4.0;
+        // fade out just in front of whatever the ray hits, so terrain cuts into smoke softly instead of with a hard,
+        // blocky edge
+        d *= clamp((scene - t) / max(1.5, CellSize * 1.2), 0.0, 1.0);
         vec3 e = min(uvw, 1.0 - uvw) * edgeScale;
         d *= clamp(min(e.x, min(e.y, e.z)), 0.0, 1.0);
         if (d > MinDensity) {
