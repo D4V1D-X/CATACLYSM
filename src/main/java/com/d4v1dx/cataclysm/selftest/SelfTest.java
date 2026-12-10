@@ -401,7 +401,7 @@ public final class SelfTest {
         // watch the nuclear missile's flight from the side (straight up past the clouds, over, and away), then go back
         if (!dedicated && t == last + 10) for (ServerPlayer p : l.players()) {
             Vec3 sp = Vec3.atCenterOf(launcherPos(SHOTS[SHOTS.length - 1]));
-            look(p, sp.add(-40, 40, 230), sp.add(-150, 150, 0));
+            look(p, sp.add(-25, 30, 125), sp.add(-105, 140, 0));
         }
         if (!dedicated && t == last + 235) for (ServerPlayer p : l.players()) lookAt(p, SHOTS[SHOTS.length - 1]);
         if (t == last + 1000) strikeTest(l, 0);
