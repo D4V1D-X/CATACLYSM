@@ -46,6 +46,18 @@ public final class MissileManager {
     public static void launch(ServerLevel level, MissileEntity e) {
         FLIGHTS.add(new Flight(e));
         level.addFreshEntity(e);
+        if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED) {
+            int ft = e.flightTicks();
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i <= 12; i++) {
+                float age = MissileEntity.IGNITION + ft * i / 12f;
+                Vec3 p = e.posAt(age), d = e.dirAt(age);
+                double h = Math.sqrt((p.x - e.start().x) * (p.x - e.start().x) + (p.z - e.start().z) * (p.z - e.start().z));
+                sb.append(String.format(" [t%d out %.0f up %.0f pitch %.0f]", (int) age, h, p.y, Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, d.y))))));
+            }
+            com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] flight kind {} cruise {} ticks {}:{}", e.kind(),
+                    String.format("%.0f", e.cruiseAltitude()), ft, sb);
+        }
     }
 
     public static boolean isTracked(UUID id) {

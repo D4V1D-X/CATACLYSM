@@ -398,12 +398,6 @@ public final class SelfTest {
         if (t == SHOTS[SHOTS.length - 1].at + 1040) showcase(l, 1);
         if (t == SHOTS[SHOTS.length - 1].at + 1200) showcase(l, 2);
         int last = SHOTS[SHOTS.length - 1].at;
-        // watch the nuclear missile's flight from the side (straight up past the clouds, over, and away), then go back
-        if (!dedicated && t == last + 10) for (ServerPlayer p : l.players()) {
-            Vec3 sp = Vec3.atCenterOf(launcherPos(SHOTS[SHOTS.length - 1]));
-            look(p, sp.add(-25, 30, 125), sp.add(-105, 140, 0));
-        }
-        if (!dedicated && t == last + 235) for (ServerPlayer p : l.players()) lookAt(p, SHOTS[SHOTS.length - 1]);
         if (t == last + 1000) strikeTest(l, 0);
         if (t == last + 1210) strikeTest(l, 1);
         if (t == last + 1225) strikeTest(l, 2);
