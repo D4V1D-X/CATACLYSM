@@ -1,0 +1,231 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Java: 17.0.21.1, JVM: 17.0.21.1+2 (Eclipse Adoptium), Arch: amd64
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadMcpConfig
+> Task :extractSrg UP-TO-DATE
+> Task :createSrgToMcp
+> Task :downloadMCMeta
+> Task :downloadAssets
+> Task :extractNatives
+> Task :makeSrcDirs
+> Task :prepareRuns
+> Task :prepareRunServer
+> Task :prepareRunServerCompile UP-TO-DATE
+
+> Task :runServer
+2026-12-10 11:46:42,050 main WARN Advanced terminal features are not available in this environment
+[11:46:42] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserveruserdev, --gameDir, ., --fml.forgeVersion, 47.3.0, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, --nogui]
+[11:46:42] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.21.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1020-azure
+[11:46:42] [main/WARN] [ne.mi.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/CATACLYSM/CATACLYSM/run/config/fml.toml is not correct. Correcting
+[11:46:42] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[11:46:42] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[11:46:42] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowShowCPU] was corrected from null to false
+[11:46:42] [main/INFO] [ne.mi.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserveruserdev
+[11:46:42] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/org.spongepowered/mixin/0.8.5/9d1c0c3a304ae6697ecd477218fa61b850bf57fc/mixin-0.8.5.jar%23116!/ Service=ModLauncher Env=SERVER
+[11:46:43] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/javafmllanguage/1.20.1-47.3.0/d7ebc62120f202109e300e084ca1a31a7b946a62/javafmllanguage-1.20.1-47.3.0.jar is missing mods.toml file
+[11:46:43] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/lowcodelanguage/1.20.1-47.3.0/1bf3e845ea0ce750096da8c71c8364b188ab74d4/lowcodelanguage-1.20.1-47.3.0.jar is missing mods.toml file
+[11:46:43] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/mclanguage/1.20.1-47.3.0/6093682e943ddccbabf70539319d7f2fe64db2e7/mclanguage-1.20.1-47.3.0.jar is missing mods.toml file
+[11:46:43] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/fmlcore/1.20.1-47.3.0/3b6be96aba3e323f3c918e8ef6a96312d82d76ad/fmlcore-1.20.1-47.3.0.jar is missing mods.toml file
+[11:46:43] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/]: No dependencies to load found. Skipping!
+[11:46:45] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserveruserdev' with arguments [--gameDir, ., --nogui]
+[11:46:49] [modloading-worker-0/INFO] [ne.mi.co.ForgeMod/FORGEMOD]: Forge mod loading, version 47.3.0, for MC 1.20.1 with MCP 20230612.114412
+[11:46:49] [modloading-worker-0/INFO] [ne.mi.co.MinecraftForge/FORGE]: MinecraftForge v47.3.0 Initialized
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/CATACLYSM/CATACLYSM/run/config/cataclysm-common.toml is not correct. Correcting
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.enableDestruction was corrected from null to its default, true. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.destructionIntensity was corrected from null to its default, 1.0. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.blockResistanceMultiplier was corrected from null to its default, 1.0. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.craterIrregularity was corrected from null to its default, 0.6. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.progressiveDestructionTicks was corrected from null to its default, 6. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.maxBlocksPerExplosion was corrected from null to its default, 16000. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.blockOpsPerTick was corrected from null to its default, 1500. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.crackDamage was corrected from null to its default, true. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.crackDamageMultiplier was corrected from null to its default, 1.0. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.persistentDamage was corrected from null to its default, true. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.damageRepairMinutes was corrected from null to its default, 0. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.maxTrackedDamagedBlocks was corrected from null to its default, 40000. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.structuralCollapse was corrected from null to its default, true. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.maxCollapseBlocks was corrected from null to its default, 768. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.collapseRegionSize was corrected from null to its default, 48. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.craterEjecta was corrected from null to its default, true. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.ejectaAmount was corrected from null to its default, 0.35. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.realisticDamage was corrected from null to its default, true. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key destruction.materialOverrides was corrected from null to its default, []. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.environmentalDamage was corrected from null to its default, true. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.overpressureRange was corrected from null to its default, 2.6. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.vegetationDamage was corrected from null to its default, true. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.scorchTerrain was corrected from null to its default, true. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.evaporateWater was corrected from null to its default, true. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key environment.lightFlash was corrected from null to its default, true. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire.explosionIgnition was corrected from null to its default, 0.25. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire.fireSpreadMultiplier was corrected from null to its default, 1.0. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire.fireDamageMultiplier was corrected from null to its default, 1.0. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire.burningRemnantSeconds was corrected from null to its default, 45. 
+[11:46:49] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key fire.rainExtinguishes was corrected from null to its default, true. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.missileMaxRange was corrected from null to its default, 1500. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.missilePower was corrected from null to its default, 10.0. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.nukesEnabled was corrected from null to its default, true. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.nuclearPower was corrected from null to its default, 48.0. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.nuclearBlastRadius was corrected from null to its default, 260. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.nukeBlockOpsPerTick was corrected from null to its default, 14000. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.nukeBlastWave was corrected from null to its default, true. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.blastShove was corrected from null to its default, true. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.blastShoveMax was corrected from null to its default, 40. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key entities.bonusKnockback was corrected from null to its default, 0.6. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tnt was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tnt.tntClustering was corrected from null to its default, true. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tnt.tntClusterRadius was corrected from null to its default, 4. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tnt.tntClusterExponent was corrected from null to its default, 0.42. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tnt.tntClusterMaxPower was corrected from null to its default, 64.0. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key strike was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key strike.strikeCountdownSeconds was corrected from null to its default, 5. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key strike.strikeMaxActive was corrected from null to its default, 4. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key strike.strikeRange was corrected from null to its default, 256. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key network was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:46:50] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key network.effectRange was corrected from null to its default, 224. 
+[11:46:50] [main/INFO] [co.d4.ca.CataclysmMod/]: CATACLYSM material registry ready: 13 materials, 0 block assignments, 0 rules
+[11:46:50] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[11:46:50] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Found status: OUTDATED Current: 47.3.0 Target: 47.4.28
+[11:46:51] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[11:46:51] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar%23181!/assets/.mcassetsroot' uses unexpected schema
+[11:46:51] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar%23181!/data/.mcassetsroot' uses unexpected schema
+[11:46:51] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[11:46:53] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[11:46:53] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[11:46:53] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[11:46:53] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[11:46:53] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[11:46:53] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[11:46:53] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[11:46:53] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[11:46:53] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[11:46:53] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[11:46:53] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[11:46:53] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[11:46:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./world/serverconfig/forge-server.toml is not correct. Correcting
+[11:46:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[11:46:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[11:46:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[11:46:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[11:46:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[11:46:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[11:46:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[11:46:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[11:46:54] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[11:46:54] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[11:46:55] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[11:46:55] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[11:46:55] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[11:46:56] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 26%
+[11:46:56] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 83%
+[11:46:56] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 2172 ms
+[11:46:56] [Server thread/INFO] [minecraft/DedicatedServer]: Done (2.950s)! For help, type "help"
+[11:46:56] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: []
+[11:46:56] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[11:46:56] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] enabled (dedicated=true)
+[11:46:56] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] test site origin BlockPos{x=8, y=-54, z=8}
+[11:46:58] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] test site built in 551 ms
+[11:46:59] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] detonating shot 0 power 4.0 at (8.5, -52.5, 8.5)
+[11:46:59] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 4.0: 880 rays, 123 destroyed, 165 cracked, 8 environment, radius 6.4
+[11:47:08] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] detonating shot 1 power 6.0 at (24.5, -52.5, 8.5)
+[11:47:08] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 6.0: 1980 rays, 175 destroyed, 102 cracked, 32 environment, radius 5.4
+[11:47:16] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] detonating shot 2 power 3.0 at (-5.5, -52.5, -3.5)
+[11:47:16] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.0: 495 rays, 8 destroyed, 20 cracked, 67 environment, radius 2.4
+[11:47:23] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] detonating shot 3 power 4.0 at (18.5, -53.5, -5.5)
+[11:47:23] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 4.0: 880 rays, 19 destroyed, 80 cracked, 135 environment, radius 6.2
+[11:47:31] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] detonating shot 4 power 9.0 at (-2.5, -49.5, 16.5)
+[11:47:32] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 9.0: 4455 rays, 561 destroyed, 1024 cracked, 97 environment, radius 16.2
+[11:47:39] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] placed 27 TNT + 1 primed TNT for the cluster test
+[11:47:43] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 16.213112: 9000 rays, 2172 destroyed, 1323 cracked, 24 environment, radius 24.9
+[11:47:48] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] strike scheduled
+[11:47:54] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 16.0: 9000 rays, 2131 destroyed, 1294 cracked, 6 environment, radius 27.2
+[11:48:04] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] detonating shot 7 power 2.0 at (33.5, -52.5, -16.5)
+[11:48:04] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 2.0: 400 rays, 0 destroyed, 56 cracked, 0 environment, radius 0.0
+[11:48:15] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] silo built over BlockPos{x=17, y=-54, z=-18}
+[11:48:15] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] launcher BlockPos{x=17, y=-54, z=-18} loaded, target BlockPos{x=-6, y=-54, z=-19} accepted
+[11:48:15] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] flight kind 3 cruise 225 ticks 196: [t44 out 0 up -54 pitch 90] [t60 out 0 up -43 pitch 90] [t76 out 0 up -11 pitch 90] [t93 out 0 up 40 pitch 90] [t109 out 0 up 93 pitch 90] [t125 out 0 up 146 pitch 90] [t142 out 0 up 200 pitch 90] [t158 out 23 up 210 pitch -90] [t174 out 23 up 157 pitch -90] [t191 out 23 up 103 pitch -90] [t207 out 23 up 50 pitch -90] [t223 out 23 up -3 pitch -90] [t240 out 23 up -54 pitch -90]
+[11:48:15] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] redstone applied to launcher at BlockPos{x=17, y=-54, z=-18} (kind 3)
+[11:48:27] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] big silo with blast door built over BlockPos{x=20, y=-54, z=-23}
+[11:48:27] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] launcher BlockPos{x=20, y=-54, z=-23} loaded, target BlockPos{x=-452, y=-54, z=48} accepted
+[11:48:27] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] flight kind 1 cruise 243 ticks 242: [t44 out 0 up -54 pitch 90] [t64 out 0 up -37 pitch 90] [t84 out 0 up 12 pitch 90] [t104 out 0 up 92 pitch 90] [t124 out 0 up 184 pitch 90] [t144 out 45 up 243 pitch 0] [t165 out 137 up 243 pitch 0] [t185 out 230 up 243 pitch 0] [t205 out 322 up 243 pitch 0] [t225 out 393 up 206 pitch -72] [t245 out 421 up 119 pitch -72] [t265 out 450 up 31 pitch -72] [t286 out 477 up -54 pitch -72]
+[11:48:27] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] redstone applied to launcher at BlockPos{x=20, y=-54, z=-23} (kind 4)
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 64 destroyed, 84 cracked, 22 environment, radius 5.5
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 73 destroyed, 98 cracked, 26 environment, radius 5.9
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 57 destroyed, 62 cracked, 6 environment, radius 4.5
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 59 destroyed, 78 cracked, 0 environment, radius 4.5
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 60 destroyed, 75 cracked, 7 environment, radius 5.7
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 62 destroyed, 91 cracked, 14 environment, radius 6.3
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 46 destroyed, 52 cracked, 3 environment, radius 5.0
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 67 destroyed, 104 cracked, 17 environment, radius 6.2
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 60 destroyed, 67 cracked, 1 environment, radius 4.3
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 41 destroyed, 55 cracked, 3 environment, radius 5.3
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 65 destroyed, 98 cracked, 23 environment, radius 5.3
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 59 destroyed, 79 cracked, 0 environment, radius 5.3
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 58 destroyed, 76 cracked, 0 environment, radius 4.8
+[11:48:28] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 72 destroyed, 121 cracked, 0 environment, radius 5.4
+[11:48:42] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 48.0: 9000 rays, 14096 destroyed, 4749 cracked, 0 environment, radius 75.7
+[11:48:44] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2025ms or 40 ticks behind
+[11:49:11] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] smoke screen warhead at ground -60
+[11:49:19] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] showcase: blast door at BlockPos{x=-62, y=-61, z=78}, elevator shaft at BlockPos{x=-50, y=-60, z=78} floors [-60, -48]
+[11:49:19] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] strike: Launch Pad at BlockPos{x=-69, y=-60, z=28} accepts Tactical Nuke -> true, link via part -> BlockPos{x=-69, y=-60, z=28}, ADDED
+[11:49:19] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] strike: Launch Pad at BlockPos{x=-62, y=-60, z=28} accepts Nuclear Missile -> true, link via part -> BlockPos{x=-62, y=-60, z=28}, ADDED
+[11:49:19] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] strike: Missile Launcher at BlockPos{x=-56, y=-60, z=28} accepts Cruise Missile -> true, link via part -> BlockPos{x=-56, y=-60, z=28}, ADDED
+[11:49:19] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] strike: Missile Launcher at BlockPos{x=-53, y=-60, z=28} accepts Cluster Missile -> true, link via part -> BlockPos{x=-53, y=-60, z=28}, ADDED
+[11:49:19] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] strike: console BlockPos{x=-62, y=-60, z=40} has 4 links, small launcher refuses a nuke: true
+[11:49:21] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] showcase: door opening, elevator called true
+[11:49:29] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] showcase: door progress 1.0 passable true; elevator top -47.98 (floor -48), rider y -47.98 -> door OK elevator OK
+[11:49:33] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] flight kind 7 cruise 233 ticks 209: [t44 out 0 up -60 pitch 90] [t61 out 0 up -47 pitch 90] [t78 out 0 up -11 pitch 90] [t96 out 0 up 49 pitch 90] [t113 out 0 up 116 pitch 90] [t131 out 0 up 182 pitch 90] [t148 out 28 up 233 pitch 1] [t165 out 95 up 233 pitch 0] [t183 out 138 up 192 pitch -72] [t200 out 159 up 129 pitch -72] [t218 out 179 up 66 pitch -72] [t235 out 200 up 2 pitch -72] [t253 out 220 up -60 pitch -72]
+[11:49:33] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] strike: salvo -> Salvo away: 3 missiles -> -62, -192
+[11:49:34] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] flight kind 0 cruise 230 ticks 198: [t44 out 0 up -60 pitch 90] [t60 out 0 up -49 pitch 90] [t77 out 0 up -16 pitch 90] [t93 out 0 up 38 pitch 90] [t110 out 0 up 98 pitch 90] [t126 out 0 up 158 pitch 90] [t143 out 4 up 217 pitch 58] [t159 out 58 up 223 pitch -41] [t176 out 81 up 168 pitch -72] [t192 out 99 up 111 pitch -72] [t209 out 118 up 54 pitch -72] [t225 out 136 up -4 pitch -72] [t242 out 155 up -60 pitch -72]
+[11:49:34] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] flight kind 3 cruise 237 ticks 225: [t44 out 0 up -60 pitch 90] [t62 out 0 up -46 pitch 90] [t81 out 0 up -3 pitch 90] [t100 out 0 up 66 pitch 90] [t119 out 0 up 144 pitch 90] [t137 out 3 up 221 pitch 66] [t156 out 73 up 237 pitch 0] [t175 out 151 up 237 pitch 0] [t194 out 227 up 230 pitch -40] [t212 out 254 up 158 pitch -72] [t231 out 278 up 85 pitch -72] [t250 out 302 up 11 pitch -72] [t269 out 325 up -60 pitch -72]
+[11:49:46] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 24.0: 9000 rays, 5335 destroyed, 3558 cracked, 0 environment, radius 39.2
+[11:49:46] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 10.0: 5500 rays, 786 destroyed, 820 cracked, 0 environment, radius 15.7
+[11:49:48] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 54 destroyed, 82 cracked, 0 environment, radius 4.1
+[11:49:48] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 56 destroyed, 82 cracked, 0 environment, radius 5.0
+[11:49:48] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 55 destroyed, 81 cracked, 0 environment, radius 4.9
+[11:49:49] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 52 destroyed, 87 cracked, 0 environment, radius 4.3
+[11:49:49] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 76 destroyed, 113 cracked, 0 environment, radius 5.4
+[11:49:49] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 62 destroyed, 98 cracked, 0 environment, radius 6.0
+[11:49:49] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 56 destroyed, 84 cracked, 0 environment, radius 5.0
+[11:49:49] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 58 destroyed, 76 cracked, 0 environment, radius 5.0
+[11:49:49] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 77 destroyed, 92 cracked, 0 environment, radius 5.9
+[11:49:49] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 58 destroyed, 70 cracked, 0 environment, radius 4.9
+[11:49:49] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 58 destroyed, 84 cracked, 0 environment, radius 4.8
+[11:49:49] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 53 destroyed, 82 cracked, 0 environment, radius 4.8
+[11:49:49] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 53 destroyed, 84 cracked, 0 environment, radius 5.6
+[11:49:49] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] explosion power 3.4: 635 rays, 65 destroyed, 81 cracked, 0 environment, radius 4.8
+[11:50:24] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] stats: explosions=42 destroyed=27092 cracked=15527 environment=491 damagedTracked=8625 queued=0 fires=52 houseFloorHoles=21 materials=true
+[11:50:24] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] crater ejecta blocks placed: 6876
+[11:50:24] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] cluster: merged 28 TNT into power 16.213112; strikes pending 0
+[11:50:24] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] strike control test OK
+[11:50:24] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: [cataclysmx selftest] CATACLYSM SELFTEST PASS
+[11:50:24] [Server thread/INFO] [co.d4.ca.CataclysmMod/]: CATACLYSM SELFTEST PASS
+[11:50:24] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[11:50:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[11:50:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[11:50:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[11:50:28] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[11:50:28] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[11:50:28] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[11:50:28] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:50:28] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:50:28] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/servertest-1796903193038.json
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.8/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 59s
+10 actionable tasks: 7 executed, 3 up-to-date
