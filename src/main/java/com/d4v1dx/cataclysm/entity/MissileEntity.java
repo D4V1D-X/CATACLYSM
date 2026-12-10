@@ -203,6 +203,7 @@ public class MissileEntity extends Entity {
     public Vec3 dirAt(float age) {
         if (age < IGNITION + 1) return new Vec3(0, 1, 0);
         Vec3 d = posAt(age + 0.5f).subtract(posAt(age - 0.5f));
+        if (d.lengthSqr() < 1e-8) d = posAt(age).subtract(posAt(age - 1.5f)); // the last instant: keep the dive heading
         double l = d.length();
         return l < 1e-5 ? new Vec3(0, 1, 0) : d.scale(1 / l);
     }
