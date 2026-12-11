@@ -18,19 +18,19 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Films "the village": villagers, the silo launch, the far shot of the nuke, and the aftermath (portrait). */
+/** Films "village war" (portrait): two villages, their launches, an ICBM chase, the strikes, two nukes, the aftermath. */
 @Mod.EventBusSubscriber(modid = CataclysmMod.MODID, value = Dist.CLIENT)
 public final class NukeFilmDirector {
-    // village, silo (inside), silo (outside, second launch), village again, far shot + nuke, aftermath
-    private static final int[] FRAMES = {150, 150, 220, 120, 480, 150};
-    private static final int[][] CUES = {{}, {10, 45}, {8}, {}, {45}, {}};
-    private static final int[] WARM = {30000, 14000, 8000, 8000, 15000, 40000};
+    // A street, B street, A silo launch, B salvo, ICBM chase, strikes on B, tactical nuke on A, strategic nuke on B, aftermath
+    private static final int[] FRAMES = {150, 150, 210, 210, 300, 260, 330, 480, 180};
+    private static final int[][] CUES = {{}, {}, {10, 209}, {10, 209}, {5, 299}, {20, 55, 90, 130, 175}, {30}, {45}, {}};
+    private static final int[] WARM = {35000, 15000, 8000, 10000, 8000, 10000, 12000, 15000, 40000};
 
     private static int shot = -1, frame, stage;
     private static long warmUntil;
     private static boolean finished;
     private static float fov = 70f;
-    private static Vec3 smoothLook;
+    private static Vec3 smoothLook, smoothPos;
     private static double camY = Double.NaN;
     private static long lastNs;
     private static double ema = 200;
@@ -39,7 +39,7 @@ public final class NukeFilmDirector {
     }
 
     private static void log(String msg, Object... args) {
-        CataclysmMod.LOGGER.info("[cataclysmx nukefilm] " + msg, args);
+        CataclysmMod.LOGGER.info("[cataclysmx warfilm] " + msg, args);
     }
 
     @SubscribeEvent
@@ -83,6 +83,7 @@ public final class NukeFilmDirector {
             shot++;
             frame = 0;
             smoothLook = null;
+            smoothPos = null;
             camY = Double.NaN;
             if (shot == 0) server.execute(NukeFilmScenes::build);
             stage = -1;
@@ -118,58 +119,98 @@ public final class NukeFilmDirector {
         return t * t * (3 - 2 * t);
     }
 
+    private static double high(Minecraft mc, double x, double z, double above, double min) {
+        return Math.max(mc.level.getHeight(Heightmap.Types.WORLD_SURFACE, (int) x, (int) z) + above, min);
+    }
+
     private static void place(Minecraft mc, float partial) {
-        double X = NukeFilmScenes.vx + 0.5, Y = NukeFilmScenes.vy, Z = NukeFilmScenes.vz + 0.5;
+        Vec3 A = new Vec3(NukeFilmScenes.ax + 0.5, NukeFilmScenes.ay, NukeFilmScenes.az + 0.5);
+        Vec3 B = new Vec3(NukeFilmScenes.bx + 0.5, NukeFilmScenes.by, NukeFilmScenes.bz + 0.5);
         double f = stage == 2 ? frame : 0;
         double t = ease(f / Math.max(1, FRAMES[shot] - 1));
         double lin = Mth.clamp(f / Math.max(1, FRAMES[shot] - 1), 0, 1);
-        Vec3 G = new Vec3(X, Y, Z + 30);
         Vec3 pos, look;
-        double follow = 0.3;
+        double follow = 0.3, posFollow = 1.0;
         switch (shot) {
-            case 0 -> {
-                pos = lerp(new Vec3(X - 1.0, Y + 1.6, Z + 1), new Vec3(X - 0.4, Y + 1.75, Z + 13), t);
-                look = new Vec3(X + 0.5 + 2.5 * Math.sin(lin * Math.PI), Y + 1.4, Z + 42);
+            case 0 -> { // down A's street at eye level, villagers about
+                pos = lerp(A.add(-0.6, 1.65, -9), A.add(-0.3, 1.8, 5), t);
+                look = A.add(0.5 + 2.5 * Math.sin(lin * Math.PI), 1.3, 40);
                 fov = 72f;
             }
-            case 1 -> {
-                double cx = NukeFilmScenes.sx + 0.5, cz = NukeFilmScenes.sz + 0.5, sy = NukeFilmScenes.sy;
-                pos = lerp(new Vec3(cx - 2.5, sy - 11.3, cz - 2.5), new Vec3(cx - 2.3, sy - 10.9, cz - 2.3), t);
-                double up = ease((f - 15) / 60.0);
-                look = lerp(new Vec3(cx, sy - 8, cz), new Vec3(cx, sy + 8, cz), up * 0.55);
-                Entity m = nearest(mc, cx, sy - 8, cz);
-                if (m != null && m.getY() > sy - 10.5) {
-                    look = m.getPosition(partial).add(0, 1.5, 0);
-                    follow = 0.35;
+            case 1 -> { // B from the rooftops, craning down
+                pos = lerp(B.add(10, 8.5, -11), B.add(6, 5, -1), t);
+                look = B.add(0, 1, 26);
+                fov = 70f;
+            }
+            case 2 -> { // A's silo launch, seen over the rooftops
+                Vec3 S = new Vec3(NukeFilmScenes.sx + 0.5, NukeFilmScenes.sy, NukeFilmScenes.sz + 0.5);
+                pos = lerp(A.add(-1.5, 9, 22), A.add(-2.5, 9.6, 19), t);
+                look = S.add(0, 3, 0);
+                Entity m = nearest(mc, S.add(0, -8, 0), 80);
+                if (m != null && m.getY() > S.y + 3) {
+                    look = m.getPosition(partial).add(0, 2, 0);
+                    follow = 0.3;
+                }
+                fov = 74f;
+            }
+            case 3 -> { // B's salvo from behind the Strike Control
+                Vec3 Q = new Vec3(NukeFilmScenes.qx + 0.5, NukeFilmScenes.qy, NukeFilmScenes.qz + 0.5);
+                pos = lerp(Q.add(1.5, 2.1, 24), Q.add(0.8, 2.4, 22), t);
+                look = Q.add(0, 3, 0);
+                Vec3 avg = average(mc, Q, 120, Q.y + 6, partial);
+                if (avg != null) {
+                    look = avg;
+                    follow = 0.2;
                 }
                 fov = 80f;
             }
-            case 2 -> {
-                double cx = NukeFilmScenes.sx + 0.5, cz = NukeFilmScenes.sz + 0.5, sy = NukeFilmScenes.sy;
-                pos = lerp(new Vec3(cx - 17, sy + 1.4, cz + 13), new Vec3(cx - 15.5, sy + 2.2, cz + 11.5), t);
-                look = new Vec3(cx, sy + 1, cz);
-                Entity m = nearest(mc, cx, sy - 8, cz);
-                if (m != null && m.getY() > sy - 3) {
-                    look = m.getPosition(partial).add(0, 1.5, 0);
-                    follow = 0.3;
+            case 4 -> { // ride along with A's ICBM
+                Vec3 P = new Vec3(NukeFilmScenes.px + 0.5, NukeFilmScenes.py, NukeFilmScenes.pz + 0.5);
+                pos = lerp(P.add(-13, 2.5, 11), P.add(-11, 3.5, 9), Math.min(1, f / 70.0));
+                look = P.add(0, 5, 0);
+                Entity m = nearest(mc, P, 2000);
+                if (m != null && m.getY() > P.y + 6) {
+                    Vec3 mp = m.getPosition(partial);
+                    Vec3 d = new Vec3(m.getX() - m.xo, m.getY() - m.yo, m.getZ() - m.zo);
+                    if (d.lengthSqr() < 1e-4) d = new Vec3(0, 1, 0);
+                    d = d.normalize();
+                    Vec3 side = d.cross(new Vec3(0, 1, 0));
+                    if (side.lengthSqr() < 1e-4) side = new Vec3(1, 0, 0);
+                    side = side.normalize();
+                    pos = mp.subtract(d.scale(15)).add(side.scale(4)).add(0, -2.5, 0);
+                    look = mp.add(d.scale(10));
+                    follow = 0.35;
+                    posFollow = 0.35;
                 }
-                fov = 76f;
+                fov = 78f;
             }
-            case 3 -> {
-                pos = lerp(new Vec3(X + 1.5, Y + 1.5, Z + 21), new Vec3(X + 1.0, Y + 1.6, Z + 23.5), t);
-                look = new Vec3(X - 2, Y + 1.2, Z + 30);
-                fov = 70f;
+            case 5 -> { // strikes rain on B
+                pos = lerp(B.add(-34, 12, -18), B.add(-30, 10, -14), t);
+                look = B.add(0, 2, 22);
+                fov = 72f;
             }
-            case 4 -> {
-                double bx = G.x - 125, bz = G.z - 130;
-                if (Double.isNaN(camY)) camY = Math.max(mc.level.getHeight(Heightmap.Types.WORLD_SURFACE, (int) bx, (int) bz) + 28, Y + 40);
-                pos = lerp(new Vec3(bx, camY, bz), new Vec3(bx + 6, camY + 3, bz + 8), lin);
+            case 6 -> { // tactical nuke on A, from the hills to the south-east
+                Vec3 G = A.add(0, 0, 24);
+                double cx = G.x + 115, cz = G.z + 100;
+                if (Double.isNaN(camY)) camY = high(mc, cx, cz, 22, A.y + 30);
+                pos = lerp(new Vec3(cx, camY, cz), new Vec3(cx - 4, camY + 2, cz - 3), lin);
+                double tk = Math.max(0, (f - 30) * TrailerDirector.TICKS_PER_FRAME);
+                look = G.add(0, 4 + 80 * (1 - Math.exp(-tk / 200.0)), 0);
+                fov = 72f;
+                follow = 0.2;
+            }
+            case 7 -> { // strategic nuke on B, the far shot
+                Vec3 G = B.add(0, 0, 24);
+                double cx = G.x - 125, cz = G.z - 130;
+                if (Double.isNaN(camY)) camY = high(mc, cx, cz, 28, B.y + 40);
+                pos = lerp(new Vec3(cx, camY, cz), new Vec3(cx + 6, camY + 3, cz + 8), lin);
                 double tk = Math.max(0, (f - 45) * TrailerDirector.TICKS_PER_FRAME);
                 look = G.add(0, 2 + 190 * (1 - Math.exp(-tk / 230.0)), 0);
                 fov = 74f;
                 follow = 0.2;
             }
-            default -> {
+            default -> { // over what is left of B
+                Vec3 G = B.add(0, 0, 24);
                 pos = lerp(G.add(-95, 22, -95), G.add(-75, 34, -55), t);
                 look = lerp(G.add(0, -2, 0), G.add(0, -6, 10), t);
                 fov = 70f;
@@ -177,6 +218,9 @@ public final class NukeFilmDirector {
         }
         if (smoothLook == null || stage != 2) smoothLook = look;
         else smoothLook = lerp(smoothLook, look, follow);
+        if (smoothPos == null || stage != 2) smoothPos = pos;
+        else smoothPos = lerp(smoothPos, pos, posFollow);
+        pos = smoothPos;
         Vec3 d = smoothLook.subtract(pos);
         float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
         float pitch = (float) (-Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);
@@ -194,18 +238,30 @@ public final class NukeFilmDirector {
         p.yHeadRot = p.yHeadRotO = yaw;
     }
 
-    private static Entity nearest(Minecraft mc, double x, double y, double z) {
+    private static Entity nearest(Minecraft mc, Vec3 at, double within) {
         Entity best = null;
-        double bd = 600 * 600;
+        double bd = within * within;
         for (Entity e : mc.level.entitiesForRendering()) {
             if (!(e instanceof MissileEntity)) continue;
-            double d = e.distanceToSqr(x, y, z);
+            double d = e.distanceToSqr(at);
             if (d < bd) {
                 bd = d;
                 best = e;
             }
         }
         return best;
+    }
+
+    /** Mean position of the missiles near {@code at} that have climbed above {@code aboveY}, or null. */
+    private static Vec3 average(Minecraft mc, Vec3 at, double within, double aboveY, float partial) {
+        Vec3 sum = Vec3.ZERO;
+        int n = 0;
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (!(e instanceof MissileEntity) || e.distanceToSqr(at) > within * within || e.getY() < aboveY) continue;
+            sum = sum.add(e.getPosition(partial));
+            n++;
+        }
+        return n == 0 ? null : sum.scale(1.0 / n).add(0, 2, 0);
     }
 
     @SubscribeEvent

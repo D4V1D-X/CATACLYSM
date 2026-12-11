@@ -2,7 +2,7 @@ name: Film trailer
 
 on:
   push:
-    branches: [ trailer, nukefilm ]
+    branches: [ warfilm ]
   workflow_dispatch:
 
 permissions:
@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
-      PROD: ${{ github.ref_name == 'nukefilm' && github.ref_name || 'trailer' }}
-      SCREEN: ${{ github.ref_name == 'nukefilm' && '720x1280x24' || '1280x720x24' }}
+      PROD: nukefilm
+      SCREEN: 720x1280x24
     steps:
       - uses: actions/checkout@v4
 
@@ -66,7 +66,7 @@ jobs:
         run: |
           mkdir -p out logs/frames
           ls run/screenshots | head -5 || true
-          for s in 0 1 2 3 4 5 6 7 8; do
+          for s in 0 1 2 3 4 5 6 7 8 9; do
             if ls run/screenshots/tr_${s}_*.png >/dev/null 2>&1; then
               ffmpeg -y -loglevel error -framerate 30 -i run/screenshots/tr_${s}_%05d.png -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p out/scene${s}.mp4
               cp "$(ls run/screenshots/tr_${s}_*.png | sort | sed -n '60p')" logs/frames/ 2>/dev/null || true
@@ -82,17 +82,17 @@ jobs:
         run: |
           cd logs
           git init -q
-          git checkout -q -b $PROD-logs
+          git checkout -q -b warfilm-logs
           git add -A
           git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "Trailer logs for ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" $PROD-logs
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" warfilm-logs
 
       - name: Publish footage
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete $PROD-footage -y --cleanup-tag || true
+          gh release delete warfilm-footage -y --cleanup-tag || true
           if ls out/*.mp4 >/dev/null 2>&1; then
-            gh release create $PROD-footage out/*.mp4 --prerelease --target "${{ github.sha }}" --title "Trailer footage" --notes "Raw scenes filmed by TrailerDirector at ${{ github.sha }}"
+            gh release create warfilm-footage out/*.mp4 --prerelease --target "${{ github.sha }}" --title "Trailer footage" --notes "Raw scenes filmed by TrailerDirector at ${{ github.sha }}"
           fi
