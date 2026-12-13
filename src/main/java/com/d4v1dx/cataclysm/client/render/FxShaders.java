@@ -13,6 +13,7 @@ public final class FxShaders {
     public static ShaderInstance distort;
     public static ShaderInstance bodycam;
     public static ShaderInstance smoke;
+    public static ShaderInstance nuke;
 
     private FxShaders() {
     }
@@ -34,6 +35,14 @@ public final class FxShaders {
         } catch (Throwable t) {
             smoke = null;
             CataclysmMod.LOGGER.error("CATACLYSM volumetric smoke shader unavailable", t);
+        }
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), CataclysmMod.id("fx_nuke"), DefaultVertexFormat.POSITION),
+                    sh -> nuke = sh);
+            com.d4v1dx.cataclysm.client.fx.NukeNoise.prepare();
+        } catch (Throwable t) {
+            nuke = null;
+            CataclysmMod.LOGGER.error("CATACLYSM nuke cloud shader unavailable", t);
         }
     }
 }

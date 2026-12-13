@@ -76,6 +76,7 @@ public final class FxEngine {
         effects.clear();
         extras.clear();
         NukeEffect.restoreVanillaClouds();
+        NukeRenderer.clear();
         budgetBoost = 0;
         viewBoost = 0f;
         com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.clear();
@@ -328,6 +329,11 @@ public final class FxEngine {
         for (ExplosionEffect e : effects) e.contributeLight(lights, partial);
         for (FxEffect e : extras) e.contributeLight(lights, partial);
         com.d4v1dx.cataclysm.client.missile.MissileClient.contributeLights(lights, partial);
+        try {
+            NukeRenderer.render(event);
+        } catch (Throwable t) {
+            CataclysmMod.LOGGER.error("CATACLYSM nuke cloud render failed", t);
+        }
         try {
             com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.render(event);
         } catch (Throwable t) {

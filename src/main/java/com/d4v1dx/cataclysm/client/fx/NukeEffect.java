@@ -34,7 +34,7 @@ public final class NukeEffect implements FxEffect {
     final float R, S, fb, hCap;
     /** low-yield tactical warhead (orange cauliflower cloud, billowing dust skirt) */
     final boolean tactical;
-    private NukeCloud cloud;
+    private boolean registered;
     private final FastRand r = new FastRand(0x4E554B45L);
     private int age;
     private boolean heard, rumbled, flashed1, flashed2, shockDust;
@@ -75,7 +75,61 @@ public final class NukeEffect implements FxEffect {
     /** Called when the effect is dropped early (or ends): release the cloud layer and the volumes. */
     void discard() {
         hideVanillaClouds(false);
-        if (cloud != null) cloud.finish();
+        NukeRenderer.remove(this);
+    }
+
+    int age() {
+        return age;
+    }
+
+    private static float sstep(float a, float b, float v) {
+        float t = Math.max(0f, Math.min(1f, (v - a) / (b - a)));
+        return t * t * (3 - 2 * t);
+    }
+
+    /**
+     * The cloud's shape at time t (ticks, fractional) for the cloud shader: cap height and radius, ring and tube
+     * radii, stem, skirt, surge, heat, collar and pileus, then the box half-width, height and the time in seconds.
+     */
+    void volume(float t, float[] u) {
+        boolean tac = tactical;
+        float Hc = fb * 0.8f + hCap * (1 - (float) Math.exp(-t / 260.0));
+        float Rc = fb * (0.8f + 2.3f * (1 - (float) Math.exp(-t / 240.0))) + Math.max(0, t - 700) * 0.02f * S;
+        if (tac) {
+            Hc *= 0.62f;
+            Rc *= 0.9f;
+        }
+        float A = Rc * (tac ? 0.28f : 0.5f) * sstep(6, 140, t);
+        float B = Rc * (tac ? 0.92f : 0.58f) - A * 0.15f;
+        u[0] = Hc;
+        u[1] = Rc;
+        u[2] = A;
+        u[3] = B;
+        u[4] = tac ? 0.95f : 0.78f;
+        u[5] = tac ? 0.95f : 0.78f;
+        u[6] = t * 0.0012f;
+        u[7] = fb * (0.55f + 0.45f * (1 - (float) Math.exp(-t / 5.0)));
+        float stemR = Rc * (tac ? 0.34f : 0.2f) * sstep(15, 160, t), skirtR = Rc * (tac ? 1.1f : 0.85f) * sstep(10, 220, t);
+        u[8] = stemR;
+        u[9] = Hc - B * 0.3f;
+        u[10] = skirtR;
+        u[11] = Rc * 0.35f;
+        float surgeR = (tac ? R * 0.75f : R * 0.62f) * (1 - (float) Math.exp(-t / 40.0));
+        u[12] = surgeR;
+        u[13] = (tac ? 0.12f : 0.07f) * R * sstep(0, 60, t);
+        u[14] = sstep(0, 25, t) * (1 - sstep(900, 1500, t));
+        u[15] = sstep(LIFE - 500, LIFE, t);
+        u[16] = (float) Math.exp(-t / (tac ? 260.0 : 420.0));
+        u[17] = (float) Math.exp(-t / 25.0);
+        u[18] = tac ? 0f : sstep(10, 40, t) * (1 - sstep(80, 200, t)) * 0.5f;
+        u[19] = tac ? 1f : 0f;
+        u[20] = Hc - B * 0.55f;
+        u[21] = Rc * 0.92f;
+        u[22] = Rc * 1.38f;
+        u[23] = tac ? 0f : sstep(40, 120, t) * (1 - sstep(300, 600, t)) * 0.2f;
+        u[24] = Math.max(Math.max(Rc * 1.7f, surgeR * 1.15f), skirtR * 1.3f) + 10f;
+        u[25] = Hc + Rc * 1.3f + 10f;
+        u[26] = t / 20f;
     }
 
     /** Puts the player's cloud setting back (also when effects are cleared on leaving a world). */
@@ -159,17 +213,18 @@ public final class NukeEffect implements FxEffect {
         age++;
         if (age == 1) {
             hideVanillaClouds(true);
-            cloud = NukeCloud.start(this, LIFE);
+            if (NukeRenderer.available()) {
+                NukeRenderer.add(this);
+                registered = true;
+            }
             clearOldSmoke();
             com.d4v1dx.cataclysm.client.ClientSelfTest.onNuke(x, y, z, R, tactical);
             if (com.d4v1dx.cataclysm.selftest.SelfTest.ENABLED || Boolean.getBoolean("cataclysmx.clientselftest")) {
-                com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke cloud volume {}", cloud == null ? "off"
-                        : cloud.cloud.nx + "x" + cloud.cloud.ny + "x" + cloud.cloud.nz + " cell " + cloud.cloud.h + ", surge "
-                        + cloud.surge.nx + "x" + cloud.surge.ny + "x" + cloud.surge.nz + " cell " + cloud.surge.h);
+                com.d4v1dx.cataclysm.CataclysmMod.LOGGER.info("[cataclysmx selftest] nuke cloud {}", registered ? "ray-marched per pixel" : "particles (volumetrics off)");
             }
         }
-        // the volumetric cloud replaces the particle cap, stem, rings and surge when volumetric smoke is on
-        boolean vol = cloud != null && cloud.active();
+        // the ray-marched cloud replaces the particle cap, stem, rings and surge when volumetrics are on
+        boolean vol = registered && NukeRenderer.available();
         Minecraft mc = Minecraft.getInstance();
         Particles p = FxEngine.INSTANCE.particles;
         Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
@@ -218,11 +273,11 @@ public final class NukeEffect implements FxEffect {
         float cr = capR(t), rm = cr * 0.44f, rise = riseSpeed(t);
 
         // ---- fireball: white-hot swelling sphere and blinding core
-        if (age < (vol ? 10 : 70)) {
+        if (age < 70) {
             float grow = 1f - (float) Math.exp(-age / 6.0);
             float rad = fb * grow;
             double fy = y + fb * 0.55 + Math.max(0, age - 20) * rise * 0.7;
-            for (int i = 0; i < 30; i++) {
+            for (int i = 0; i < (vol ? 0 : 30); i++) {
                 float[] u = unit();
                 if (u[1] < -0.2f) u[1] = -u[1] * 0.3f; // it sits on the ground
                 int k = p.spawn(Particles.FIRE, x + u[0] * rad * 0.85, fy + u[1] * rad * 0.85, z + u[2] * rad * 0.85,
@@ -438,7 +493,7 @@ public final class NukeEffect implements FxEffect {
             }
         }
         if (age >= LIFE) {
-            if (cloud != null) cloud.finish();
+            NukeRenderer.remove(this);
             hideVanillaClouds(false);
         }
         return age < LIFE;
