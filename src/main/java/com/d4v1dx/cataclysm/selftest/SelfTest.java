@@ -432,15 +432,15 @@ public final class SelfTest {
         // turn the picture black
         if (!dedicated && t >= last + 1690 && t <= last + 1900) closeNuke(l, t - (last + 1690));
         for (int i = 0; i < 3; i++) {
-            int at = last + new int[]{2110, 2220, 2262}[i];
+            int at = last + new int[]{2110, 2250, 2320}[i];
             if (t == at - 6 && !dedicated) {
                 net.minecraft.world.phys.Vec3[] v = NuclearSelfTest.view(i);
                 for (ServerPlayer p : l.players()) look(p, v[0], v[1]);
             }
             if (t == at) NuclearSelfTest.open(l, i);
         }
-        if (t == last + 2295) NuclearSelfTest.verify(l);
-        if (t == last + 2300) verify(l);
+        if (t == last + 2380) NuclearSelfTest.verify(l);
+        if (t == last + 2385) verify(l);
     }
 
     private static BlockPos site, console, salvoTarget;

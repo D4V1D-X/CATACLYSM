@@ -48,9 +48,9 @@ public final class ClientSelfTest {
     public static void onAnimatedDoor(String type) {
         if (!SelfTest.ENABLED || done || !DOOR_SHOTS.add(type)) return;
         int[] at = switch (type) {
-            case "vault" -> new int[]{14, 34, 60, 100};
-            case "sliding" -> new int[]{12, 30};
-            default -> new int[]{8, 22};
+            case "vault" -> new int[]{10, 30, 55, 90, 125};
+            case "sliding" -> new int[]{12, 30, 55};
+            default -> new int[]{8, 20, 40};
         };
         for (int off : at) SHOTS.add(new Shot(ticks + off, String.format("door_%s_t%03d.png", type, off)));
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));

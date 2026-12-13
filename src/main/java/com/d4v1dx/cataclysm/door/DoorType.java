@@ -6,11 +6,11 @@ import net.minecraft.core.Direction;
 /** The animated doors: footprint, opening, timing. */
 public enum DoorType {
     /** round Fallout-style cog door in a 5x5 wall frame: pulls out, then rolls aside along the wall */
-    VAULT(-2, 2, 0, 4, true, 110),
+    VAULT(-2, 2, 0, 4, true, 130),
     /** two heavy leaves in a 5x4 frame that slide apart into the wall */
-    SLIDING(-2, 2, 0, 3, true, 50),
+    SLIDING(-2, 2, 0, 3, true, 60),
     /** round lid in a 3x3 floor frame, swinging up on a hinge */
-    HATCH(-1, 1, -1, 1, false, 30);
+    HATCH(-1, 1, -1, 1, false, 44);
 
     public final int aMin, aMax, bMin, bMax, ticks;
     /** in a wall (a along the wall, b up) or in the floor (a across, b along the facing) */
@@ -43,9 +43,9 @@ public enum DoorType {
     /** How far through the opening animation the way through is clear. */
     public float passableAt() {
         return switch (this) {
-            case VAULT -> 0.55f;
-            case SLIDING -> 0.7f;
-            case HATCH -> 0.6f;
+            case VAULT -> 0.8f;   // the cog has rolled clear of the doorway
+            case SLIDING -> 0.8f;
+            case HATCH -> 0.65f;
         };
     }
 }
