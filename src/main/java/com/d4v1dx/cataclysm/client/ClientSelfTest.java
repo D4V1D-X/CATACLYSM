@@ -355,7 +355,8 @@ public final class ClientSelfTest {
                 mt.bindWrite(false);
                 Screenshot.grab(mc.gameDirectory, s.name, mc.getMainRenderTarget(), msg -> {
                 });
-                CataclysmMod.LOGGER.info("[cataclysmx selftest] screenshot {} ({})", s.name, FxEngine.INSTANCE.stats());
+                CataclysmMod.LOGGER.info("[cataclysmx selftest] screenshot {} ({}) flash: {}", s.name, FxEngine.INSTANCE.stats(),
+                        com.d4v1dx.cataclysm.client.fx.NukeGlare.debug());
             } catch (Throwable t) {
                 CataclysmMod.LOGGER.error("[cataclysmx selftest] screenshot failed", t);
             }

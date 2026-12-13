@@ -18,13 +18,14 @@ public final class SoftDepth {
     public static int capture() {
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         if (main.getDepthTextureId() <= 0) return -1;
+        int prev = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING); // before anything: making a target rebinds and resizes the viewport
         if (target == null || target.width != main.width || target.height != main.height) {
             if (target != null) target.destroyBuffers();
             target = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
         }
-        int prev = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
         target.copyDepthFrom(main);
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, prev);
+        com.mojang.blaze3d.systems.RenderSystem.viewport(0, 0, main.width, main.height);
         return target.getDepthTextureId();
     }
 

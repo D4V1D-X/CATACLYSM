@@ -90,22 +90,42 @@ public final class NukeGlare {
         ScreenEffects.setNukeWash(Math.min(1f, wash));
     }
 
+    /** What the last frame's flash pass did (self-test diagnostics). */
+    private static String state = "idle";
+
+    public static String debug() {
+        return state;
+    }
+
     public static void render(RenderLevelStageEvent event) {
-        if (FLASHES.isEmpty() || FxShaders.glare == null || !FxSettings.cameraEffects) return;
+        if (FLASHES.isEmpty()) {
+            state = "no flash";
+            return;
+        }
+        if (FxShaders.glare == null || !FxSettings.cameraEffects) {
+            state = "off: shader " + (FxShaders.glare != null) + " camera fx " + FxSettings.cameraEffects;
+            return;
+        }
         int depth;
         try {
             depth = SoftDepth.capture();
         } catch (Throwable t) {
             depth = -1;
         }
-        if (depth <= 0) return;
+        if (depth <= 0) {
+            state = "no depth copy";
+            return;
+        }
         int color;
         try {
             color = SceneColor.capture(4);
         } catch (Throwable t) {
             color = -1;
         }
-        if (color <= 0) return;
+        if (color <= 0) {
+            state = "no colour copy";
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         Vec3 cam = event.getCamera().getPosition();
         float partial = event.getPartialTick();
@@ -125,7 +145,10 @@ public final class NukeGlare {
                 best = f;
             }
         }
-        if (best == null || bestG < 0.01f) return;
+        if (best == null || bestG < 0.01f) {
+            state = "faded";
+            return;
+        }
         Vector4f v = new Vector4f((float) (best.x - cam.x), (float) (best.y + best.height - cam.y), (float) (best.z - cam.z), 1f);
         view.transform(v);
         proj.transform(v);
@@ -137,6 +160,7 @@ public final class NukeGlare {
             sy = (v.y / v.w) * 0.5f + 0.5f;
             sd = Math.min(1f, (v.z / v.w) * 0.5f + 0.5f);
         }
+        state = String.format("drawn: age %d glare %.2f wash %.2f at %.3f,%.3f depth %.5f", best.age, bestG, ScreenEffects.nukeWash(), sx, sy, sd);
         var sh = FxShaders.glare;
         var window = mc.getWindow();
         sh.safeGetUniform("Sun").set(sx, sy);
