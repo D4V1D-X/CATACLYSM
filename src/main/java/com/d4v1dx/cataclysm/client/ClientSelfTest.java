@@ -359,6 +359,37 @@ public final class ClientSelfTest {
     private static String probeName;
     private static int probeStep;
 
+
+    /** Saves the main framebuffer straight from glReadPixels (no texture binding involved), plus the GL texture state. */
+    static void capture(Minecraft mc, String name) {
+        var mt = mc.getMainRenderTarget();
+        int w = mt.width, h = mt.height;
+        int glUnit = org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL13.GL_ACTIVE_TEXTURE) - org.lwjgl.opengl.GL13.GL_TEXTURE0;
+        int glTex = org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL11.GL_TEXTURE_BINDING_2D);
+        int pbo = org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL21.GL_PIXEL_PACK_BUFFER_BINDING);
+        int cacheUnit = com.mojang.blaze3d.platform.GlStateManager._getActiveTexture() - org.lwjgl.opengl.GL13.GL_TEXTURE0;
+        com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER, mt.frameBufferId);
+        if (pbo != 0) org.lwjgl.opengl.GL15.glBindBuffer(org.lwjgl.opengl.GL21.GL_PIXEL_PACK_BUFFER, 0);
+        org.lwjgl.opengl.GL11.glPixelStorei(org.lwjgl.opengl.GL11.GL_PACK_ALIGNMENT, 1);
+        java.nio.ByteBuffer buf = org.lwjgl.BufferUtils.createByteBuffer(w * h * 4);
+        org.lwjgl.opengl.GL11.glReadPixels(0, 0, w, h, org.lwjgl.opengl.GL11.GL_RGBA, org.lwjgl.opengl.GL11.GL_UNSIGNED_BYTE, buf);
+        if (pbo != 0) org.lwjgl.opengl.GL15.glBindBuffer(org.lwjgl.opengl.GL21.GL_PIXEL_PACK_BUFFER, pbo);
+        try (com.mojang.blaze3d.platform.NativeImage img = new com.mojang.blaze3d.platform.NativeImage(w, h, false)) {
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+                int i = ((h - 1 - y) * w + x) * 4;
+                int r = buf.get(i) & 0xFF, g = buf.get(i + 1) & 0xFF, b = buf.get(i + 2) & 0xFF;
+                img.setPixelRGBA(x, y, 0xFF000000 | (b << 16) | (g << 8) | r);
+            }
+            java.io.File dir = new java.io.File(mc.gameDirectory, "screenshots");
+            dir.mkdirs();
+            img.writeToFile(new java.io.File(dir, name));
+        } catch (Exception e) {
+            CataclysmMod.LOGGER.error("[cataclysmx selftest] capture failed", e);
+        }
+        mt.bindWrite(false);
+        CataclysmMod.LOGGER.info("[cataclysmx selftest] capture {}: gl unit {} tex {} pbo {} | cache unit {}", name, glUnit, glTex, pbo, cacheUnit);
+    }
+
     private static void grab(Minecraft mc, String name) {
         var mt = mc.getMainRenderTarget();
         int[] vp = new int[4];
@@ -372,8 +403,7 @@ public final class ClientSelfTest {
                 mc.level.getDayTime(), com.d4v1dx.cataclysm.client.fx.FxEngine.skyBrightness, mc.options.cloudStatus().get(),
                 com.d4v1dx.cataclysm.client.BodyCam.fisheye());
         mt.bindWrite(false);
-        Screenshot.grab(mc.gameDirectory, name, mt, msg -> {
-        });
+        capture(mc, name);
     }
 
     public static void onFrame() {
@@ -416,8 +446,12 @@ public final class ClientSelfTest {
                 var mt = mc.getMainRenderTarget();
                 CataclysmMod.LOGGER.info("[cataclysmx selftest] frame-end pixel {} for {}", com.d4v1dx.cataclysm.client.render.BodyCamPost.pixel(mt.frameBufferId, mt.width / 2, mt.height / 2), s.name);
                 mt.bindWrite(false);
-                Screenshot.grab(mc.gameDirectory, s.name, mc.getMainRenderTarget(), msg -> {
-                });
+                capture(mc, s.name);
+                if (PROBE.contains(s.name) || s.name.startsWith("nuke_") || s.name.startsWith("blast2")) {
+                    mc.getMainRenderTarget().bindWrite(false);
+                    Screenshot.grab(mc.gameDirectory, "vanilla_" + s.name, mc.getMainRenderTarget(), msg -> {
+                    });
+                }
                 if (PROBE.contains(s.name)) {
                     probeName = s.name;
                     probeStep = 1;
