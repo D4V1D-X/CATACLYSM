@@ -70,6 +70,9 @@
     "cataclysmx:combustion_generator",
     "cataclysmx:battery_box",
     "cataclysmx:centrifuge",
-    "cataclysmx:nuclear_reactor"
+    "cataclysmx:nuclear_reactor",
+    "cataclysmx:vault_door",
+    "cataclysmx:sliding_blast_door",
+    "cataclysmx:bunker_hatch"
   ]
 }

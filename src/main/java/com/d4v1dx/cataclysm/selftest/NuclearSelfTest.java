@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * ore generation must be loaded.
  */
 final class NuclearSelfTest {
-    private static BlockPos base, gen, cent, reactor, battery, hot;
+    private static BlockPos base, gen, cent, reactor, battery, hot, vault, slide, hatch;
     static boolean ok = true;
 
     private NuclearSelfTest() {
@@ -71,7 +71,23 @@ final class NuclearSelfTest {
             for (int i = 0; i < 4; i++) r.items.setItem(i, new ItemStack(NuclearRegistry.URANIUM_FUEL_ROD.get()));
             r.moveRods(-10);
         }
+        // the three animated doors, opened straight away
+        vault = base.offset(4, 0, 8);
+        slide = base.offset(12, 0, 8);
+        hatch = base.offset(4, 0, -8);
+        for (int x = -4; x <= 16; x++) for (int z = 5; z <= 10; z++) set(l, base.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+        for (int x = -2; x <= 10; x++) for (int z = -10; z <= -5; z++) set(l, base.offset(x, -1, z), Blocks.AIR.defaultBlockState());
+        set(l, hatch.below(), Blocks.AIR.defaultBlockState());
+        ((com.d4v1dx.cataclysm.door.AnimatedDoorBlock) NuclearRegistry.VAULT_DOOR.get()).build(l, vault, net.minecraft.core.Direction.SOUTH, true);
+        ((com.d4v1dx.cataclysm.door.AnimatedDoorBlock) NuclearRegistry.SLIDING_BLAST_DOOR.get()).build(l, slide, net.minecraft.core.Direction.SOUTH, true);
+        ((com.d4v1dx.cataclysm.door.AnimatedDoorBlock) NuclearRegistry.BUNKER_HATCH.get()).build(l, hatch, net.minecraft.core.Direction.SOUTH, true);
+        for (BlockPos d : new BlockPos[]{vault, slide, hatch})
+            if (l.getBlockEntity(d) instanceof com.d4v1dx.cataclysm.door.AnimatedDoorBlockEntity be) be.setOpen(true);
         log("built at {}", base);
+    }
+
+    private static boolean passable(ServerLevel l, BlockPos p) {
+        return l.getBlockState(p).getCollisionShape(l, p).isEmpty();
     }
 
     static void verify(ServerLevel l) {
@@ -91,9 +107,14 @@ final class NuclearSelfTest {
         boolean recipesOk = recipes.byKey(CataclysmMod.id("nuclear_missile")).isPresent() && recipes.byKey(CataclysmMod.id("implosion_assembly")).isPresent()
                 && recipes.byKey(CataclysmMod.id("uranium_ingot_from_raw_from_smelting")).isPresent() && recipes.byKey(CataclysmMod.id("centrifuge")).isPresent();
         boolean oresOk = l.registryAccess().registryOrThrow(Registries.PLACED_FEATURE).containsKey(new ResourceLocation(CataclysmMod.MODID, "ore_uranium"));
+        // doors: the doorway is clear, the frame is not
+        boolean vaultOk = passable(l, vault.above(2)) && !passable(l, vault.above(4)) && !passable(l, vault.east(2));
+        boolean slideOk = passable(l, slide.above()) && passable(l, slide.east(2).above(3));
+        boolean hatchOk = passable(l, hatch) && passable(l, hatch.north());
+        log("doors open: vault {} sliding {} hatch {}", vaultOk, slideOk, hatchOk);
         log("centrifuge made {} U-235 and {} U-238 nuggets; battery {} FE; cooled reactor standing {}; dry reactor melted {}; fallout {} RAD/s; recipes {}; ores {}",
                 u235, u238, stored, reactorStanding, meltedDown, String.format("%.1f", fallout), recipesOk, oresOk);
-        ok = u235 > 0 && u238 > 0 && stored > 10_000 && reactorStanding && meltedDown && fallout > 1f && recipesOk && oresOk;
+        ok = u235 > 0 && u238 > 0 && stored > 10_000 && reactorStanding && meltedDown && fallout > 1f && recipesOk && oresOk && vaultOk && slideOk && hatchOk;
         log("{}", ok ? "OK" : "FAIL");
     }
 }

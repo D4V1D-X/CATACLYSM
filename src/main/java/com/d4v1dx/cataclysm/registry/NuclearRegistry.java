@@ -146,6 +146,15 @@ public final class NuclearRegistry {
         blockItem("nuclear_reactor", NUCLEAR_REACTOR, Rarity.RARE);
     }
 
+    // ------------------------------------------------------------------ animated doors
+
+    public static final RegistryObject<Block> VAULT_DOOR = door("vault_door", com.d4v1dx.cataclysm.door.DoorType.VAULT);
+    public static final RegistryObject<Block> SLIDING_BLAST_DOOR = door("sliding_blast_door", com.d4v1dx.cataclysm.door.DoorType.SLIDING);
+    public static final RegistryObject<Block> BUNKER_HATCH = door("bunker_hatch", com.d4v1dx.cataclysm.door.DoorType.HATCH);
+    @SuppressWarnings("ConstantConditions")
+    public static final RegistryObject<BlockEntityType<com.d4v1dx.cataclysm.door.AnimatedDoorBlockEntity>> DOOR_BE = BLOCK_ENTITIES.register("animated_door",
+            () -> BlockEntityType.Builder.of(com.d4v1dx.cataclysm.door.AnimatedDoorBlockEntity::new, VAULT_DOOR.get(), SLIDING_BLAST_DOOR.get(), BUNKER_HATCH.get()).build(null));
+
     @SuppressWarnings("ConstantConditions")
     public static final RegistryObject<BlockEntityType<GeneratorBlockEntity>> GENERATOR_BE = BLOCK_ENTITIES.register("combustion_generator",
             () -> BlockEntityType.Builder.of(GeneratorBlockEntity::new, COMBUSTION_GENERATOR.get()).build(null));
@@ -228,6 +237,13 @@ public final class NuclearRegistry {
     private static RegistryObject<Block> machine(String id, MachineKind kind) {
         return BLOCKS.register(id, () -> new MachineBlock(kind, BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
                 .requiresCorrectToolForDrops().strength(4f, 10f).sound(SoundType.METAL).noOcclusion()));
+    }
+
+    private static RegistryObject<Block> door(String id, com.d4v1dx.cataclysm.door.DoorType type) {
+        RegistryObject<Block> b = BLOCKS.register(id, () -> new com.d4v1dx.cataclysm.door.AnimatedDoorBlock(type, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(25f, 1200f).sound(SoundType.NETHERITE_BLOCK).noOcclusion().noLootTable()));
+        blockItem(id, b, Rarity.UNCOMMON);
+        return b;
     }
 
     private static RegistryObject<MenuType<MachineMenu>> menu(String id, MachineKind kind) {

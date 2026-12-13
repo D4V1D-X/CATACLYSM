@@ -83,6 +83,9 @@
     "cataclysmx:centrifuge",
     "cataclysmx:nuclear_reactor",
     "cataclysmx:solar_panel",
-    "cataclysmx:power_cable"
+    "cataclysmx:power_cable",
+    "cataclysmx:vault_door",
+    "cataclysmx:sliding_blast_door",
+    "cataclysmx:bunker_hatch"
   ]
 }

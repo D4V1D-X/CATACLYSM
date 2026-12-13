@@ -25,6 +25,8 @@ public class SiloBlastDoorRenderer implements BlockEntityRenderer<SiloBlastDoorB
     private static final ResourceLocation LEAF = new ResourceLocation("cataclysmx", "block/silo_blast_door_leaf");
     private static final ResourceLocation EDGE = new ResourceLocation("cataclysmx", "block/silo_blast_door_edge");
     private static final ResourceLocation UNDER = new ResourceLocation("cataclysmx", "block/silo_blast_door_under");
+    private static final ResourceLocation RAM = new ResourceLocation("cataclysmx", "block/door_ram");
+    private static final ResourceLocation ROD = new ResourceLocation("cataclysmx", "block/door_rod");
 
     public SiloBlastDoorRenderer(BlockEntityRendererProvider.Context ctx) {
     }
@@ -44,7 +46,7 @@ public class SiloBlastDoorRenderer implements BlockEntityRenderer<SiloBlastDoorB
         var atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
         TextureAtlasSprite leaf = atlas.apply(LEAF), edge = atlas.apply(EDGE), under = atlas.apply(UNDER);
         float t = be.prevProgress + (be.progress - be.prevProgress) * partial;
-        float e = t * t * (3f - 2f * t);
+        float e = t * t * t * (t * (t * 6f - 15f) + 10f); // smootherstep: the leaves ease off their seals and settle
         float angle = 92f * e;
         int lt = be.getLevel() == null ? light : LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above());
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
@@ -62,6 +64,29 @@ public class SiloBlastDoorRenderer implements BlockEntityRenderer<SiloBlastDoorB
         pose.translate(H + 1, 0, -H);
         pose.mulPose(Axis.ZN.rotationDegrees(angle));
         box(pose, vc, -w, 0, 0, 0, 1, len, leaf, edge, under, true, lt, overlay);
+        pose.popPose();
+        // hydraulic rams: two under each leaf, pushing it up from below the hinge
+        TextureAtlasSprite ram = atlas.apply(RAM), rod = atlas.apply(ROD);
+        double a = Math.toRadians(angle);
+        for (int side = -1; side <= 1; side += 2) {
+            float hx = side < 0 ? -H : H + 1;                       // hinge line
+            float bx = hx + side * 0.55f, by = -0.9f;               // ram base, down in the frame beside the hinge
+            float L = 1.9f;                                          // where it meets the leaf
+            float ex = hx - side * (float) (L * Math.cos(a)), ey = (float) (L * Math.sin(a)) - 0.05f;
+            for (float z : new float[]{-H + 1.5f, H - 0.5f}) ram(pose, vc, bx, by, ex, ey, z, ram, rod, lt, overlay);
+        }
+    }
+
+    /** A two-stage ram from (bx,by) to (ex,ey) in the door's cross-section, at depth z. */
+    private static void ram(PoseStack pose, VertexConsumer vc, float bx, float by, float ex, float ey, float z,
+                            TextureAtlasSprite cyl, TextureAtlasSprite rod, int light, int overlay) {
+        float dx = ex - bx, dy = ey - by, len = (float) Math.sqrt(dx * dx + dy * dy);
+        pose.pushPose();
+        pose.translate(bx, by, z);
+        pose.mulPose(Axis.ZP.rotation((float) Math.atan2(dy, dx)));
+        float c = Math.min(len, 1.1f);
+        box(pose, vc, 0, -0.16f, -0.16f, c, 0.16f, 0.16f, cyl, cyl, cyl, false, light, overlay);
+        box(pose, vc, c - 0.05f, -0.08f, -0.08f, len, 0.08f, 0.08f, rod, rod, rod, false, light, overlay);
         pose.popPose();
     }
 

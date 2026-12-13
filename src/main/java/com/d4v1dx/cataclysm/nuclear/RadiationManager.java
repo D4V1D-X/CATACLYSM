@@ -160,7 +160,8 @@ public final class RadiationManager {
         p.getPersistentData().putFloat(DOSE, dose);
         // radiation sickness
         if (dose >= LETHAL) {
-            p.hurt(p.damageSources().source(RADIATION), Float.MAX_VALUE);
+            p.hurt(new net.minecraft.world.damagesource.DamageSource(
+                    p.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(RADIATION)), Float.MAX_VALUE);
             return;
         }
         if (dose > 200) p.addEffect(new MobEffectInstance(MobEffects.HUNGER, 60, 0, false, false, true));

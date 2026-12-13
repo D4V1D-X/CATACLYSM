@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "SCS",
+    "SPS"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "C": {
+      "item": "cataclysmx:circuit_board"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:sliding_blast_door",
+    "count": 1
+  }
+}

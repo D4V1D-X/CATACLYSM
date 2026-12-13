@@ -957,6 +957,136 @@ def sounds_json():
     save_json(path, d)
 
 
+# ---------------------------------------------------------------- doors
+
+def door_textures():
+    STEEL = (118, 124, 132)
+    # frame: heavy dark steel with rivets and a hazard bevel
+    fr = panel((92, 96, 104), 31)
+    px = fr.load()
+    for i in range(16):
+        if (i // 2) % 2 == 0:
+            px[i, 1] = (232, 184, 28, 255)
+    save_png(fr, f"{TB}/door_frame.png")
+    save_png(panel((70, 74, 80), 32, rivets=False), f"{TB}/door_recess.png")
+    # vault face (64x64): a round steel door with rings, bolts and a big painted number
+    S = 64
+    vf = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    vp = vf.load()
+    r = random.Random(33)
+    for y in range(S):
+        for x in range(S):
+            d = math.hypot(x + 0.5 - S / 2, y + 0.5 - S / 2) / (S / 2)
+            base = (150, 156, 166)
+            k = 1 + r.uniform(-0.04, 0.04)
+            if 0.86 < d <= 1.0:
+                k *= 0.82          # outer bevel
+            elif 0.58 < d <= 0.64 or 0.3 < d <= 0.34:
+                k *= 0.7           # rings
+            elif d <= 0.3:
+                base = (176, 180, 186)
+            light = 1.0 + 0.18 * ((S / 2 - x) + (S / 2 - y)) / S
+            vp[x, y] = mul(base, k * light)
+    for i in range(12):
+        a = i * math.pi / 6
+        bx, by = S / 2 + math.cos(a) * S * 0.37, S / 2 + math.sin(a) * S * 0.37
+        for dy in range(-1, 2):
+            for dx in range(-1, 2):
+                vp[int(bx) + dx, int(by) + dy] = (90, 94, 100, 255) if abs(dx) + abs(dy) == 2 else (196, 200, 206, 255)
+    # yellow and black hazard band round the hub
+    for y in range(S):
+        for x in range(S):
+            d = math.hypot(x + 0.5 - S / 2, y + 0.5 - S / 2) / (S / 2)
+            if 0.66 < d <= 0.78:
+                a = math.atan2(y - S / 2, x - S / 2)
+                vp[x, y] = (232, 184, 28, 255) if int((a + math.pi) / (math.pi / 10)) % 2 == 0 else (30, 30, 30, 255)
+    d = ImageDraw.Draw(vf)
+    # painted "CX" on the hub
+    for (x0, y0, x1, y1) in [(24, 25, 26, 39), (24, 25, 31, 27), (24, 37, 31, 39)]:
+        d.rectangle([x0, y0, x1, y1], fill=(232, 184, 28, 255))
+    for i in range(15):
+        d.point([(33 + i // 2, 25 + i), (40 - i // 2, 25 + i)], fill=(232, 184, 28, 255))
+    save_png(vf, f"{TB}/vault_door_face.png")
+    rim = Image.new("RGBA", (16, 16))
+    rp = rim.load()
+    for y in range(16):
+        for x in range(16):
+            rp[x, y] = mul(STEEL, 0.85 + 0.15 * (1 if y % 4 < 2 else 0) + r.uniform(-0.03, 0.03))
+    save_png(rim, f"{TB}/vault_door_rim.png")
+    # sliding leaf: grey steel, ribbed, hazard stripes along the meeting edge
+    lf = panel((128, 134, 140), 34)
+    px = lf.load()
+    for y in (4, 11):
+        for x in range(1, 15):
+            px[x, y] = (96, 100, 108, 255)
+            px[x, y + 1] = (160, 166, 172, 255)
+    for y in range(16):
+        for x in (14, 15):
+            px[x, y] = (232, 184, 28, 255) if ((y + x) // 2) % 2 == 0 else (30, 30, 30, 255)
+    save_png(lf, f"{TB}/blast_door_leaf.png")
+    save_png(panel((100, 104, 112), 35, rivets=False), f"{TB}/blast_door_edge.png")
+    # hatch lid (32x32 round) and collar
+    hl = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    hp = hl.load()
+    for y in range(32):
+        for x in range(32):
+            dd = math.hypot(x + 0.5 - 16, y + 0.5 - 16) / 16
+            k = 0.8 if 0.85 < dd else 1.0
+            if abs(x - 16) < 2 or abs(y - 16) < 2:
+                k *= 1.15
+            hp[x, y] = mul((112, 118, 98), k * (1 + r.uniform(-0.04, 0.04)))
+    d = ImageDraw.Draw(hl)
+    d.ellipse([11, 11, 20, 20], outline=(200, 200, 190, 255), width=2)
+    save_png(hl, f"{TB}/hatch_lid.png")
+    hf = panel((96, 100, 92), 36)
+    save_png(hf, f"{TB}/hatch_frame.png")
+    # hydraulic rams for the silo doors
+    ram = Image.new("RGBA", (16, 16))
+    rp = ram.load()
+    for y in range(16):
+        for x in range(16):
+            rp[x, y] = mul((60, 64, 70), 0.85 + 0.3 * abs(math.sin(y / 15 * math.pi)))
+    save_png(ram, f"{TB}/door_ram.png")
+    rod = Image.new("RGBA", (16, 16))
+    rp = rod.load()
+    for y in range(16):
+        for x in range(16):
+            rp[x, y] = mul((210, 214, 220), 0.75 + 0.4 * abs(math.sin(y / 15 * math.pi)))
+    save_png(rod, f"{TB}/door_rod.png")
+    # item icons
+    vi = vf.resize((16, 16), Image.LANCZOS)
+    save_png(vi, f"{TI}/vault_door.png")
+    si = item_canvas()
+    dr = ImageDraw.Draw(si)
+    dr.rectangle([1, 2, 14, 14], fill=(92, 96, 104, 255))
+    dr.rectangle([3, 4, 7, 14], fill=(128, 134, 140, 255))
+    dr.rectangle([8, 4, 12, 14], fill=(128, 134, 140, 255))
+    for y in range(4, 15, 2):
+        dr.point([(7, y), (8, y + 1)], fill=(232, 184, 28, 255))
+    save_png(outline(si), f"{TI}/sliding_blast_door.png")
+    save_png(hl.resize((16, 16), Image.LANCZOS), f"{TI}/bunker_hatch.png")
+
+
+def door_data():
+    for b in ("vault_door", "sliding_blast_door", "bunker_hatch"):
+        save_json(f"{MB}/{b}.json", {"textures": {"particle": "cataclysmx:block/door_frame"}})
+        save_json(f"{BS}/{b}.json", {"variants": {"": {"model": f"cataclysmx:block/{b}"}}})
+        save_json(f"{MI}/{b}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"cataclysmx:item/{b}"}})
+    merge_tag(f"{ROOT}/data/minecraft/tags/blocks/mineable/pickaxe.json", ["cataclysmx:vault_door", "cataclysmx:sliding_blast_door", "cataclysmx:bunker_hatch"])
+    merge_tag(f"{ROOT}/data/minecraft/tags/blocks/needs_iron_tool.json", ["cataclysmx:vault_door", "cataclysmx:sliding_blast_door", "cataclysmx:bunker_hatch"])
+    shaped("vault_door", ["SBS", "BCB", "SBS"], {"S": "steel_sheet", "B": "steel_block", "C": "circuit_board"}, "vault_door", cat="building")
+    shaped("sliding_blast_door", ["SSS", "SCS", "SPS"], {"S": "steel_sheet", "C": "circuit_board", "P": "minecraft:piston"}, "sliding_blast_door", cat="building")
+    shaped("bunker_hatch", [" S ", "STS", " S "], {"S": "steel_sheet", "T": "minecraft:iron_trapdoor"}, "bunker_hatch", cat="building")
+    LANG.update({
+        "block.cataclysmx.vault_door": "Vault Door", "block.cataclysmx.sliding_blast_door": "Sliding Blast Door",
+        "block.cataclysmx.bunker_hatch": "Bunker Hatch",
+        "tooltip.cataclysmx.door_vault": "5x5 cog door: pulls out and rolls aside. Hand or redstone.",
+        "tooltip.cataclysmx.door_sliding": "5x4 door: two leaves slide into the wall. Hand or redstone.",
+        "tooltip.cataclysmx.door_hatch": "3x3 floor hatch with a round lid. Hand or redstone.",
+        "message.cataclysmx.door_blocked": "Not enough room for this door",
+    })
+
+
 if __name__ == "__main__":
     ore_cols = {"uranium": METALS["uranium"], "lead": (70, 76, 110), "titanium": (210, 214, 226), "beryllium": (170, 230, 180),
                 "sulfur": METALS["sulfur"]}
@@ -973,6 +1103,8 @@ if __name__ == "__main__":
     tags()
     worldgen()
     recipes()
+    door_textures()
+    door_data()
     lang()
     sounds_json()
     print("nuclear assets generated")

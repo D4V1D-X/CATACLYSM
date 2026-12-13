@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SBS",
+    "BCB",
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "B": {
+      "item": "cataclysmx:steel_block"
+    },
+    "C": {
+      "item": "cataclysmx:circuit_board"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:vault_door",
+    "count": 1
+  }
+}

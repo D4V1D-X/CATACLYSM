@@ -223,5 +223,12 @@
   "subtitles.cataclysmx.reactor_alarm": "Reactor alarm",
   "subtitles.cataclysmx.door_vault": "Vault door rumbles",
   "subtitles.cataclysmx.door_slide": "Blast door slides",
-  "subtitles.cataclysmx.door_hatch": "Hatch swings"
+  "subtitles.cataclysmx.door_hatch": "Hatch swings",
+  "block.cataclysmx.vault_door": "Vault Door",
+  "block.cataclysmx.sliding_blast_door": "Sliding Blast Door",
+  "block.cataclysmx.bunker_hatch": "Bunker Hatch",
+  "tooltip.cataclysmx.door_vault": "5x5 cog door: pulls out and rolls aside. Hand or redstone.",
+  "tooltip.cataclysmx.door_sliding": "5x4 door: two leaves slide into the wall. Hand or redstone.",
+  "tooltip.cataclysmx.door_hatch": "3x3 floor hatch with a round lid. Hand or redstone.",
+  "message.cataclysmx.door_blocked": "Not enough room for this door"
 }
