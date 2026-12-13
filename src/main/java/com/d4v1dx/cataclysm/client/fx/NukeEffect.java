@@ -34,6 +34,9 @@ public final class NukeEffect implements FxEffect {
     final float R, S, fb, hCap;
     /** low-yield tactical warhead (orange cauliflower cloud, billowing dust skirt) */
     final boolean tactical;
+    /** this detonation's variant, rolled from the packet seed: no two clouds alike */
+    private final float vH, vW, vFlat, vDome, vA, vB, vStem, vSkirt, vSurge, vSurgeH, vHeatT, vFire, vWarm, vRoll,
+            vOx, vOy, vOz, vLean, vLeanX, vLeanZ, vCollar, vCollarY, vCollarR, vStemRing, vStemRingY, vPile, vStemTop;
     private boolean registered;
     private final FastRand r = new FastRand(0x4E554B45L);
     private int age;
@@ -48,6 +51,36 @@ public final class NukeEffect implements FxEffect {
         S = Math.max(0.5f, R / 110f);
         fb = 13.5f * S;
         hCap = 128f * S;
+        FastRand v = new FastRand(0x9E3779B97F4A7C15L * (pkt.seed + 1L) + 0x51ED27L);
+        vH = 0.84f + v.f() * 0.32f;
+        vW = 0.85f + v.f() * 0.35f;
+        vFlat = tactical ? 0.85f + v.f() * 0.15f : 0.66f + v.f() * 0.26f;
+        vDome = tactical ? 0.82f + v.f() * 0.18f : 0.6f + v.f() * 0.32f;
+        vA = tactical ? 0.18f + v.f() * 0.18f : 0.4f + v.f() * 0.2f;
+        vB = tactical ? 0.84f + v.f() * 0.14f : 0.5f + v.f() * 0.16f;
+        vStem = tactical ? 0.26f + v.f() * 0.14f : 0.14f + v.f() * 0.13f;
+        vSkirt = 0.6f + v.f() * 0.55f;
+        vSurge = tactical ? 0.62f + v.f() * 0.25f : 0.48f + v.f() * 0.3f;
+        vSurgeH = 0.75f + v.f() * 0.6f;
+        vHeatT = tactical ? 200f + v.f() * 130f : 320f + v.f() * 240f;
+        vFire = (v.f() - 0.5f) * 0.16f;
+        vWarm = v.f();
+        vRoll = 0.0007f + v.f() * 0.0012f;
+        vOx = v.f();
+        vOy = v.f();
+        vOz = v.f();
+        float lean = v.f() < 0.35f ? 0f : v.f() * 0.14f;
+        double ld = v.f() * Math.PI * 2;
+        vLean = lean;
+        vLeanX = (float) Math.cos(ld);
+        vLeanZ = (float) Math.sin(ld);
+        vCollar = tactical ? (v.f() < 0.3f ? 0.12f + v.f() * 0.1f : 0f) : (v.f() < 0.78f ? 0.1f + v.f() * 0.14f : 0f);
+        vCollarY = 0.35f + v.f() * 0.4f;
+        vCollarR = 1.22f + v.f() * 0.35f;
+        vStemRing = !tactical && v.f() < 0.4f ? 0.08f + v.f() * 0.12f : 0f;
+        vStemRingY = 0.3f + v.f() * 0.4f;
+        vPile = !tactical && v.f() < 0.55f ? 0.3f + v.f() * 0.4f : 0f;
+        vStemTop = 0.2f + v.f() * 0.25f;
     }
 
     private static int hiding;
@@ -93,43 +126,57 @@ public final class NukeEffect implements FxEffect {
      */
     void volume(float t, float[] u) {
         boolean tac = tactical;
-        float Hc = fb * 0.8f + hCap * (1 - (float) Math.exp(-t / 260.0));
-        float Rc = fb * (0.8f + 2.3f * (1 - (float) Math.exp(-t / 240.0))) + Math.max(0, t - 700) * 0.02f * S;
+        float Hc = (fb * 0.8f + hCap * (1 - (float) Math.exp(-t / 260.0))) * vH;
+        float Rc = (fb * (0.8f + 2.3f * (1 - (float) Math.exp(-t / 240.0))) + Math.max(0, t - 700) * 0.02f * S) * vW;
         if (tac) {
             Hc *= 0.62f;
             Rc *= 0.9f;
         }
-        float A = Rc * (tac ? 0.28f : 0.5f) * sstep(6, 140, t);
-        float B = Rc * (tac ? 0.92f : 0.58f) - A * 0.15f;
+        float A = Rc * vA * sstep(6, 140, t);
+        float B = Rc * vB - A * 0.15f;
         u[0] = Hc;
         u[1] = Rc;
         u[2] = A;
         u[3] = B;
-        u[4] = tac ? 0.95f : 0.78f;
-        u[5] = tac ? 0.95f : 0.78f;
-        u[6] = t * 0.0012f;
+        u[4] = vFlat;
+        u[5] = vDome;
+        u[6] = t * vRoll;
         u[7] = fb * (0.55f + 0.45f * (1 - (float) Math.exp(-t / 5.0)));
-        float stemR = Rc * (tac ? 0.34f : 0.2f) * sstep(15, 160, t), skirtR = Rc * (tac ? 1.1f : 0.85f) * sstep(10, 220, t);
+        float stemR = Rc * vStem * sstep(15, 160, t), skirtR = Rc * (tac ? 1.1f : 0.85f) * vSkirt * sstep(10, 220, t);
         u[8] = stemR;
-        u[9] = Hc - B * 0.3f;
+        u[9] = Hc - B * vStemTop;
         u[10] = skirtR;
         u[11] = Rc * 0.35f;
-        float surgeR = (tac ? R * 0.75f : R * 0.62f) * (1 - (float) Math.exp(-t / 40.0));
+        float surgeR = R * vSurge * (1 - (float) Math.exp(-t / 40.0));
         u[12] = surgeR;
-        u[13] = (tac ? 0.12f : 0.07f) * R * sstep(0, 60, t);
+        u[13] = (tac ? 0.12f : 0.07f) * vSurgeH * R * sstep(0, 60, t);
         u[14] = sstep(0, 25, t) * (1 - sstep(900, 1500, t));
         u[15] = sstep(LIFE - 500, LIFE, t);
-        u[16] = (float) Math.exp(-t / (tac ? 260.0 : 420.0));
+        u[16] = (float) Math.exp(-t / vHeatT);
         u[17] = (float) Math.exp(-t / 25.0);
-        u[18] = tac ? 0f : sstep(10, 40, t) * (1 - sstep(80, 200, t)) * 0.5f;
+        u[18] = vPile * sstep(10, 40, t) * (1 - sstep(80, 200, t));
         u[19] = tac ? 1f : 0f;
-        u[20] = Hc - B * 0.55f;
+        u[20] = Hc - B * vCollarY;
         u[21] = Rc * 0.92f;
-        u[22] = Rc * 1.38f;
-        u[23] = tac ? 0f : sstep(40, 120, t) * (1 - sstep(300, 600, t)) * 0.2f;
-        u[24] = Math.max(Math.max(Rc * 1.7f, surgeR * 1.15f), skirtR * 1.3f) + 10f;
+        u[22] = Rc * vCollarR;
+        u[23] = vCollar * sstep(40, 120, t) * (1 - sstep(300, 600, t));
+        float lean = vLean * sstep(60, 600, t);
+        u[24] = Math.max(Math.max(Rc * 1.7f, surgeR * 1.15f), skirtR * 1.3f) + 10f + lean * (Hc + Rc);
         u[25] = Hc + Rc * 1.3f + 10f;
         u[26] = t / 20f;
+        // Var: noise offset, lean; Var2: lean direction, fire threshold shift, warmth; Ring2: stem ring
+        u[27] = vOx;
+        u[28] = vOy;
+        u[29] = vOz;
+        u[30] = lean;
+        u[31] = vLeanX;
+        u[32] = vLeanZ;
+        u[33] = vFire;
+        u[34] = vWarm;
+        u[35] = Hc * vStemRingY;
+        u[36] = Rc * 0.7f;
+        u[37] = vStemRing * sstep(60, 140, t) * (1 - sstep(280, 520, t));
+        u[38] = Rc * 0.2f;
     }
 
     /** Puts the player's cloud setting back (also when effects are cleared on leaving a world). */
@@ -234,14 +281,10 @@ public final class NukeEffect implements FxEffect {
         float facing = (float) Math.max(0, look.dot(to));
         float near = (float) Math.min(1.0, 5.0 * R / Math.max(1, dist));
 
-        // ---- the double flash
+        // ---- the flash: white-out, then the glare of the fireball (double pulse, long cooling tail)
         if (!flashed1) {
-            flashed1 = true;
-            ScreenEffects.addFlash(Math.min(1f, (0.4f + 0.6f * facing) * near), false);
-        }
-        if (!flashed2 && age >= 7) {
-            flashed2 = true;
-            ScreenEffects.addFlash(Math.min(0.9f, (0.3f + 0.6f * facing) * near), true);
+            flashed1 = flashed2 = true;
+            NukeGlare.add(x, y, z, tactical ? 0.75f : 1f, fb * 0.8f);
         }
         // ---- sound and shock arrive at the speed of sound (~17 blocks a tick)
         double arrive = dist / 17.0;

@@ -14,6 +14,8 @@ import net.minecraftforge.client.event.ViewportEvent;
 public final class ScreenEffects {
     private static float trauma;
     private static float flash, flashWarm;
+    /** nuclear white-out, driven by NukeGlare */
+    private static float nukeWash;
     private static float fovKick;
     private static float smoke, smokeTarget;
     private static final float[] smokeColor = {0.3f, 0.3f, 0.3f};
@@ -23,7 +25,7 @@ public final class ScreenEffects {
     }
 
     public static void reset() {
-        trauma = flash = fovKick = smoke = smokeTarget = 0f;
+        trauma = flash = fovKick = smoke = smokeTarget = nukeWash = 0f;
     }
 
     public static void addTrauma(float t) {
@@ -34,6 +36,14 @@ public final class ScreenEffects {
         if (f <= 0.01f) return;
         flash = Math.min(1.2f, flash + f);
         flashWarm = warm ? 1f : 0.4f;
+    }
+
+    public static void setNukeWash(float w) {
+        nukeWash = w;
+    }
+
+    public static float nukeWash() {
+        return nukeWash;
     }
 
     public static void onShockArrival(float strength) {
@@ -92,9 +102,15 @@ public final class ScreenEffects {
     }
 
     public static void onGui(RenderGuiEvent.Post e) {
-        if (flash <= 0.004f || !FxSettings.cameraEffects) return;
+        if ((flash <= 0.004f && nukeWash <= 0.004f) || !FxSettings.cameraEffects) return;
         GuiGraphics g = e.getGuiGraphics();
         int w = g.guiWidth(), h = g.guiHeight();
+        if (nukeWash > 0.004f) {
+            // the nuclear white-out covers everything, the HUD too
+            int wa = (int) (Math.min(1f, nukeWash) * 255);
+            g.fill(0, 0, w, h, (wa << 24) | 0xFFFDF6);
+        }
+        if (flash <= 0.004f) return;
         float a = Math.min(0.92f, flash);
         int r = 255, gr = (int) (255 - 40 * flashWarm), b = (int) (255 - 110 * flashWarm);
         g.fill(0, 0, w, h, ((int) (a * 255) << 24) | (r << 16) | (gr << 8) | b);

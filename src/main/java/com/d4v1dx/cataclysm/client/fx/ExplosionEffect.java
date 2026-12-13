@@ -45,6 +45,8 @@ public final class ExplosionEffect {
     private final boolean groundBurst;
     private float craterRadius;
     int age;
+    /** the fireball is drawn by the fireball shader */
+    private boolean vol;
 
     public ExplosionEffect(FxEngine engine, ClientLevel level, ExplosionFxPacket pkt, Vec3 cam, Vector3f look) {
         this.engine = engine;
@@ -154,9 +156,15 @@ public final class ExplosionEffect {
         j = p.spawn(Particles.GLOW, x, y, z, 0, 0, 0, 16, power * 2.5f, power * 8.5f, FxAtlas.GLOW, 1f);
         if (j >= 0) p.color(j, 1f, 0.55f, 0.2f, water ? 0.3f : 0.65f);
 
-        // --- fireball: a dense mass of lumpy billows flung outward that brake hard, roll upward and slowly cool;
-        //     crowns burn yellow-white, folds glow deep red, and pockets of black soot churn through it
-        int nFire = (int) (70 * Math.pow(scale, 1.15) * q * fbMul) + 6;
+        // --- fireball: ray-marched per pixel when volumetrics are on (a few sprite flames stay for flicker), else a dense
+        //     mass of lumpy sprite billows flung outward that brake hard, roll upward and slowly cool
+        vol = !water && BlastRenderer.available();
+        if (vol) {
+            float dust = groundBurst ? 0.55f : 0.12f;
+            BlastRenderer.add(this, pkt.seed, nearGround ? (float) (groundY - y) : -1e4f,
+                    dustR * 0.6f, dustG * 0.58f, dustB * 0.55f, dust);
+        }
+        int nFire = (int) ((70 * Math.pow(scale, 1.15) * q * fbMul) * (vol ? 0.08f : 1f)) + (vol ? 2 : 6);
         for (int i = 0; i < nFire; i++) {
             rand.unit(u);
             if (u[1] < -0.3f) u[1] = -u[1] * 0.4f; // the ground deflects the fireball upward and sideways
@@ -174,7 +182,7 @@ public final class ExplosionEffect {
                 p.drag[k] = 0.11f;
             }
         }
-        if (!water) for (int i = 0; i < (int) (9 * scale * q) + 2; i++) spawnSoot(0.5f);
+        if (!water && !vol) for (int i = 0; i < (int) (9 * scale * q) + 2; i++) spawnSoot(0.5f);
 
         // --- ground burst: towering column of pulverised earth and rooster-tail jets of soil fanning upward
         if (groundBurst) {
@@ -437,8 +445,8 @@ public final class ExplosionEffect {
 
         // sustained fireball / rising column
         if (age <= 10 && !water) {
-            if (age % 2 == 0) for (int i = 0; i < Math.max(1, (int) (2 * scale * q)); i++) spawnSoot(0.7f);
-            int k = (int) (4 * scale * q * (1f - age / 12f));
+            if (age % 2 == 0 && !vol) for (int i = 0; i < Math.max(1, (int) (2 * scale * q)); i++) spawnSoot(0.7f);
+            int k = vol ? 0 : (int) (4 * scale * q * (1f - age / 12f));
             for (int i = 0; i < k; i++) {
                 rand.unit(u);
                 float r0 = power * 0.3f * rand.f();
@@ -459,7 +467,7 @@ public final class ExplosionEffect {
                 double top = y + power * 0.5 + age * 0.32 * Math.sqrt(scale);
                 int k = Math.max(1, (int) (2.2f * scale * q));
                 for (int i = 0; i < k; i++) {
-                    int idx = t > 0.35f ? -1 : p.spawn(Particles.FIRE, x + rand.s() * power * 0.18, top - power * 0.5 - rand.f() * power * 0.4, z + rand.s() * power * 0.18,
+                    int idx = t > 0.35f || vol ? -1 : p.spawn(Particles.FIRE, x + rand.s() * power * 0.18, top - power * 0.5 - rand.f() * power * 0.4, z + rand.s() * power * 0.18,
                             rand.s() * 0.03f, 0.22f * (float) Math.sqrt(scale) * (1 - t), rand.s() * 0.03f, 14 + rand.f() * 12,
                             power * 0.3f, power * 0.65f, FxAtlas.FIRE + rand.nextInt(FxAtlas.FIRE_COUNT), 0.7f);
                     if (idx >= 0) p.heat[idx] = 0.65f + 0.3f * (1 - t);

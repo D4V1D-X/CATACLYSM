@@ -27,14 +27,17 @@ uniform vec4 Stem;        // stem radius, stem top, skirt radius, skirt height
 uniform vec4 Surge;       // radius, height, alpha, fade (whole cloud)
 uniform vec4 Fire;        // heat, white-hot core, pileus alpha, tactical
 uniform vec4 Ring;        // collar height, inner, outer, alpha
+uniform vec4 Var;         // noise offset (this detonation's own billows), lean
+uniform vec4 Var2;        // lean direction x/z, fire threshold shift, warmth
+uniform vec4 Ring2;       // stem ring: height, radius, alpha, tube radius
 
 in vec3 relPos;
 out vec4 fragColor;
 
 const float TAU_INV = 0.15915494;
 
-float n1(vec3 p) { return texture(NoiseTex, p).r; }
-vec2 n2(vec3 p) { return texture(NoiseTex, p).rg; }
+float n1(vec3 p) { return texture(NoiseTex, p + Var.xyz).r; }
+vec2 n2(vec3 p) { return texture(NoiseTex, p + Var.xyz).rg; }
 float remap01(float v, float lo, float hi) { return clamp((v - lo) / max(hi - lo, 1e-4), 0.0, 1.0); }
 float smin(float a, float b, float k) {
     float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
@@ -55,6 +58,7 @@ float bound(vec3 p) {
     if (Stem.z > 0.0) d = min(d, (length(vec2(rr / Stem.z, p.y / Stem.w)) - 1.0) * Stem.w - 6.0);
     if (Surge.z > 0.01) d = min(d, max(rr - Surge.x * 1.1, p.y - Surge.y * 2.0));
     if (Ring.w > 0.01) d = min(d, max(abs(p.y - Ring.x) - 0.2 * Rc, max(Ring.y - rr, rr - Ring.z) - 0.15 * Rc));
+    if (Ring2.z > 0.01) d = min(d, length(vec2(rr - Ring2.y, (p.y - Ring2.x) * 2.0)) - Ring2.w - 0.1 * Rc);
     return d;
 }
 
@@ -96,7 +100,7 @@ float field(vec3 p, bool cheap, out float heat, out float white, out float dusty
             d += dc;
             float under = smoothstep(0.9 * B, -0.6 * B, q.y);
             float inner = clamp(-dCap / (0.35 * B), 0.0, 1.0);
-            float turb = smoothstep(0.4, 0.72, fl * 0.75 + me.x * 0.25);
+            float turb = smoothstep(0.4 + Var2.z, 0.72 + Var2.z, fl * 0.75 + me.x * 0.25);
             heat += dc * (Fire.x * turb * (0.35 + 0.65 * under) * (0.5 + 0.5 * inner) * 1.6 + Fire.y * 3.0);
         }
     }
@@ -154,12 +158,23 @@ float field(vec3 p, bool cheap, out float heat, out float white, out float dusty
             d += dc; white += dc;
         }
     }
+    // ---- a ring round the stem (only some detonations)
+    if (Ring2.z > 0.01) {
+        float rr = length(p.xz);
+        float dd = length(vec2(rr - Ring2.y, (p.y - Ring2.x) * 2.0)) - Ring2.w;
+        if (dd < 0.1 * Rc) {
+            float nn = n1(vec3(p.x, p.y * 1.5, p.z) / (0.22 * Rc)) * 0.55 + n1(vec3(p.x + 9.0, p.y, p.z) / (0.6 * Rc)) * 0.45;
+            float dc = remap01(nn, 1.0 - clamp(-dd / (0.1 * Rc) + 0.15, 0.0, 1.0), 1.0) * Ring2.z * 2.5;
+            d += dc; white += dc;
+        }
+    }
     // ---- pileus over the top while it climbs fast
     if (Fire.z > 0.01) {
         vec2 e2 = vec2(r / (Rc * 1.25), (q.y - 0.2 * Rc) / (Rc * 0.95));
-        float dd = abs(length(e2) - 1.0) * Rc - 0.04 * Rc;
+        float dd = abs(length(e2) - 1.0) * Rc - 0.03 * Rc;
         if (dd < 0.05 * Rc && q.y > 0.1 * Rc) {
-            float dc = clamp(-dd / (0.04 * Rc), 0.0, 1.0) * Fire.z * 0.5;
+            float nn = n1(vec3(p.x, p.y * 0.5, p.z) / (0.35 * Rc));
+            float dc = remap01(nn, 1.0 - clamp(-dd / (0.04 * Rc) + 0.2, 0.0, 1.0), 1.0) * Fire.z * 0.35;
             d += dc; white += dc;
         }
     }
@@ -168,7 +183,7 @@ float field(vec3 p, bool cheap, out float heat, out float white, out float dusty
 }
 
 vec3 blackbody(float t) {
-    return vec3(clamp(t * 1.5, 0.0, 6.0), clamp(t * 1.5 - 0.15, 0.0, 5.0) * 0.55, clamp((t - 1.0) * 0.9, 0.0, 4.0) * 0.45);
+    return vec3(clamp(t * 1.5, 0.0, 6.0), clamp(t * 1.5 - 0.15, 0.0, 5.0) * mix(0.42, 0.66, Var2.w), clamp((t - 1.0) * 0.9, 0.0, 4.0) * 0.45);
 }
 
 void main() {
@@ -210,6 +225,7 @@ void main() {
     for (int s = 0; s < 256; s++) {
         if (t >= t1 || T < 0.01) break;
         vec3 p = ro + rd * t - Center;
+        p.xz -= Var2.xy * (Var.w * max(p.y, 0.0)); // the cloud leans downwind
         // skip empty space in big strides
         float bd = bound(p);
         if (bd > dt * 1.5) {
@@ -237,7 +253,7 @@ void main() {
             float soot = clamp(heat * 0.6, 0.0, 0.7);
             alb = mix(alb, vec3(0.08), soot);
             alb = mix(alb, vec3(0.3, 0.25, 0.2), dusty);
-            alb = mix(alb, vec3(0.97, 0.97, 1.0), white);
+            alb = mix(alb, vec3(0.86, 0.87, 0.9), white);
             float glow = Fire.x * smoothstep(Cap.x + 0.3 * Rc, Cap.x - 1.2 * Rc, p.y) * smoothstep(Rc * 2.2, Rc * 0.5, length(p.xz)) * 0.55;
             vec3 lum = SunColor * (sunT * phase + ms) + Ambient * (0.35 + 0.65 * ambT) + vec3(1.0, 0.38, 0.12) * glow;
             vec3 c = alb * lum + blackbody(heat);

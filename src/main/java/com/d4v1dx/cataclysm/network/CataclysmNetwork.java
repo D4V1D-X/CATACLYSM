@@ -14,7 +14,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
  * servers running it ({@link NetworkRegistry#acceptMissingOr}), they simply see vanilla visuals.
  */
 public final class CataclysmNetwork {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             CataclysmMod.id("fx"),
             () -> PROTOCOL,

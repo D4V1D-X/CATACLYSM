@@ -99,7 +99,7 @@ public final class NukeRenderer {
         GlStateManager._activeTexture(GL13.GL_TEXTURE3);
         GL11.glBindTexture(GL12.GL_TEXTURE_3D, noise);
         GlStateManager._activeTexture(GL13.GL_TEXTURE0);
-        float[] u = new float[28];
+        float[] u = new float[40];
         try {
             for (NukeEffect e : order) {
                 float t = e.age() + partial;
@@ -112,6 +112,9 @@ public final class NukeRenderer {
                 sh.safeGetUniform("Fire").set(u[16], u[17], u[18], u[19]);
                 sh.safeGetUniform("Ring").set(u[20], u[21], u[22], u[23]);
                 sh.safeGetUniform("Time").set(u[26]);
+                sh.safeGetUniform("Var").set(u[27], u[28], u[29], u[30]);
+                sh.safeGetUniform("Var2").set(u[31], u[32], u[33], u[34]);
+                sh.safeGetUniform("Ring2").set(u[35], u[36], u[37], u[38]);
                 float half = u[24], height = u[25];
                 float cx = (float) (e.x - cp.x), cy = (float) (e.y - cp.y), cz = (float) (e.z - cp.z);
                 sh.safeGetUniform("Center").set(cx, cy, cz);

@@ -14,12 +14,19 @@ public final class NukeFxPacket {
     public final int radius;
     /** low-yield tactical warhead: a squat orange cauliflower cloud and a billowing dust skirt */
     public final boolean tactical;
+    /** picks this detonation's variant: every nuke grows its own cloud */
+    public final int seed;
 
     public NukeFxPacket(double x, double y, double z, float power, int radius) {
         this(x, y, z, power, radius, false);
     }
 
     public NukeFxPacket(double x, double y, double z, float power, int radius, boolean tactical) {
+        this(x, y, z, power, radius, tactical, java.util.concurrent.ThreadLocalRandom.current().nextInt());
+    }
+
+    public NukeFxPacket(double x, double y, double z, float power, int radius, boolean tactical, int seed) {
+        this.seed = seed;
         this.tactical = tactical;
         this.x = x;
         this.y = y;
@@ -35,10 +42,11 @@ public final class NukeFxPacket {
         b.writeFloat(power);
         b.writeVarInt(radius);
         b.writeBoolean(tactical);
+        b.writeInt(seed);
     }
 
     public static NukeFxPacket decode(FriendlyByteBuf b) {
-        return new NukeFxPacket(b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readVarInt(), b.readBoolean());
+        return new NukeFxPacket(b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readVarInt(), b.readBoolean(), b.readInt());
     }
 
     public static void handle(NukeFxPacket msg, Supplier<NetworkEvent.Context> ctx) {

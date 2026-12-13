@@ -77,6 +77,8 @@ public final class FxEngine {
         extras.clear();
         NukeEffect.restoreVanillaClouds();
         NukeRenderer.clear();
+        BlastRenderer.clear();
+        NukeGlare.clear();
         budgetBoost = 0;
         viewBoost = 0f;
         com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.clear();
@@ -232,6 +234,7 @@ public final class FxEngine {
             ScreenEffects.setSmoke(dens, smokeColor);
         }
         ScreenEffects.tick();
+        NukeGlare.tick();
     }
 
     // ------------------------------------------------------------------ world helpers
@@ -333,6 +336,11 @@ public final class FxEngine {
             NukeRenderer.render(event);
         } catch (Throwable t) {
             CataclysmMod.LOGGER.error("CATACLYSM nuke cloud render failed", t);
+        }
+        try {
+            BlastRenderer.render(event);
+        } catch (Throwable t) {
+            CataclysmMod.LOGGER.error("CATACLYSM fireball render failed", t);
         }
         try {
             com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.render(event);

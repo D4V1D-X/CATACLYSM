@@ -1,0 +1,160 @@
+package com.d4v1dx.cataclysm.client.fx;
+
+import com.d4v1dx.cataclysm.client.FxSettings;
+import com.d4v1dx.cataclysm.client.ScreenEffects;
+import com.d4v1dx.cataclysm.client.render.FxShaders;
+import com.d4v1dx.cataclysm.client.render.SoftDepth;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The nuclear flash: the whole picture whites out (HUD included) for a moment, then a blinding glare sits on the
+ * fireball (core, halo, flickering rays, a lens streak) and fades over several seconds as the fireball cools.
+ * Follows the real double flash: a first pulse, a short dip, a second longer one.
+ */
+public final class NukeGlare {
+    private static final class Flash {
+        final double x, y, z;
+        final float strength, height;
+        int age;
+
+        Flash(double x, double y, double z, float strength, float height) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.strength = strength;
+            this.height = height;
+        }
+    }
+
+    private static final List<Flash> FLASHES = new ArrayList<>();
+    private static final BufferBuilder BUF = new BufferBuilder(256);
+    private static final int LIFE = 300;
+
+    private NukeGlare() {
+    }
+
+    /** A detonation: strength 1 for a strategic warhead, less for a tactical one; height = fireball centre above ground. */
+    public static void add(double x, double y, double z, float strength, float height) {
+        FLASHES.add(new Flash(x, y, z, strength, height));
+    }
+
+    public static void clear() {
+        FLASHES.clear();
+    }
+
+    /** Glare strength over time (ticks): blinding pulse, dip, second pulse, then a long cooling tail. */
+    static float glare(float t) {
+        if (t < 3f) return 1.8f;
+        if (t < 6f) return 1.0f;
+        if (t < 11f) return 1.6f;
+        float u = t - 11f;
+        return (float) (1.25 * Math.exp(-u / 32.0) + 0.35 * Math.exp(-u / 140.0));
+    }
+
+    /** White-out of the whole frame over time (ticks). */
+    static float wash(float t) {
+        if (t < 4f) return 1.0f;
+        if (t < 6f) return 0.8f;
+        if (t < 12f) return 0.97f;
+        return (float) (0.97 * Math.exp(-(t - 12f) / 16.0));
+    }
+
+    public static void tick() {
+        FLASHES.removeIf(f -> ++f.age > LIFE);
+        if (FLASHES.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 look = new Vec3(mc.gameRenderer.getMainCamera().getLookVector());
+        float wash = 0f;
+        for (Flash f : FLASHES) {
+            Vec3 to = new Vec3(f.x - cam.x, f.y + f.height - cam.y, f.z - cam.z);
+            double dist = to.length();
+            float facing = (float) Math.max(0, look.dot(to.scale(1 / Math.max(1e-3, dist))));
+            float near = (float) Math.max(0.3, Math.min(1.0, 2600.0 / Math.max(1, dist)));
+            wash = Math.max(wash, wash(f.age) * f.strength * near * (0.6f + 0.4f * facing));
+        }
+        ScreenEffects.setNukeWash(Math.min(1f, wash));
+    }
+
+    public static void render(RenderLevelStageEvent event) {
+        if (FLASHES.isEmpty() || FxShaders.glare == null || !FxSettings.cameraEffects) return;
+        int depth;
+        try {
+            depth = SoftDepth.capture();
+        } catch (Throwable t) {
+            depth = -1;
+        }
+        if (depth <= 0) return;
+        Minecraft mc = Minecraft.getInstance();
+        Vec3 cam = event.getCamera().getPosition();
+        float partial = event.getPartialTick();
+        Matrix4f view = event.getPoseStack().last().pose();
+        Matrix4f proj = RenderSystem.getProjectionMatrix();
+        // the brightest flash in view drives the glare
+        Flash best = null;
+        float bestG = 0f;
+        float sx = -9f, sy = -9f, sd = 1f;
+        for (Flash f : FLASHES) {
+            float t = f.age + partial;
+            double dist = Math.sqrt((f.x - cam.x) * (f.x - cam.x) + (f.y - cam.y) * (f.y - cam.y) + (f.z - cam.z) * (f.z - cam.z));
+            float near = (float) Math.max(0.35, Math.min(1.0, 3000.0 / Math.max(1, dist)));
+            float g = glare(t) * f.strength * near;
+            if (g > bestG) {
+                bestG = g;
+                best = f;
+            }
+        }
+        if (best == null || bestG < 0.01f) return;
+        Vector4f v = new Vector4f((float) (best.x - cam.x), (float) (best.y + best.height - cam.y), (float) (best.z - cam.z), 1f);
+        view.transform(v);
+        proj.transform(v);
+        if (v.w > 0.01f) {
+            sx = (v.x / v.w) * 0.5f + 0.5f;
+            sy = (v.y / v.w) * 0.5f + 0.5f;
+            sd = Math.min(1f, (v.z / v.w) * 0.5f + 0.5f);
+        }
+        var sh = FxShaders.glare;
+        var window = mc.getWindow();
+        sh.safeGetUniform("Sun").set(sx, sy);
+        sh.safeGetUniform("SunDepth").set(sd);
+        sh.safeGetUniform("Aspect").set((float) window.getWidth() / Math.max(1, window.getHeight()));
+        sh.safeGetUniform("Glare").set(bestG);
+        sh.safeGetUniform("Wash").set(0.35f * ScreenEffects.nukeWash());
+        sh.safeGetUniform("Time").set((best.age + partial) / 20f);
+        float hot = Math.max(0f, 1f - (best.age + partial) / 120f);
+        sh.safeGetUniform("Tint").set(1f, 0.82f + 0.15f * hot, 0.62f + 0.33f * hot);
+        RenderSystem.setShader(() -> sh);
+        RenderSystem.setShaderTexture(0, depth);
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.enableBlend();
+        RenderSystem.disableCull();
+        try {
+            BUF.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+            BUF.vertex(-1, -1, 0).endVertex();
+            BUF.vertex(1, -1, 0).endVertex();
+            BUF.vertex(1, 1, 0).endVertex();
+            BUF.vertex(-1, 1, 0).endVertex();
+            BufferUploader.drawWithShader(BUF.end());
+        } finally {
+            RenderSystem.setShaderTexture(0, 0);
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableBlend();
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(true);
+            RenderSystem.enableCull();
+        }
+    }
+}
