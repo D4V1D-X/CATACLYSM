@@ -64,7 +64,7 @@ public class AnimatedDoorBlockEntity extends BlockEntity {
         float step = 1f / t.ticks;
         float pass = t.passableAt();
         if (be.open && be.progress < 1f) {
-            if (l.isClientSide && be.progress == 0f) com.d4v1dx.cataclysm.client.ClientSelfTest.onAnimatedDoor(t.name().toLowerCase());
+            if (l.isClientSide && be.progress < 0.25f) com.d4v1dx.cataclysm.client.ClientSelfTest.onAnimatedDoor(t.name().toLowerCase());
             be.progress = Math.min(1f, be.progress + step);
             if (!l.isClientSide && be.progress >= pass && be.prevProgress < pass) AnimatedDoorBlock.setPartsOpen(l, pos, s, true);
         } else if (!be.open && be.progress > 0f) {

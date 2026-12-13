@@ -160,9 +160,12 @@ public final class ExplosionEffect {
         //     mass of lumpy sprite billows flung outward that brake hard, roll upward and slowly cool
         vol = !water && BlastRenderer.available();
         if (vol) {
-            float dust = groundBurst ? 0.55f : 0.12f;
-            BlastRenderer.add(this, pkt.seed, nearGround ? (float) (groundY - y) : -1e4f,
-                    dustR * 0.6f, dustG * 0.58f, dustB * 0.55f, dust);
+            // soot and pulverised earth: a neutral grey-brown, only nudged towards the ground's colour (grass must not
+            // turn the smoke green)
+            float lum = (dustR + dustG + dustB) / 3f;
+            float tr = 0.34f + (dustR * 0.4f + lum * 0.6f - 0.34f) * 0.3f, tg = 0.3f + (dustG * 0.4f + lum * 0.6f - 0.3f) * 0.3f,
+                    tb = 0.26f + (dustB * 0.4f + lum * 0.6f - 0.26f) * 0.3f;
+            BlastRenderer.add(this, pkt.seed, nearGround ? (float) (groundY - y) : -1e4f, tr, tg, tb, groundBurst ? 0.5f : 0.1f);
         }
         int nFire = (int) ((70 * Math.pow(scale, 1.15) * q * fbMul) * (vol ? 0.08f : 1f)) + (vol ? 2 : 6);
         for (int i = 0; i < nFire; i++) {
