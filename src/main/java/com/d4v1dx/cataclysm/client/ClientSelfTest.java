@@ -354,10 +354,58 @@ public final class ClientSelfTest {
         }
     }
 
+    // black-screen probe: after selected shots, retake the frame with one effect off at a time
+    private static final java.util.Set<String> PROBE = java.util.Set.of("nuke_t022.png", "nuke_t120.png", "tactical_t040.png", "close_t030.png", "door_vault_t090.png");
+    private static String probeName;
+    private static int probeStep;
+
+    private static void grab(Minecraft mc, String name) {
+        var mt = mc.getMainRenderTarget();
+        int[] vp = new int[4];
+        org.lwjgl.opengl.GL11.glGetIntegerv(org.lwjgl.opengl.GL11.GL_VIEWPORT, vp);
+        CataclysmMod.LOGGER.info("[cataclysmx selftest] probe {}: viewport {} {} {} {} fb {} main {} {}x{} blend {} pixel {}", name, vp[0], vp[1], vp[2], vp[3],
+                org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER_BINDING), mt.frameBufferId, mt.width, mt.height,
+                org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_BLEND),
+                com.d4v1dx.cataclysm.client.render.BodyCamPost.pixel(mt.frameBufferId, mt.width / 2, mt.height / 2));
+        mt.bindWrite(false);
+        Screenshot.grab(mc.gameDirectory, name, mt, msg -> {
+        });
+    }
+
     public static void onFrame() {
-        if (!SelfTest.ENABLED || SHOTS.isEmpty()) return;
+        if (!SelfTest.ENABLED) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+        if (probeStep > 0) {
+            String base = probeName.substring(0, probeName.length() - 4);
+            switch (probeStep) {
+                case 1 -> { // this frame was drawn without the distortion pass
+                    grab(mc, base + "_nodist.png");
+                    FxSettings.probeNoDistortion = false;
+                    com.d4v1dx.cataclysm.client.fx.NukeGlare.probeOff = true;
+                }
+                case 2 -> {
+                    grab(mc, base + "_noglare.png");
+                    com.d4v1dx.cataclysm.client.fx.NukeGlare.probeOff = false;
+                    FxSettings.probeNoVolumetric = true;
+                }
+                case 3 -> {
+                    grab(mc, base + "_novol.png");
+                    FxSettings.probeNoVolumetric = false;
+                    FxSettings.probeNoDistortion = true;
+                    com.d4v1dx.cataclysm.client.fx.NukeGlare.probeOff = true;
+                }
+                case 4 -> {
+                    grab(mc, base + "_none.png");
+                    FxSettings.probeNoDistortion = false;
+                    com.d4v1dx.cataclysm.client.fx.NukeGlare.probeOff = false;
+                }
+            }
+            FxSettings.refresh();
+            probeStep = probeStep >= 4 ? 0 : probeStep + 1;
+            return;
+        }
+        if (SHOTS.isEmpty()) return;
         while (!SHOTS.isEmpty() && SHOTS.get(0).tick <= ticks) {
             Shot s = SHOTS.remove(0);
             try {
@@ -366,6 +414,12 @@ public final class ClientSelfTest {
                 mt.bindWrite(false);
                 Screenshot.grab(mc.gameDirectory, s.name, mc.getMainRenderTarget(), msg -> {
                 });
+                if (PROBE.contains(s.name)) {
+                    probeName = s.name;
+                    probeStep = 1;
+                    FxSettings.probeNoDistortion = true;
+                    FxSettings.refresh();
+                }
                 CataclysmMod.LOGGER.info("[cataclysmx selftest] screenshot {} ({}) flash: {}", s.name, FxEngine.INSTANCE.stats(),
                         com.d4v1dx.cataclysm.client.fx.NukeGlare.debug() + " | inside cloud " + com.d4v1dx.cataclysm.client.fx.NukeRenderer.lastInside);
             } catch (Throwable t) {

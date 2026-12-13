@@ -37,6 +37,9 @@ public final class FxSettings {
     private FxSettings() {
     }
 
+    /** self-test probes: switch an effect off for a frame */
+    public static boolean probeNoDistortion, probeNoVolumetric;
+
     public static void refresh() {
         CataclysmConfig.Client c = CataclysmConfig.CLIENT;
         quality = CataclysmConfig.getI(c.explosionQuality);
@@ -64,5 +67,7 @@ public final class FxSettings {
         replaceVanilla = CataclysmConfig.getB(c.replaceVanillaExplosions);
         sound = CataclysmConfig.getB(c.soundEffects);
         multithreading = CataclysmConfig.getB(c.multithreading);
+        if (probeNoDistortion) distortion = false;
+        if (probeNoVolumetric) volumetric = false;
     }
 }

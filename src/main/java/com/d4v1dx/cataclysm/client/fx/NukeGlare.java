@@ -93,14 +93,16 @@ public final class NukeGlare {
 
     /** What the last frame's flash pass did (self-test diagnostics). */
     private static String state = "idle";
+    /** self-test probe: skip the flash pass for a frame */
+    public static boolean probeOff;
 
     public static String debug() {
         return state;
     }
 
     public static void render(RenderLevelStageEvent event) {
-        if (FLASHES.isEmpty()) {
-            state = "no flash";
+        if (FLASHES.isEmpty() || probeOff) {
+            state = probeOff ? "probe off" : "no flash";
             return;
         }
         if (FxShaders.glare == null || !FxSettings.cameraEffects || com.d4v1dx.cataclysm.client.render.DistortionRenderer.shaderPackActive()) {

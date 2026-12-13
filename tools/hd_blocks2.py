@@ -226,11 +226,14 @@ def _(s=153):
 
 @reg('solar_panel_side')
 def _(s=154):
-    t = steel_base(s, (170, 176, 184))
-    t.panel(0.5, 16.5, 31.5, 31.5, 0.8, 1.2)
-    t.paint(t.box(0, 16, 32, 19), (28, 52, 112))
-    t.inset(0, 0, 32, 16, 0, 0)
-    t.alpha = np.ones((32, 32))
+    # only the bottom 12px show (the panel is a 6px-high slab): glass edge over cells, then the aluminium rail
+    t = steel_base(s, (176, 182, 190))
+    t.paint(t.box(0, 20, 32, 23), (40, 60, 120))
+    t.paint(t.box(0, 20, 32, 21), (150, 170, 210), 0.6)
+    t.panel(0, 23, 32, 32, 0.8, 1.0)
+    for x in (4, 16, 28):
+        t.bolt(x, 27.5, 1.2)
+    t.panel(0, 0, 32, 20, 0.6, 1.2)
     return t
 
 
