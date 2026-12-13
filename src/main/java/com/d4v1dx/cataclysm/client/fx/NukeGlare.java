@@ -129,8 +129,6 @@ public final class NukeGlare {
         Minecraft mc = Minecraft.getInstance();
         Vec3 cam = event.getCamera().getPosition();
         float partial = event.getPartialTick();
-        Matrix4f view = event.getPoseStack().last().pose();
-        Matrix4f proj = RenderSystem.getProjectionMatrix();
         // the brightest flash in view drives the glare
         Flash best = null;
         float bestG = 0f;
@@ -149,9 +147,16 @@ public final class NukeGlare {
             state = "faded";
             return;
         }
-        Vector4f v = new Vector4f((float) (best.x - cam.x), (float) (best.y + best.height - cam.y), (float) (best.z - cam.z), 1f);
-        view.transform(v);
-        proj.transform(v);
+        // into camera space from the camera itself (the pose stack is already unwound at this stage), then the
+        // level's projection
+        var camera = event.getCamera();
+        org.joml.Vector3f fwd = camera.getLookVector(), up = camera.getUpVector(), left = camera.getLeftVector();
+        float tx = (float) (best.x - cam.x), ty = (float) (best.y + best.height - cam.y), tz = (float) (best.z - cam.z);
+        float vx = -(tx * left.x() + ty * left.y() + tz * left.z());
+        float vy = tx * up.x() + ty * up.y() + tz * up.z();
+        float vz = -(tx * fwd.x() + ty * fwd.y() + tz * fwd.z());
+        Vector4f v = new Vector4f(vx, vy, vz, 1f);
+        new Matrix4f(event.getProjectionMatrix()).transform(v);
         if (v.w <= 0.01f) {
             sx = -9f;
             sy = -9f;
