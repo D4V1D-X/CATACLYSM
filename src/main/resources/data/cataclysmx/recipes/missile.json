@@ -2,22 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "combat",
   "pattern": [
-    " I ",
-    "ITI",
-    "IFI"
+    " W ",
+    "BGB",
+    " M "
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "W": {
+      "item": "cataclysmx:he_warhead"
     },
-    "T": {
-      "item": "minecraft:tnt"
+    "B": {
+      "item": "cataclysmx:missile_casing"
     },
-    "F": {
-      "item": "minecraft:fire_charge"
+    "G": {
+      "item": "cataclysmx:guidance_computer"
+    },
+    "M": {
+      "item": "cataclysmx:rocket_motor"
     }
   },
   "result": {
-    "item": "cataclysmx:missile"
+    "item": "cataclysmx:missile",
+    "count": 1
   }
 }

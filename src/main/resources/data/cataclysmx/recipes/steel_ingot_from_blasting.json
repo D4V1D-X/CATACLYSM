@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "cataclysmx:steel_blend"
+  },
+  "result": "cataclysmx:steel_ingot",
+  "experience": 0.5,
+  "cookingtime": 150
+}

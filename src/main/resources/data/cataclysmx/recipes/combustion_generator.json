@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SFS",
+    "SRS"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:combustion_generator",
+    "count": 1
+  }
+}

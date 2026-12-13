@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "T",
+    "T",
+    "T"
+  ],
+  "key": {
+    "T": {
+      "item": "cataclysmx:titanium_sheet"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:missile_casing",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TCT",
+    "CPC",
+    "TCT"
+  ],
+  "key": {
+    "T": {
+      "item": "cataclysmx:titanium_sheet"
+    },
+    "C": {
+      "item": "cataclysmx:circuit_board"
+    },
+    "P": {
+      "item": "minecraft:compass"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:guidance_computer",
+    "count": 1
+  }
+}

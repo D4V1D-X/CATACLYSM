@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LRL",
+    "LCL",
+    "LDL"
+  ],
+  "key": {
+    "L": {
+      "item": "cataclysmx:explosive_lens"
+    },
+    "R": {
+      "item": "cataclysmx:neutron_reflector"
+    },
+    "C": {
+      "item": "cataclysmx:plutonium_core"
+    },
+    "D": {
+      "item": "cataclysmx:detonator"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:implosion_assembly",
+    "count": 1
+  }
+}

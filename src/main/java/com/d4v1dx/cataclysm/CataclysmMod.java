@@ -35,6 +35,11 @@ public final class CataclysmMod {
         com.d4v1dx.cataclysm.registry.ModBlocks.ENTITIES.register(modBus);
         com.d4v1dx.cataclysm.registry.ModItems.ITEMS.register(modBus);
         com.d4v1dx.cataclysm.registry.ModItems.TABS.register(modBus);
+        com.d4v1dx.cataclysm.registry.NuclearRegistry.BLOCKS.register(modBus);
+        com.d4v1dx.cataclysm.registry.NuclearRegistry.ITEMS.register(modBus);
+        com.d4v1dx.cataclysm.registry.NuclearRegistry.BLOCK_ENTITIES.register(modBus);
+        com.d4v1dx.cataclysm.registry.NuclearRegistry.MENUS.register(modBus);
+        com.d4v1dx.cataclysm.registry.NuclearRegistry.TABS.register(modBus);
         CataclysmConfig.register();
         CataclysmNetwork.register();
         modBus.addListener(this::commonSetup);

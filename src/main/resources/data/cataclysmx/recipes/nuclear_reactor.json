@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "SCS",
+    "LSL"
+  ],
+  "key": {
+    "L": {
+      "item": "cataclysmx:lead_block"
+    },
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "C": {
+      "item": "cataclysmx:circuit_board"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:nuclear_reactor",
+    "count": 1
+  }
+}

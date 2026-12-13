@@ -633,5 +633,58 @@
         "pitch": 0.8
       }
     ]
+  },
+  "geiger.click": {
+    "subtitle": "subtitles.cataclysmx.geiger",
+    "sounds": [
+      {
+        "name": "cataclysmx:geiger/click1",
+        "stream": false
+      },
+      {
+        "name": "cataclysmx:geiger/click2",
+        "stream": false
+      },
+      {
+        "name": "cataclysmx:geiger/click3",
+        "stream": false
+      }
+    ]
+  },
+  "reactor.alarm": {
+    "subtitle": "subtitles.cataclysmx.reactor_alarm",
+    "sounds": [
+      {
+        "name": "cataclysmx:reactor/alarm",
+        "stream": false
+      }
+    ]
+  },
+  "door.vault": {
+    "subtitle": "subtitles.cataclysmx.door_vault",
+    "sounds": [
+      {
+        "name": "cataclysmx:door/vault",
+        "stream": true
+      }
+    ]
+  },
+  "door.slide": {
+    "subtitle": "subtitles.cataclysmx.door_slide",
+    "sounds": [
+      {
+        "name": "cataclysmx:door/slide",
+        "stream": true
+      }
+    ]
+  },
+  "door.hatch": {
+    "subtitle": "subtitles.cataclysmx.door_hatch",
+    "sounds": [
+      {
+        "name": "cataclysmx:door/hatch",
+        "stream": true
+      }
+    ]
   }
 }

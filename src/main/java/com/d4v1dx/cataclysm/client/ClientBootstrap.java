@@ -42,8 +42,13 @@ public final class ClientBootstrap {
     private static void onSetup(FMLClientSetupEvent event) {
         FxAtlas.startGeneration();
         FxSettings.refresh();
-        event.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(
-                com.d4v1dx.cataclysm.registry.ModBlocks.STRIKE_CONTROL_MENU.get(), com.d4v1dx.cataclysm.client.missile.StrikeControlScreen::new));
+        event.enqueueWork(() -> {
+            net.minecraft.client.gui.screens.MenuScreens.register(
+                    com.d4v1dx.cataclysm.registry.ModBlocks.STRIKE_CONTROL_MENU.get(), com.d4v1dx.cataclysm.client.missile.StrikeControlScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(com.d4v1dx.cataclysm.registry.NuclearRegistry.GENERATOR_MENU.get(), com.d4v1dx.cataclysm.client.machine.MachineScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(com.d4v1dx.cataclysm.registry.NuclearRegistry.CENTRIFUGE_MENU.get(), com.d4v1dx.cataclysm.client.machine.MachineScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(com.d4v1dx.cataclysm.registry.NuclearRegistry.REACTOR_MENU.get(), com.d4v1dx.cataclysm.client.machine.MachineScreen::new);
+        });
     }
 
     private static void onRenderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "cataclysmx:block/combustion_generator_top",
+    "front": "cataclysmx:block/combustion_generator_front_on",
+    "side": "cataclysmx:block/combustion_generator_side"
+  }
+}

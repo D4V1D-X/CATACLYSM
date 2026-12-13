@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "G",
+    "S"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:empty_fuel_rod",
+    "count": 2
+  }
+}

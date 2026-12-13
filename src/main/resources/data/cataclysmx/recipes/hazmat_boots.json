@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "W W",
+    "L L"
+  ],
+  "key": {
+    "L": {
+      "item": "cataclysmx:lead_sheet"
+    },
+    "W": {
+      "item": "minecraft:black_wool"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:hazmat_boots",
+    "count": 1
+  }
+}

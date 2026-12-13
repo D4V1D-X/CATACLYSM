@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "LCL",
+    "SSS"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "L": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "C": {
+      "item": "cataclysmx:circuit_board"
+    },
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:solar_panel",
+    "count": 1
+  }
+}

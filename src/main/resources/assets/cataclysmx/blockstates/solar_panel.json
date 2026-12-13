@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "cataclysmx:block/solar_panel"
+    },
+    "active=false,facing=east": {
+      "model": "cataclysmx:block/solar_panel"
+    },
+    "active=false,facing=south": {
+      "model": "cataclysmx:block/solar_panel"
+    },
+    "active=false,facing=west": {
+      "model": "cataclysmx:block/solar_panel"
+    },
+    "active=true,facing=north": {
+      "model": "cataclysmx:block/solar_panel"
+    },
+    "active=true,facing=east": {
+      "model": "cataclysmx:block/solar_panel"
+    },
+    "active=true,facing=south": {
+      "model": "cataclysmx:block/solar_panel"
+    },
+    "active=true,facing=west": {
+      "model": "cataclysmx:block/solar_panel"
+    }
+  }
+}

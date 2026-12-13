@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LWL",
+    "WGW"
+  ],
+  "key": {
+    "L": {
+      "item": "cataclysmx:lead_sheet"
+    },
+    "W": {
+      "item": "minecraft:yellow_wool"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:hazmat_helmet",
+    "count": 1
+  }
+}

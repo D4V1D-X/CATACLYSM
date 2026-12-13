@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "HSH",
+    "SBS",
+    "HSH"
+  ],
+  "key": {
+    "H": {
+      "item": "cataclysmx:hazard_block"
+    },
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "B": {
+      "item": "cataclysmx:steel_block"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:launch_pad",
+    "count": 1
+  }
+}

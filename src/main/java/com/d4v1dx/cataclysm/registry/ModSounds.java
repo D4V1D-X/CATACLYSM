@@ -51,6 +51,11 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> STEP_WOOD = reg("footstep.wood");
     public static final RegistryObject<SoundEvent> STEP_GRAVEL = reg("footstep.gravel");
     public static final RegistryObject<SoundEvent> STEP_SAND = reg("footstep.sand");
+    public static final RegistryObject<SoundEvent> GEIGER = reg("geiger.click");
+    public static final RegistryObject<SoundEvent> REACTOR_ALARM = reg("reactor.alarm");
+    public static final RegistryObject<SoundEvent> DOOR_VAULT = reg("door.vault");
+    public static final RegistryObject<SoundEvent> DOOR_SLIDE = reg("door.slide");
+    public static final RegistryObject<SoundEvent> DOOR_HATCH = reg("door.hatch");
 
     private ModSounds() {
     }

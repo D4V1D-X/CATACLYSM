@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "item": "cataclysmx:plutonium_nugget"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:plutonium_ingot",
+    "count": 1
+  }
+}

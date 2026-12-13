@@ -63,6 +63,26 @@
     "cataclysmx:silo_blast_door",
     "cataclysmx:elevator_call_panel",
     "cataclysmx:launch_pad",
-    "cataclysmx:strike_control"
+    "cataclysmx:strike_control",
+    "cataclysmx:uranium_ore",
+    "cataclysmx:deepslate_uranium_ore",
+    "cataclysmx:lead_ore",
+    "cataclysmx:deepslate_lead_ore",
+    "cataclysmx:titanium_ore",
+    "cataclysmx:deepslate_titanium_ore",
+    "cataclysmx:beryllium_ore",
+    "cataclysmx:deepslate_beryllium_ore",
+    "cataclysmx:sulfur_ore",
+    "cataclysmx:deepslate_sulfur_ore",
+    "cataclysmx:uranium_block",
+    "cataclysmx:lead_block",
+    "cataclysmx:titanium_block",
+    "cataclysmx:steel_block",
+    "cataclysmx:combustion_generator",
+    "cataclysmx:battery_box",
+    "cataclysmx:centrifuge",
+    "cataclysmx:nuclear_reactor",
+    "cataclysmx:solar_panel",
+    "cataclysmx:power_cable"
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "cataclysmx:lead_ore",
+    "cataclysmx:deepslate_lead_ore",
+    "cataclysmx:sulfur_ore",
+    "cataclysmx:deepslate_sulfur_ore",
+    "cataclysmx:solar_panel"
+  ]
+}

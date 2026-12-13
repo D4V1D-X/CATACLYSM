@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SHS",
+    "SCS",
+    "SDS"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "H": {
+      "item": "cataclysmx:he_charge"
+    },
+    "C": {
+      "item": "cataclysmx:u235_core"
+    },
+    "D": {
+      "item": "cataclysmx:detonator"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:gun_type_assembly",
+    "count": 1
+  }
+}

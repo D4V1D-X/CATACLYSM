@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "III",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "cataclysmx:steel_ingot"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:steel_block",
+    "count": 1
+  }
+}

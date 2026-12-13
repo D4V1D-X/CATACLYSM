@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "HLH",
+    " H "
+  ],
+  "key": {
+    "H": {
+      "item": "cataclysmx:he_charge"
+    },
+    "L": {
+      "item": "cataclysmx:lead_sheet"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:explosive_lens",
+    "count": 1
+  }
+}

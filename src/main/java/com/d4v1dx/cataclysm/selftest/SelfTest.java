@@ -404,6 +404,8 @@ public final class SelfTest {
         if (t == last + 1262) strikeTest(l, 3);
         if (t == last + 1270) strikeTest(l, 4);
         if (t == last + 1375) strikeTest(l, 5);
+        if (t == last + 200) NuclearSelfTest.build(l, origin);
+        if (t == last + 2250) NuclearSelfTest.verify(l);
         if (t == last + 2300) verify(l);
     }
 
@@ -513,8 +515,9 @@ public final class SelfTest {
         boolean clusterOk = com.d4v1dx.cataclysm.destruction.TntClustering.lastMerge >= 25 && com.d4v1dx.cataclysm.destruction.TntClustering.lastPower > 12f;
         boolean pass = explosions >= SHOTS.length && destroyed > 150 && cracked > 20 && envBlocks > 5
                 && houseAir > 8 && materialsOk && queued == 0 && clusterOk && com.d4v1dx.cataclysm.strike.StrikeManager.active() == 0
-                && com.d4v1dx.cataclysm.destruction.CraterShaper.totalPlaced > 20 && doorOk && elevatorOk && strikeOk;
+                && com.d4v1dx.cataclysm.destruction.CraterShaper.totalPlaced > 20 && doorOk && elevatorOk && strikeOk && NuclearSelfTest.ok;
         log("strike control test {}", strikeOk ? "OK" : "FAIL");
+        log("nuclear test {}", NuclearSelfTest.ok ? "OK" : "FAIL");
         if (pass) {
             log("CATACLYSM SELFTEST PASS");
             CataclysmMod.LOGGER.info("CATACLYSM SELFTEST PASS");

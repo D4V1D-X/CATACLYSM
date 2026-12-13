@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SHS",
+    "SHS"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "H": {
+      "item": "cataclysmx:he_charge"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:he_warhead",
+    "count": 1
+  }
+}

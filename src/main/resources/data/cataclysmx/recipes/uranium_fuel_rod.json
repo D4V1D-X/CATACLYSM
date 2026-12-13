@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cataclysmx:empty_fuel_rod"
+    },
+    {
+      "item": "cataclysmx:uranium_ingot"
+    },
+    {
+      "item": "cataclysmx:uranium_ingot"
+    },
+    {
+      "item": "cataclysmx:uranium_ingot"
+    }
+  ],
+  "result": {
+    "item": "cataclysmx:uranium_fuel_rod",
+    "count": 1
+  }
+}

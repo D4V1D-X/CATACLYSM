@@ -2,25 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "combat",
   "pattern": [
-    "TNT",
-    "EME",
-    "TNT"
+    "BWB",
+    "BGB",
+    "MBM"
   ],
   "key": {
-    "T": {
-      "item": "minecraft:tnt"
+    "W": {
+      "item": "cataclysmx:implosion_assembly"
     },
-    "N": {
-      "item": "minecraft:nether_star"
+    "B": {
+      "item": "cataclysmx:missile_casing"
     },
-    "E": {
-      "item": "minecraft:end_crystal"
+    "G": {
+      "item": "cataclysmx:guidance_computer"
     },
     "M": {
-      "item": "cataclysmx:missile"
+      "item": "cataclysmx:rocket_motor"
     }
   },
   "result": {
-    "item": "cataclysmx:nuclear_missile"
+    "item": "cataclysmx:nuclear_missile",
+    "count": 1
   }
 }

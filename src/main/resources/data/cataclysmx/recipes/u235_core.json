@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " U ",
+    "ULU",
+    " U "
+  ],
+  "key": {
+    "U": {
+      "item": "cataclysmx:u235_ingot"
+    },
+    "L": {
+      "item": "cataclysmx:lead_sheet"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:u235_core",
+    "count": 1
+  }
+}

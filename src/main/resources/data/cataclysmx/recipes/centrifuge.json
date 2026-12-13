@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "TPT",
+    "SRS"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "C": {
+      "item": "cataclysmx:circuit_board"
+    },
+    "T": {
+      "item": "cataclysmx:titanium_sheet"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:centrifuge",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cataclysmx:u238_ingot"
+    }
+  ],
+  "result": {
+    "item": "cataclysmx:u238_nugget",
+    "count": 9
+  }
+}

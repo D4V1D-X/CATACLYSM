@@ -87,6 +87,9 @@ public final class NukeManager {
             if (p.distanceToSqr(at) < 6000.0 * 6000.0) CataclysmNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), pkt);
         }
         level.explode(null, at.x, at.y + 1.0, at.z, power, true, Level.ExplosionInteraction.TNT);
+        // fallout: the land round ground zero stays hot for a good while
+        com.d4v1dx.cataclysm.nuclear.RadiationManager.contaminate(level, net.minecraft.core.BlockPos.containing(at),
+                tactical ? 28f : 70f, (int) (radius * (tactical ? 1.1 : 1.3)));
         if (CataclysmConfig.getB(CataclysmConfig.COMMON.nukeBlastWave)) {
             ACTIVE.add(new Wave(level.dimension(), at, radius, level.getGameTime(), Double.doubleToLongBits(at.x * 31 + at.z)));
         }

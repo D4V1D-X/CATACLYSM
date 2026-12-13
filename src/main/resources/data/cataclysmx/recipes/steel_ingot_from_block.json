@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cataclysmx:steel_block"
+    }
+  ],
+  "result": {
+    "item": "cataclysmx:steel_ingot",
+    "count": 9
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "BB"
+  ],
+  "key": {
+    "B": {
+      "item": "cataclysmx:beryllium_ingot"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:neutron_reflector",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SPS",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "P": {
+      "item": "cataclysmx:solid_propellant"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:rocket_motor",
+    "count": 1
+  }
+}

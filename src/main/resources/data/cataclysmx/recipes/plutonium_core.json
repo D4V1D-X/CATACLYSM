@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "PBP",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "cataclysmx:plutonium_ingot"
+    },
+    "B": {
+      "item": "cataclysmx:beryllium_ingot"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:plutonium_core",
+    "count": 1
+  }
+}

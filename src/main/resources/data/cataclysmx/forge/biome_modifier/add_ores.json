@@ -1,0 +1,12 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "cataclysmx:ore_uranium",
+    "cataclysmx:ore_lead",
+    "cataclysmx:ore_titanium",
+    "cataclysmx:ore_beryllium",
+    "cataclysmx:ore_sulfur"
+  ],
+  "step": "underground_ores"
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "cataclysmx:block/centrifuge"
+    },
+    "active=true,facing=north": {
+      "model": "cataclysmx:block/centrifuge_on"
+    },
+    "active=false,facing=east": {
+      "model": "cataclysmx:block/centrifuge",
+      "y": 90
+    },
+    "active=true,facing=east": {
+      "model": "cataclysmx:block/centrifuge_on",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "cataclysmx:block/centrifuge",
+      "y": 180
+    },
+    "active=true,facing=south": {
+      "model": "cataclysmx:block/centrifuge_on",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "cataclysmx:block/centrifuge",
+      "y": 270
+    },
+    "active=true,facing=west": {
+      "model": "cataclysmx:block/centrifuge_on",
+      "y": 270
+    }
+  }
+}

@@ -2,19 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "combat",
   "pattern": [
-    "TET",
-    "EME",
-    "TET"
+    " W ",
+    "BGB",
+    "BMB"
   ],
   "key": {
-    "T": {
-      "item": "minecraft:tnt"
+    "W": {
+      "item": "cataclysmx:gun_type_assembly"
     },
-    "E": {
-      "item": "minecraft:end_crystal"
+    "B": {
+      "item": "cataclysmx:missile_casing"
+    },
+    "G": {
+      "item": "cataclysmx:guidance_computer"
     },
     "M": {
-      "item": "cataclysmx:missile"
+      "item": "cataclysmx:rocket_motor"
     }
   },
   "result": {

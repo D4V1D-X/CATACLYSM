@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "cataclysmx:hazmat_helmet",
+    "cataclysmx:hazmat_suit",
+    "cataclysmx:hazmat_leggings",
+    "cataclysmx:hazmat_boots"
+  ]
+}

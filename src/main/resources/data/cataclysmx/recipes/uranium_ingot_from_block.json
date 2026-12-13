@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cataclysmx:uranium_block"
+    }
+  ],
+  "result": {
+    "item": "cataclysmx:uranium_ingot",
+    "count": 9
+  }
+}
