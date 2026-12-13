@@ -386,3 +386,7 @@ if __name__ == "__main__":
     strike_control()
     link()
     print("strike assets written")
+
+# elements reaching outside the block need explicit UVs (see fix_model_uvs.py)
+import runpy as _rp, os as _os
+_rp.run_path(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fix_model_uvs.py"), run_name="__main__")
