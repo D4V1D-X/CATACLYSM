@@ -91,5 +91,7 @@ void main() {
     float wash = Wash * (0.2 + 0.8 * exp(-r * 2.0));
     // the hot middle is pure white, the outer glow carries the fireball's colour
     vec3 col = mix(Tint, vec3(1.0), clamp(g * 0.25, 0.0, 1.0));
-    fragColor = vec4(col * g + vec3(wash) * mix(vec3(1.0), Tint, 0.25), 1.0);
+    vec3 o = col * g + vec3(wash) * mix(vec3(1.0), Tint, 0.25);
+    if (any(isnan(o)) || any(isinf(o))) discard; // a bad value must never black out the picture
+    fragColor = vec4(clamp(o, 0.0, 64.0), 1.0);
 }

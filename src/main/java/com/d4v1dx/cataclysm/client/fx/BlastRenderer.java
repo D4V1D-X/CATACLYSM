@@ -62,7 +62,7 @@ public final class BlastRenderer {
     }
 
     static boolean available() {
-        return FxShaders.blast != null && FxSettings.volumetric;
+        return FxShaders.blast != null && FxSettings.volumetric && !com.d4v1dx.cataclysm.client.render.DistortionRenderer.shaderPackActive();
     }
 
     /**

@@ -70,6 +70,29 @@ public final class SelfTest {
     private SelfTest() {
     }
 
+    private static Vec3 closeGz;
+
+    private static void closeNuke(ServerLevel l, int k) {
+        if (k == 0) {
+            int x = origin.getX() + 700, z = origin.getZ();
+            l.getChunk(x >> 4, z >> 4);
+            int gy = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            closeGz = new Vec3(x + 0.5, gy, z + 0.5);
+            for (ServerPlayer p : l.players()) {
+                p.getAbilities().invulnerable = true;
+                p.onUpdateAbilities();
+                p.teleportTo(l, closeGz.x - 70, gy + 3, closeGz.z, -90f, -12f);
+            }
+        }
+        if (closeGz == null) return;
+        if (k == 10) {
+            log("close nuke at {}", closeGz);
+            com.d4v1dx.cataclysm.missile.Warheads.detonate(l, closeGz, com.d4v1dx.cataclysm.item.MissileItem.NUCLEAR);
+        }
+        if (k == 140) for (ServerPlayer p : l.players()) p.teleportTo(l, closeGz.x + 4, closeGz.y + 14, closeGz.z + 6, 180f, -25f);
+        if (k == 175) for (ServerPlayer p : l.players()) p.teleportTo(l, closeGz.x - 30, closeGz.y + 4, closeGz.z, -90f, -55f);
+    }
+
     private static void log(String msg, Object... args) {
         CataclysmMod.LOGGER.info("[cataclysmx selftest] " + msg, args);
     }
@@ -405,6 +428,9 @@ public final class SelfTest {
         if (t == last + 1270) strikeTest(l, 4);
         if (t == last + 1375) strikeTest(l, 5);
         if (t == last + 200) NuclearSelfTest.build(l, origin);
+        // a strategic nuke seen from close up, from inside the stem and dust, and from under the cap: none of it may
+        // turn the picture black
+        if (!dedicated && t >= last + 1690 && t <= last + 1900) closeNuke(l, t - (last + 1690));
         for (int i = 0; i < 3; i++) {
             int at = last + new int[]{2110, 2220, 2262}[i];
             if (t == at - 6 && !dedicated) {

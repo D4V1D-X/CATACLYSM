@@ -87,8 +87,19 @@ public final class ClientSelfTest {
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
     }
 
+    private static boolean closeShots;
+
     public static void onNuke(double x, double y, double z, float radius, boolean tactical) {
         if (!SelfTest.ENABLED || done) return;
+        Minecraft mcc = Minecraft.getInstance();
+        if (!tactical && nukeShots && !closeShots && mcc.player != null && mcc.player.distanceToSqr(x, y, z) < 150 * 150) {
+            closeShots = true; // the close-range run: the camera is moved by the server at +130 and +165 ticks
+            String[] names = {"close_t004", "close_t012", "close_t030", "close_t080", "inside_t135", "inside_t160", "under_t170", "under_t200"};
+            int[] offs = {4, 12, 30, 80, 135, 160, 170, 200};
+            for (int i = 0; i < offs.length; i++) SHOTS.add(new Shot(ticks + offs[i] - 1, names[i] + ".png"));
+            SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+            return;
+        }
         if (tactical) {
             if (tacticalShots) return;
             tacticalShots = true;

@@ -127,6 +127,14 @@ public final class NukeEffect implements FxEffect {
      * The cloud's shape at time t (ticks, fractional) for the cloud shader: cap height and radius, ring and tube
      * radii, stem, skirt, surge, heat, collar and pileus, then the box half-width, height and the time in seconds.
      */
+    private final float[] probe = new float[40];
+
+    /** Height of the fireball (the cap's core) above the burst point at time t: the flash rides up with it. */
+    float fireballHeight(float t) {
+        volume(t, probe);
+        return probe[0];
+    }
+
     void volume(float t, float[] u) {
         boolean tac = tactical;
         float Hc = (fb * 0.8f + hCap * (1 - (float) Math.exp(-t / 260.0))) * vH;
@@ -287,7 +295,7 @@ public final class NukeEffect implements FxEffect {
         // ---- the flash: white-out, then the glare of the fireball (double pulse, long cooling tail)
         if (!flashed1) {
             flashed1 = flashed2 = true;
-            NukeGlare.add(x, y, z, tactical ? 0.75f : 1f, fb * 0.8f);
+            NukeGlare.add(x, y, z, tactical ? 0.75f : 1f, t -> fireballHeight((float) t));
         }
         // ---- sound and shock arrive at the speed of sound (~17 blocks a tick)
         double arrive = dist / 17.0;

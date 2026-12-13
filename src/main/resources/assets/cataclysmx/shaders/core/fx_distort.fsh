@@ -45,6 +45,7 @@ void main() {
     uv += vec2(sin(texCoord.y * 140.0 + Time * 11.0) + sin(texCoord.y * 67.0 - Time * 5.0),
                cos(texCoord.x * 120.0 + Time * 9.0)) * 0.0018 * hf;
 
+    if (any(isnan(uv)) || any(isinf(uv))) uv = texCoord;
     vec3 col = texture(Sampler0, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
     fragColor = vec4(col, 1.0);
 }

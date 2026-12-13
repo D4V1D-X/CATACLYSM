@@ -193,7 +193,7 @@ void main() {
     vec4 pf = InvViewProj * vec4(ndc, 1.0, 1.0);
     vec3 ro = pn.xyz / pn.w;
     vec3 rd = normalize(pf.xyz / pf.w - ro);
-    vec3 inv = 1.0 / rd;
+    vec3 inv = 1.0 / (sign(rd) * max(abs(rd), vec3(1e-6)) + vec3(equal(rd, vec3(0.0))) * 1e-6); // no infinities on axis-aligned rays
     vec3 ta = (BoxMin - ro) * inv;
     vec3 tb = (BoxMin + BoxSize - ro) * inv;
     vec3 tmn = min(ta, tb), tmx = max(ta, tb);
@@ -272,5 +272,6 @@ void main() {
     col = mix(col, HazeColor * (1.0 - T), haze * 0.7);
     // soft shoulder so the white-hot core and lit cap don't clip flat
     col = col / (1.0 + col * 0.22) * 1.22;
-    fragColor = vec4(col, 1.0 - T);
+    if (any(isnan(vec4(col, T))) || any(isinf(vec4(col, T)))) discard; // a bad value must never black out the picture
+    fragColor = vec4(max(col, vec3(0.0)), clamp(1.0 - T, 0.0, 1.0));
 }

@@ -79,7 +79,14 @@ public final class DistortionRenderer {
 
         Minecraft mc = Minecraft.getInstance();
         Vec3 cam = event.getCamera().getPosition();
-        Matrix4f view = new Matrix4f(event.getPoseStack().last().pose());
+        // camera space from the camera's own axes: the pose stack is already unwound at this stage
+        var camera = event.getCamera();
+        org.joml.Vector3f fw = camera.getLookVector(), upv = camera.getUpVector(), lf = camera.getLeftVector();
+        Matrix4f view = new Matrix4f(
+                -lf.x(), upv.x(), -fw.x(), 0f,
+                -lf.y(), upv.y(), -fw.y(), 0f,
+                -lf.z(), upv.z(), -fw.z(), 0f,
+                0f, 0f, 0f, 1f);
         Matrix4f proj = event.getProjectionMatrix();
         float m11 = proj.m11();
         RenderTarget main = mc.getMainRenderTarget();
@@ -115,6 +122,7 @@ public final class DistortionRenderer {
             if (copy != null) copy.destroyBuffers();
             copy = new TextureTarget(width, height, false, Minecraft.ON_OSX);
             copy.setFilterMode(GL11.GL_LINEAR);
+            main.bindWrite(true); // making a target leaves another framebuffer and viewport bound
         }
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
         GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);

@@ -75,7 +75,7 @@ void main() {
         ro = vec3(0.0);
         rd = normalize(relPos);
     }
-    vec3 inv = 1.0 / rd;
+    vec3 inv = 1.0 / (sign(rd) * max(abs(rd), vec3(1e-6)) + vec3(equal(rd, vec3(0.0))) * 1e-6); // no infinities on axis-aligned rays
     vec3 ta = (BoxMin - ro) * inv;
     vec3 tb = (BoxMin + BoxSize - ro) * inv;
     vec3 tmn = min(ta, tb), tmx = max(ta, tb);
@@ -156,5 +156,6 @@ void main() {
         t += dt;
     }
     if (T > 0.999) discard;
-    fragColor = vec4(col, 1.0 - T);
+    if (any(isnan(vec4(col, T))) || any(isinf(vec4(col, T)))) discard; // a bad value must never black out the picture
+    fragColor = vec4(max(col, vec3(0.0)), clamp(1.0 - T, 0.0, 1.0));
 }

@@ -51,7 +51,7 @@ public final class NukeRenderer {
 
     /** True when clouds can be drawn this way (shader loaded, volumetrics on). */
     static boolean available() {
-        return FxShaders.nuke != null && FxSettings.volumetric;
+        return FxShaders.nuke != null && FxSettings.volumetric && !com.d4v1dx.cataclysm.client.render.DistortionRenderer.shaderPackActive();
     }
 
     public static void render(RenderLevelStageEvent event) {

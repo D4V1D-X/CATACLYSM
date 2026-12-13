@@ -27,10 +27,11 @@ import java.util.List;
 public final class NukeGlare {
     private static final class Flash {
         final double x, y, z;
-        final float strength, height;
+        final float strength;
+        final java.util.function.DoubleUnaryOperator height;
         int age;
 
-        Flash(double x, double y, double z, float strength, float height) {
+        Flash(double x, double y, double z, float strength, java.util.function.DoubleUnaryOperator height) {
             this.x = x;
             this.y = y;
             this.z = z;
@@ -46,8 +47,8 @@ public final class NukeGlare {
     private NukeGlare() {
     }
 
-    /** A detonation: strength 1 for a strategic warhead, less for a tactical one; height = fireball centre above ground. */
-    public static void add(double x, double y, double z, float strength, float height) {
+    /** A detonation: strength 1 for a strategic warhead, less for a tactical one; height(t) = fireball centre above ground. */
+    public static void add(double x, double y, double z, float strength, java.util.function.DoubleUnaryOperator height) {
         FLASHES.add(new Flash(x, y, z, strength, height));
     }
 
@@ -81,7 +82,7 @@ public final class NukeGlare {
         Vec3 look = new Vec3(mc.gameRenderer.getMainCamera().getLookVector());
         float wash = 0f;
         for (Flash f : FLASHES) {
-            Vec3 to = new Vec3(f.x - cam.x, f.y + f.height - cam.y, f.z - cam.z);
+            Vec3 to = new Vec3(f.x - cam.x, f.y + f.height.applyAsDouble(f.age) - cam.y, f.z - cam.z);
             double dist = to.length();
             float facing = (float) Math.max(0, look.dot(to.scale(1 / Math.max(1e-3, dist))));
             float near = (float) Math.max(0.3, Math.min(1.0, 2600.0 / Math.max(1, dist)));
@@ -102,7 +103,7 @@ public final class NukeGlare {
             state = "no flash";
             return;
         }
-        if (FxShaders.glare == null || !FxSettings.cameraEffects) {
+        if (FxShaders.glare == null || !FxSettings.cameraEffects || com.d4v1dx.cataclysm.client.render.DistortionRenderer.shaderPackActive()) {
             state = "off: shader " + (FxShaders.glare != null) + " camera fx " + FxSettings.cameraEffects;
             return;
         }
@@ -151,7 +152,7 @@ public final class NukeGlare {
         // level's projection
         var camera = event.getCamera();
         org.joml.Vector3f fwd = camera.getLookVector(), up = camera.getUpVector(), left = camera.getLeftVector();
-        float tx = (float) (best.x - cam.x), ty = (float) (best.y + best.height - cam.y), tz = (float) (best.z - cam.z);
+        float tx = (float) (best.x - cam.x), ty = (float) (best.y + best.height.applyAsDouble(best.age + partial) - cam.y), tz = (float) (best.z - cam.z);
         float vx = -(tx * left.x() + ty * left.y() + tz * left.z());
         float vy = tx * up.x() + ty * up.y() + tz * up.z();
         float vz = -(tx * fwd.x() + ty * fwd.y() + tz * fwd.z());
