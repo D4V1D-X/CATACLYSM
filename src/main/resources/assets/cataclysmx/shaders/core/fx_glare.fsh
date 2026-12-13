@@ -38,7 +38,7 @@ float light(vec2 q) {
 
 void main() {
     if (Sun.x < -5.0) { // behind you: only the light thrown back off the world
-        fragColor = vec4(vec3(Wash * 0.3) * mix(vec3(1.0), Tint, 0.3), 1.0);
+        fragColor = vec4(vec3(Wash * 0.3) * mix(vec3(1.0), Tint, 0.3), 0.0);
         return;
     }
     // how much of the fireball itself is in view
@@ -93,5 +93,7 @@ void main() {
     vec3 col = mix(Tint, vec3(1.0), clamp(g * 0.25, 0.0, 1.0));
     vec3 o = col * g + vec3(wash) * mix(vec3(1.0), Tint, 0.25);
     if (any(isnan(o)) || any(isinf(o))) discard; // a bad value must never black out the picture
-    fragColor = vec4(clamp(o, 0.0, 64.0), 1.0);
+    // alpha 0: added light only. Should the blend ever fall back to the default alpha blend, this leaves the
+    // picture untouched instead of painting over it
+    fragColor = vec4(clamp(o, 0.0, 64.0), 0.0);
 }

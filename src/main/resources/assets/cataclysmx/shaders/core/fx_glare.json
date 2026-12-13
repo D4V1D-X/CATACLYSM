@@ -1,8 +1,10 @@
 {
   "blend": {
     "func": "add",
-    "srcrgb": "srcalpha",
-    "dstrgb": "1"
+    "srcrgb": "1",
+    "dstrgb": "1",
+    "srcalpha": "0",
+    "dstalpha": "1"
   },
   "vertex": "cataclysmx:fx_glare",
   "fragment": "cataclysmx:fx_glare",

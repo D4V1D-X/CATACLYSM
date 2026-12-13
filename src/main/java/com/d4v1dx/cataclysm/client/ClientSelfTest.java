@@ -367,6 +367,10 @@ public final class ClientSelfTest {
                 org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER_BINDING), mt.frameBufferId, mt.width, mt.height,
                 org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_BLEND),
                 com.d4v1dx.cataclysm.client.render.BodyCamPost.pixel(mt.frameBufferId, mt.width / 2, mt.height / 2));
+        CataclysmMod.LOGGER.info("[cataclysmx selftest] probe {}: screen {} | player {} effects {} | day {} sky {} | fog {} | bodycam {}", name,
+                ScreenEffects.debug(), mc.player == null ? "-" : mc.player.position(), mc.player == null ? "-" : mc.player.getActiveEffects(),
+                mc.level.getDayTime(), com.d4v1dx.cataclysm.client.fx.FxEngine.skyBrightness, mc.options.cloudStatus().get(),
+                com.d4v1dx.cataclysm.client.BodyCam.fisheye());
         mt.bindWrite(false);
         Screenshot.grab(mc.gameDirectory, name, mt, msg -> {
         });

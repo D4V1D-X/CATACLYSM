@@ -181,6 +181,12 @@ public final class NukeGlare {
         float hot = Math.max(0f, 1f - (best.age + partial) / 120f);
         sh.safeGetUniform("Tint").set(1f, 0.82f + 0.15f * hot, 0.62f + 0.33f * hot);
         RenderSystem.setShader(() -> sh);
+        // purely additive, set here as well as in the shader's json (Minecraft skips re-applying a blend mode it
+        // believes is already active)
+        RenderSystem.enableBlend();
+        RenderSystem.blendEquation(org.lwjgl.opengl.GL14.GL_FUNC_ADD);
+        RenderSystem.blendFuncSeparate(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.ONE, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE,
+                com.mojang.blaze3d.platform.GlStateManager.SourceFactor.ZERO, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
         RenderSystem.setShaderTexture(0, depth);
         RenderSystem.setShaderTexture(1, color);
         RenderSystem.disableDepthTest();

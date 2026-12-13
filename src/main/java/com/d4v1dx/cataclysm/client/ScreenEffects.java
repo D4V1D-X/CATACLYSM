@@ -42,6 +42,10 @@ public final class ScreenEffects {
         nukeWash = w;
     }
 
+    public static String debug() {
+        return String.format("smoke %.2f (%.2f %.2f %.2f) flash %.2f wash %.2f trauma %.2f", smoke, smokeColor[0], smokeColor[1], smokeColor[2], flash, nukeWash, trauma);
+    }
+
     public static float nukeWash() {
         return nukeWash;
     }
