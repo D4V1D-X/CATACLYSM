@@ -75,27 +75,41 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
         return true;
     }
 
-    /** Offers up to max FE to the neighbours, shared out between them; returns what went. */
+    private boolean isStorage() {
+        return kind == MachineKind.BATTERY || kind == MachineKind.CABLE;
+    }
+
+    /**
+     * Offers up to max FE to the neighbours; returns what went. Machines that use energy are served first. Between
+     * storage (cables, batteries) energy only moves to even out how full they are, never more, so it flows steadily
+     * down the line instead of sloshing back and forth.
+     */
     protected int push(int max) {
         if (level == null || energy.getEnergyStored() <= 0 || max <= 0) return 0;
         int sent = 0;
-        for (Direction d : Direction.values()) {
-            int left = Math.min(max - sent, energy.getEnergyStored());
-            if (left <= 0) break;
-            BlockEntity n = level.getBlockEntity(worldPosition.relative(d));
-            if (n == null || !pushesTo(n)) continue;
-            IEnergyStorage to = n.getCapability(ForgeCapabilities.ENERGY, d.getOpposite()).orElse(null);
-            if (to == null || !to.canReceive()) continue;
-            int share = left;
-            if (n instanceof MachineBlockEntity m && (m.kind == MachineKind.BATTERY || n instanceof CableBlockEntity)
-                    && (kind == MachineKind.BATTERY || this instanceof CableBlockEntity)) {
-                // between storage: energy only runs downhill, towards the proportionally emptier one
-                if (m.energy.fraction() >= energy.fraction()) continue;
-            }
-            int took = to.receiveEnergy(share, false);
-            if (took > 0) {
-                energy.spend(took);
-                sent += took;
+        for (int pass = 0; pass < 2; pass++) {
+            for (Direction d : Direction.values()) {
+                int left = Math.min(max - sent, energy.getEnergyStored());
+                if (left <= 0) return sent;
+                BlockEntity n = level.getBlockEntity(worldPosition.relative(d));
+                if (n == null || !pushesTo(n)) continue;
+                boolean storage = n instanceof MachineBlockEntity m && m.isStorage();
+                if ((pass == 0) == storage) continue; // users first, storage second
+                IEnergyStorage to = n.getCapability(ForgeCapabilities.ENERGY, d.getOpposite()).orElse(null);
+                if (to == null || !to.canReceive()) continue;
+                int share = left;
+                if (storage && isStorage()) {
+                    MachineBlockEntity mm = (MachineBlockEntity) n;
+                    long e1 = energy.getEnergyStored(), c1 = energy.getMaxEnergyStored(), e2 = mm.energy.getEnergyStored(), c2 = mm.energy.getMaxEnergyStored();
+                    long x = (e1 * c2 - e2 * c1) / Math.max(1, c1 + c2);
+                    if (x <= 0) continue;
+                    share = (int) Math.min(left, x);
+                }
+                int took = to.receiveEnergy(share, false);
+                if (took > 0) {
+                    energy.spend(took);
+                    sent += took;
+                }
             }
         }
         return sent;
