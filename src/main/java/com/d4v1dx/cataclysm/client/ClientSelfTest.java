@@ -42,6 +42,20 @@ public final class ClientSelfTest {
         SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
     }
 
+    private static final java.util.Set<String> DOOR_SHOTS = new java.util.HashSet<>();
+
+    /** An animated door started opening (the self test's door showcase). */
+    public static void onAnimatedDoor(String type) {
+        if (!SelfTest.ENABLED || done || !DOOR_SHOTS.add(type)) return;
+        int[] at = switch (type) {
+            case "vault" -> new int[]{14, 34, 60, 100};
+            case "sliding" -> new int[]{12, 30};
+            default -> new int[]{8, 22};
+        };
+        for (int off : at) SHOTS.add(new Shot(ticks + off, String.format("door_%s_t%03d.png", type, off)));
+        SHOTS.sort((a, b) -> Long.compare(a.tick, b.tick));
+    }
+
     /** An elevator arrived after a long ride. */
     public static void onElevator() {
         if (!SelfTest.ENABLED || done || elevatorShot) return;

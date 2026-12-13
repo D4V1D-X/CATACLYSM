@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * ore generation must be loaded.
  */
 final class NuclearSelfTest {
-    private static BlockPos base, gen, cent, reactor, battery, hot, vault, slide, hatch;
+    private static BlockPos base, gen, cent, cent2, reactor, battery, hot, vault, slide, hatch;
     static boolean ok = true;
 
     private NuclearSelfTest() {
@@ -51,6 +51,13 @@ final class NuclearSelfTest {
         set(l, cent, NuclearRegistry.CENTRIFUGE.get().defaultBlockState());
         if (l.getBlockEntity(gen) instanceof GeneratorBlockEntity g) g.items.setItem(0, new ItemStack(Items.COAL, 32));
         if (l.getBlockEntity(cent) instanceof CentrifugeBlockEntity c) c.items.setItem(0, new ItemStack(NuclearRegistry.URANIUM_INGOT.get(), 8));
+        // a second centrifuge, charged directly (tells the machine apart from the wiring)
+        cent2 = base.offset(4, 0, -3);
+        set(l, cent2, NuclearRegistry.CENTRIFUGE.get().defaultBlockState());
+        if (l.getBlockEntity(cent2) instanceof CentrifugeBlockEntity c) {
+            c.items.setItem(0, new ItemStack(NuclearRegistry.DEPLETED_FUEL_ROD.get(), 2));
+            c.energy.set(40_000);
+        }
         // water-cooled reactor, battery on top
         reactor = base.offset(12, 0, 0);
         for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) for (int y = 0; y <= 1; y++)
@@ -81,9 +88,26 @@ final class NuclearSelfTest {
         ((com.d4v1dx.cataclysm.door.AnimatedDoorBlock) NuclearRegistry.VAULT_DOOR.get()).build(l, vault, net.minecraft.core.Direction.SOUTH, true);
         ((com.d4v1dx.cataclysm.door.AnimatedDoorBlock) NuclearRegistry.SLIDING_BLAST_DOOR.get()).build(l, slide, net.minecraft.core.Direction.SOUTH, true);
         ((com.d4v1dx.cataclysm.door.AnimatedDoorBlock) NuclearRegistry.BUNKER_HATCH.get()).build(l, hatch, net.minecraft.core.Direction.SOUTH, true);
-        for (BlockPos d : new BlockPos[]{vault, slide, hatch})
-            if (l.getBlockEntity(d) instanceof com.d4v1dx.cataclysm.door.AnimatedDoorBlockEntity be) be.setOpen(true);
         log("built at {}", base);
+    }
+
+    /** Door showcase: where to stand to watch door i open, and the spot to look at. */
+    static net.minecraft.world.phys.Vec3[] view(int i) {
+        BlockPos d = i == 0 ? vault : i == 1 ? slide : hatch;
+        return switch (i) {
+            case 0 -> new net.minecraft.world.phys.Vec3[]{new net.minecraft.world.phys.Vec3(d.getX() - 1.0, d.getY() + 2.6, d.getZ() + 11.5),
+                    new net.minecraft.world.phys.Vec3(d.getX() - 1.0, d.getY() + 2.5, d.getZ() + 1.0)};
+            case 1 -> new net.minecraft.world.phys.Vec3[]{new net.minecraft.world.phys.Vec3(d.getX() + 0.5, d.getY() + 2.0, d.getZ() + 9.5),
+                    new net.minecraft.world.phys.Vec3(d.getX() + 0.5, d.getY() + 2.0, d.getZ() + 0.5)};
+            default -> new net.minecraft.world.phys.Vec3[]{new net.minecraft.world.phys.Vec3(d.getX() + 0.5, d.getY() + 4.2, d.getZ() + 5.0),
+                    new net.minecraft.world.phys.Vec3(d.getX() + 0.5, d.getY() + 0.5, d.getZ() + 0.5)};
+        };
+    }
+
+    static void open(ServerLevel l, int i) {
+        BlockPos d = i == 0 ? vault : i == 1 ? slide : hatch;
+        if (l.getBlockEntity(d) instanceof com.d4v1dx.cataclysm.door.AnimatedDoorBlockEntity be) be.setOpen(true);
+        log("opening door {}", i);
     }
 
     private static boolean passable(ServerLevel l, BlockPos p) {
@@ -99,6 +123,18 @@ final class NuclearSelfTest {
                 if (s.is(NuclearRegistry.U238_NUGGET.get())) u238 += s.getCount();
             }
         }
+        StringBuilder chain = new StringBuilder();
+        for (int i = 0; i <= 4; i++) {
+            if (l.getBlockEntity(base.offset(i, 0, 0)) instanceof com.d4v1dx.cataclysm.machine.MachineBlockEntity m)
+                chain.append(m.kind).append('=').append(m.energy.getEnergyStored()).append(' ');
+            else chain.append(l.getBlockState(base.offset(i, 0, 0)).getBlock()).append("(no BE) ");
+        }
+        int fuelLeft = l.getBlockEntity(gen) instanceof GeneratorBlockEntity g ? g.items.getItem(0).getCount() : -1;
+        int inLeft = l.getBlockEntity(cent) instanceof CentrifugeBlockEntity c ? c.items.getItem(0).getCount() : -1;
+        int pu = 0;
+        if (l.getBlockEntity(cent2) instanceof CentrifugeBlockEntity c)
+            for (int i = 1; i < 5; i++) if (c.items.getItem(i).is(NuclearRegistry.PLUTONIUM_NUGGET.get())) pu += c.items.getItem(i).getCount();
+        log("power chain: {}| coal left {} | uranium left {} | direct centrifuge made {} plutonium", chain, fuelLeft, inLeft, pu);
         int stored = l.getBlockEntity(battery) instanceof BatteryBlockEntity b ? b.energy.getEnergyStored() : -1;
         boolean reactorStanding = l.getBlockState(reactor).is(NuclearRegistry.NUCLEAR_REACTOR.get());
         boolean meltedDown = !l.getBlockState(hot).is(NuclearRegistry.NUCLEAR_REACTOR.get());
@@ -114,7 +150,7 @@ final class NuclearSelfTest {
         log("doors open: vault {} sliding {} hatch {}", vaultOk, slideOk, hatchOk);
         log("centrifuge made {} U-235 and {} U-238 nuggets; battery {} FE; cooled reactor standing {}; dry reactor melted {}; fallout {} RAD/s; recipes {}; ores {}",
                 u235, u238, stored, reactorStanding, meltedDown, String.format("%.1f", fallout), recipesOk, oresOk);
-        ok = u235 > 0 && u238 > 0 && stored > 10_000 && reactorStanding && meltedDown && fallout > 1f && recipesOk && oresOk && vaultOk && slideOk && hatchOk;
+        ok = u235 > 0 && u238 > 0 && pu > 0 && stored > 10_000 && reactorStanding && meltedDown && fallout > 1f && recipesOk && oresOk && vaultOk && slideOk && hatchOk;
         log("{}", ok ? "OK" : "FAIL");
     }
 }

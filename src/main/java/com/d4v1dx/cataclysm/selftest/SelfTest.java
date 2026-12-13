@@ -405,7 +405,15 @@ public final class SelfTest {
         if (t == last + 1270) strikeTest(l, 4);
         if (t == last + 1375) strikeTest(l, 5);
         if (t == last + 200) NuclearSelfTest.build(l, origin);
-        if (t == last + 2250) NuclearSelfTest.verify(l);
+        for (int i = 0; i < 3; i++) {
+            int at = last + new int[]{2110, 2220, 2262}[i];
+            if (t == at - 6 && !dedicated) {
+                net.minecraft.world.phys.Vec3[] v = NuclearSelfTest.view(i);
+                for (ServerPlayer p : l.players()) look(p, v[0], v[1]);
+            }
+            if (t == at) NuclearSelfTest.open(l, i);
+        }
+        if (t == last + 2295) NuclearSelfTest.verify(l);
         if (t == last + 2300) verify(l);
     }
 
