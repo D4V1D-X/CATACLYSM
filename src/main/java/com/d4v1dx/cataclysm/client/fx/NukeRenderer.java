@@ -50,6 +50,8 @@ public final class NukeRenderer {
     }
 
     /** True when clouds can be drawn this way (shader loaded, volumetrics on). */
+    public static boolean lastInside;
+
     static boolean available() {
         return FxShaders.nuke != null && FxSettings.volumetric && !com.d4v1dx.cataclysm.client.render.DistortionRenderer.shaderPackActive();
     }
@@ -123,6 +125,7 @@ public final class NukeRenderer {
                 sh.safeGetUniform("BoxSize").set(sx, sy, sz);
                 boolean inside = bx < 1f && by < 1f && bz < 1f && bx + sx > -1f && by + sy > -1f && bz + sz > -1f;
                 sh.safeGetUniform("Inside").set(inside ? 1f : 0f);
+                lastInside = inside;
                 BUF.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
                 if (inside) {
                     Vector3f f = camera.getLookVector(), rt = new Vector3f(1f, 0f, 0f).rotate(camera.rotation()),

@@ -12,16 +12,13 @@ ROOT = 'src/main/resources/assets/cataclysmx/textures'
 recipes = {}
 for mod in (hd_blocks1, hd_blocks2):
     recipes.update(mod.R)
-try:
-    import hd_doors
-    recipes.update(hd_doors.R)
-except ImportError:
-    pass
+import hd_doors
+recipes.update(hd_doors.R)
 
 n = 0
 for name, fn in sorted(recipes.items()):
     path = f'{ROOT}/block/{name}.png'
-    if not os.path.exists(path):
+    if not os.path.exists(path) and name not in hd_doors.NEW:
         continue
     t = fn()
     (t if isinstance(t, Image.Image) else t.image()).save(path)

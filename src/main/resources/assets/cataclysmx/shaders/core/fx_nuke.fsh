@@ -236,6 +236,8 @@ void main() {
         float d = field(p, false, heat, white, dusty);
         // soft cut where the ray meets terrain
         d *= clamp((scene - t) / 6.0, 0.0, 1.0);
+        // standing in the dust: what is right round you thins out, so you see into it instead of a wall
+        d *= mix(1.0, mix(0.06, 1.0, smoothstep(1.5, 45.0, t)), Inside);
         if (d > 0.001) {
             float sig = d * 0.55;
             float od = 0.0;
@@ -255,7 +257,9 @@ void main() {
             alb = mix(alb, vec3(0.3, 0.25, 0.2), dusty);
             alb = mix(alb, vec3(0.86, 0.87, 0.9), white);
             float glow = Fire.x * smoothstep(Cap.x + 0.3 * Rc, Cap.x - 1.2 * Rc, p.y) * smoothstep(Rc * 2.2, Rc * 0.5, length(p.xz)) * 0.55;
-            vec3 lum = SunColor * (sunT * phase + ms) + Ambient * (0.35 + 0.65 * ambT) + vec3(1.0, 0.38, 0.12) * glow;
+            // light bounced round inside the cloud never goes to zero: thick dust in daylight glows a dim brown-grey
+            float bounce = max(dusty, Inside);
+            vec3 lum = SunColor * (sunT * phase + ms + 0.16 * bounce) + Ambient * (mix(0.35, 0.6, bounce) + 0.65 * ambT) + vec3(1.0, 0.38, 0.12) * glow;
             vec3 c = alb * lum + blackbody(heat);
             float a = 1.0 - exp(-sig * dt);
             col += T * a * c;
