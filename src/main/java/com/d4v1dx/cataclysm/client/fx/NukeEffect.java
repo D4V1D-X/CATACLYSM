@@ -1,5 +1,6 @@
 package com.d4v1dx.cataclysm.client.fx;
 
+import com.d4v1dx.cataclysm.client.FxSettings;
 import com.d4v1dx.cataclysm.client.ScreenEffects;
 import com.d4v1dx.cataclysm.client.render.FxAtlas;
 import com.d4v1dx.cataclysm.network.NukeFxPacket;
@@ -41,6 +42,7 @@ public final class NukeEffect implements FxEffect {
     private final FastRand r = new FastRand(0x4E554B45L);
     private int age;
     private boolean heard, rumbled, flashed1, flashed2, shockDust;
+    private final int soundPick;
 
     public NukeEffect(NukeFxPacket pkt) {
         x = pkt.x;
@@ -52,6 +54,7 @@ public final class NukeEffect implements FxEffect {
         fb = 13.5f * S;
         hCap = 128f * S;
         FastRand v = new FastRand(0x9E3779B97F4A7C15L * (pkt.seed + 1L) + 0x51ED27L);
+        soundPick = Math.floorMod(pkt.seed * 0x2545F491 + 7, 3);
         vH = 0.84f + v.f() * 0.32f;
         vW = 0.85f + v.f() * 0.35f;
         vFlat = tactical ? 0.85f + v.f() * 0.15f : 0.66f + v.f() * 0.26f;
@@ -289,13 +292,26 @@ public final class NukeEffect implements FxEffect {
         // ---- sound and shock arrive at the speed of sound (~17 blocks a tick)
         double arrive = dist / 17.0;
         if (!heard && age >= arrive) {
+            // the boom arrives with the shock front: the full blast up close, a muffled echoing roll far away,
+            // both blended in between. Same recording either way, picked per detonation.
             heard = true;
-            play(mc, ModSounds.NUKE_BLAST.get(), (float) Math.max(0.35, Math.min(1.0, 1.7 - dist / (R * 6.0))));
+            float nearV = (float) Math.max(0, Math.min(1.0, 1.6 - dist / (R * 4.0)));
+            float farV = (float) (Math.max(0, Math.min(1.0, dist / (R * 1.5))) * Math.max(0.12, Math.min(1.0, 1.25 - dist / (R * 40.0))));
+            if (tactical) {
+                nearV *= 0.85f;
+                farV *= 0.8f;
+            }
+            float pitch = (float) (1.0 - Math.min(0.12, dist / (R * 300.0)));
+            if (nearV > 0.02f) play(mc, ModSounds.NUKE_NEAR[soundPick].get(), nearV, 1f);
+            if (farV > 0.02f) play(mc, ModSounds.NUKE_FAR[soundPick].get(), farV, pitch);
+            if (dist < R * 2.2 && FxSettings.shockwaves) {
+                play(mc, ModSounds.SHOCKWAVE.get(), (float) Math.min(1.0, 1.3 - dist / (R * 2.2)), 0.7f);
+            }
             ScreenEffects.addTrauma((float) Math.max(0.2, Math.min(1.0, R * 1.0 / Math.max(1, dist))));
         }
-        if (!rumbled && age >= arrive + 60) {
+        if (!rumbled && age >= arrive + 90) {
             rumbled = true;
-            play(mc, ModSounds.NUKE_RUMBLE.get(), (float) Math.max(0.25, Math.min(0.8, 1.3 - dist / (R * 8.0))));
+            play(mc, ModSounds.NUKE_RUMBLE.get(), (float) Math.max(0.12, Math.min(0.45, 0.8 - dist / (R * 10.0))), 0.85f);
         }
         // dust and debris blowing past the camera when the front reaches you
         if (!shockDust && age >= arrive && dist < R * 1.4) {
@@ -542,8 +558,9 @@ public final class NukeEffect implements FxEffect {
         return age < LIFE;
     }
 
-    private static void play(Minecraft mc, SoundEvent ev, float vol) {
-        mc.getSoundManager().play(new SimpleSoundInstance(ev.getLocation(), SoundSource.BLOCKS, vol, 1f,
+    private static void play(Minecraft mc, SoundEvent ev, float vol, float pitch) {
+        if (!FxSettings.sound) return;
+        mc.getSoundManager().play(new SimpleSoundInstance(ev.getLocation(), SoundSource.BLOCKS, vol, pitch,
                 RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true));
     }
 

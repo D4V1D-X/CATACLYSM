@@ -45,6 +45,11 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> MISSILE_INCOMING = reg("missile.incoming");
     public static final RegistryObject<SoundEvent> NUKE_BLAST = reg("nuke.blast");
     public static final RegistryObject<SoundEvent> NUKE_RUMBLE = reg("nuke.rumble");
+    /** A detonation picks one recording and hears its close or its distant (muffled, echoing) version, or both. */
+    @SuppressWarnings("unchecked")
+    public static final RegistryObject<SoundEvent>[] NUKE_NEAR = new RegistryObject[]{reg("nuke.near1"), reg("nuke.near2"), reg("nuke.near3")};
+    @SuppressWarnings("unchecked")
+    public static final RegistryObject<SoundEvent>[] NUKE_FAR = new RegistryObject[]{reg("nuke.far1"), reg("nuke.far2"), reg("nuke.far3")};
     public static final RegistryObject<SoundEvent> BODYCAM_BEEP = reg("bodycam.beep");
     public static final RegistryObject<SoundEvent> STEP_CONCRETE = reg("footstep.concrete");
     public static final RegistryObject<SoundEvent> STEP_GENERIC = reg("footstep.generic");

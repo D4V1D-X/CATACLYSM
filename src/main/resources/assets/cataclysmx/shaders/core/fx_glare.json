@@ -12,6 +12,9 @@
   "samplers": [
     {
       "name": "Sampler0"
+    },
+    {
+      "name": "Sampler1"
     }
   ],
   "uniforms": [
@@ -62,6 +65,14 @@
       "count": 1,
       "values": [
         0.0
+      ]
+    },
+    {
+      "name": "Day",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1.0
       ]
     },
     {

@@ -191,7 +191,7 @@
   "item.cataclysmx.hazmat_boots": "Hazmat Boots",
   "item.cataclysmx.rad_x": "Rad-X",
   "item.cataclysmx.radaway": "RadAway",
-  "tooltip.cataclysmx.radioactive": "\u2622 Radioactive: %s RAD/s",
+  "tooltip.cataclysmx.radioactive": "☢ Radioactive: %s RAD/s",
   "tooltip.cataclysmx.fuel_left": "Fuel left: %s%%",
   "tooltip.cataclysmx.hazmat": "Keeps out radiation (full suit: 97%)",
   "tooltip.cataclysmx.rad_x": "Halves radiation taken for 5 minutes",
@@ -203,11 +203,11 @@
   "tooltip.cataclysmx.centrifuge": "Enriches uranium, reprocesses spent fuel. 60 FE/t",
   "tooltip.cataclysmx.reactor": "Up to 150 FE/t per fuel rod. Keep it cool with water!",
   "tooltip.cataclysmx.cable": "Carries 2000 FE/t",
-  "message.cataclysmx.geiger": "\u2622 %s RAD/s  |  Dose: %s RAD",
+  "message.cataclysmx.geiger": "☢ %s RAD/s  |  Dose: %s RAD",
   "message.cataclysmx.energy": "Energy: %s / %s FE",
   "message.cataclysmx.solar": "Making %s FE/t  |  %s / %s FE",
   "message.cataclysmx.reactor": "Heat %s  |  Control rods %s/10  |  %s FE/t",
-  "message.cataclysmx.meltdown": "\u2622 A nuclear reactor melted down at %s %s %s!",
+  "message.cataclysmx.meltdown": "☢ A nuclear reactor melted down at %s %s %s!",
   "death.attack.cataclysmx.radiation": "%1$s died of radiation poisoning",
   "death.attack.cataclysmx.radiation.player": "%1$s died of radiation poisoning",
   "gui.cataclysmx.rods_out": "Withdraw control rods (more power, more heat)",
@@ -230,5 +230,6 @@
   "tooltip.cataclysmx.door_vault": "5x5 cog door: pulls out and rolls aside. Hand or redstone.",
   "tooltip.cataclysmx.door_sliding": "5x4 door: two leaves slide into the wall. Hand or redstone.",
   "tooltip.cataclysmx.door_hatch": "3x3 floor hatch with a round lid. Hand or redstone.",
-  "message.cataclysmx.door_blocked": "Not enough room for this door"
+  "message.cataclysmx.door_blocked": "Not enough room for this door",
+  "subtitles.cataclysmx.nuke_far": "Distant nuclear blast"
 }

@@ -3,6 +3,7 @@ package com.d4v1dx.cataclysm.client.fx;
 import com.d4v1dx.cataclysm.client.FxSettings;
 import com.d4v1dx.cataclysm.client.ScreenEffects;
 import com.d4v1dx.cataclysm.client.render.FxShaders;
+import com.d4v1dx.cataclysm.client.render.SceneColor;
 import com.d4v1dx.cataclysm.client.render.SoftDepth;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -19,8 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The nuclear flash: the whole picture whites out (HUD included) for a moment, then a blinding glare sits on the
- * fireball (core, halo, flickering rays, a lens streak) and fades over several seconds as the fireball cools.
+ * The nuclear flash: a second sun where the bomb hit. A blown-out white star with spikes and god rays that the terrain
+ * cuts into, a blinding white-out for the first instant, then the star slowly cools and fades.
  * Follows the real double flash: a first pulse, a short dip, a second longer one.
  */
 public final class NukeGlare {
@@ -56,19 +57,20 @@ public final class NukeGlare {
 
     /** Glare strength over time (ticks): blinding pulse, dip, second pulse, then a long cooling tail. */
     static float glare(float t) {
-        if (t < 3f) return 1.8f;
-        if (t < 6f) return 1.0f;
-        if (t < 11f) return 1.6f;
-        float u = t - 11f;
-        return (float) (1.25 * Math.exp(-u / 32.0) + 0.35 * Math.exp(-u / 140.0));
+        if (t < 2f) return 4.0f;
+        if (t < 5f) return 3.2f;
+        if (t < 7f) return 2.2f;
+        if (t < 14f) return 3.0f;
+        float u = t - 14f;
+        return (float) (2.2 * Math.exp(-u / 40.0) + 0.6 * Math.exp(-u / 160.0));
     }
 
-    /** White-out of the whole frame over time (ticks). */
+    /** White-out over time (ticks): a blinding instant, then only the glow round the star. */
     static float wash(float t) {
-        if (t < 4f) return 1.0f;
-        if (t < 6f) return 0.8f;
-        if (t < 12f) return 0.97f;
-        return (float) (0.97 * Math.exp(-(t - 12f) / 16.0));
+        if (t < 3f) return 0.85f;
+        if (t < 6f) return 0.45f;
+        if (t < 12f) return 0.55f;
+        return (float) (0.55 * Math.exp(-(t - 12f) / 12.0));
     }
 
     public static void tick() {
@@ -97,6 +99,13 @@ public final class NukeGlare {
             depth = -1;
         }
         if (depth <= 0) return;
+        int color;
+        try {
+            color = SceneColor.capture(4);
+        } catch (Throwable t) {
+            color = -1;
+        }
+        if (color <= 0) return;
         Minecraft mc = Minecraft.getInstance();
         Vec3 cam = event.getCamera().getPosition();
         float partial = event.getPartialTick();
@@ -120,7 +129,10 @@ public final class NukeGlare {
         Vector4f v = new Vector4f((float) (best.x - cam.x), (float) (best.y + best.height - cam.y), (float) (best.z - cam.z), 1f);
         view.transform(v);
         proj.transform(v);
-        if (v.w > 0.01f) {
+        if (v.w <= 0.01f) {
+            sx = -9f;
+            sy = -9f;
+        } else {
             sx = (v.x / v.w) * 0.5f + 0.5f;
             sy = (v.y / v.w) * 0.5f + 0.5f;
             sd = Math.min(1f, (v.z / v.w) * 0.5f + 0.5f);
@@ -131,12 +143,14 @@ public final class NukeGlare {
         sh.safeGetUniform("SunDepth").set(sd);
         sh.safeGetUniform("Aspect").set((float) window.getWidth() / Math.max(1, window.getHeight()));
         sh.safeGetUniform("Glare").set(bestG);
-        sh.safeGetUniform("Wash").set(0.35f * ScreenEffects.nukeWash());
+        sh.safeGetUniform("Wash").set(0.8f * ScreenEffects.nukeWash());
+        sh.safeGetUniform("Day").set(Math.max(0f, Math.min(1f, (FxEngine.skyBrightness - 0.25f) / 0.5f)));
         sh.safeGetUniform("Time").set((best.age + partial) / 20f);
         float hot = Math.max(0f, 1f - (best.age + partial) / 120f);
         sh.safeGetUniform("Tint").set(1f, 0.82f + 0.15f * hot, 0.62f + 0.33f * hot);
         RenderSystem.setShader(() -> sh);
         RenderSystem.setShaderTexture(0, depth);
+        RenderSystem.setShaderTexture(1, color);
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
@@ -150,6 +164,7 @@ public final class NukeGlare {
             BufferUploader.drawWithShader(BUF.end());
         } finally {
             RenderSystem.setShaderTexture(0, 0);
+            RenderSystem.setShaderTexture(1, 0);
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
             RenderSystem.enableDepthTest();

@@ -18,6 +18,10 @@
       {
         "name": "cataclysmx:explosion/far2",
         "attenuation_distance": 16
+      },
+      {
+        "name": "cataclysmx:explosion/far3",
+        "attenuation_distance": 16
       }
     ]
   },
@@ -220,6 +224,10 @@
       {
         "name": "cataclysmx:user/blast_big",
         "attenuation_distance": 32
+      },
+      {
+        "name": "cataclysmx:user/blast_big2",
+        "attenuation_distance": 32
       }
     ]
   },
@@ -228,6 +236,11 @@
     "sounds": [
       {
         "name": "cataclysmx:user/blast_huge",
+        "attenuation_distance": 48,
+        "stream": true
+      },
+      {
+        "name": "cataclysmx:user/blast_huge2",
         "attenuation_distance": 48,
         "stream": true
       }
@@ -683,6 +696,60 @@
     "sounds": [
       {
         "name": "cataclysmx:door/hatch",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.near1": {
+    "subtitle": "subtitles.cataclysmx.nuke",
+    "sounds": [
+      {
+        "name": "cataclysmx:nuke/near1",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.far1": {
+    "subtitle": "subtitles.cataclysmx.nuke_far",
+    "sounds": [
+      {
+        "name": "cataclysmx:nuke/far1",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.near2": {
+    "subtitle": "subtitles.cataclysmx.nuke",
+    "sounds": [
+      {
+        "name": "cataclysmx:nuke/near2",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.far2": {
+    "subtitle": "subtitles.cataclysmx.nuke_far",
+    "sounds": [
+      {
+        "name": "cataclysmx:nuke/far2",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.near3": {
+    "subtitle": "subtitles.cataclysmx.nuke",
+    "sounds": [
+      {
+        "name": "cataclysmx:nuke/near3",
+        "stream": true
+      }
+    ]
+  },
+  "nuke.far3": {
+    "subtitle": "subtitles.cataclysmx.nuke_far",
+    "sounds": [
+      {
+        "name": "cataclysmx:nuke/far3",
         "stream": true
       }
     ]
