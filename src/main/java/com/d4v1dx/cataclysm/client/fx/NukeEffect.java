@@ -179,9 +179,12 @@ public final class NukeEffect implements FxEffect {
         u[5] = vDome;
         u[6] = t * vRoll;
         u[7] = fbR;
-        float stemR = Rc * vStem * sstep(15, 160, t), skirtR = Rc * (tac ? 1.1f : 0.85f) * vSkirt * sstep(10, 220, t);
+        // the stem is there from lift-off: a column of dust and smoke from the ground right up into the underside of the
+        // fireball, carried up with it (thin at first, thickening as more is drawn in), never chasing it up afterwards
+        float stemR = Rc * vStem * (0.55f + 0.45f * sstep(20, 160, t)) * sstep(3, 22, t);
+        float skirtR = Rc * (tac ? 1.1f : 0.85f) * vSkirt * sstep(6, 160, t);
         u[8] = stemR;
-        u[9] = (Hc - B * vStemTop) * (float) Math.pow(sstep(6, 260, t), 0.7); // dust climbs from the ground up
+        u[9] = Math.max(0f, Hc - B * vStemTop);
         u[10] = skirtR;
         u[11] = Rc * 0.35f;
         float surgeR = R * vSurge * (1 - (float) Math.exp(-t / 40.0));
