@@ -222,6 +222,7 @@ public final class NukeEffect implements FxEffect {
         u[36] = Rc * 0.7f * (1f + 0.5f * rRise);
         u[37] = vStemRing * sstep(60, 140, t) * (1 - sstep(260, 780, t)) * (1f - 0.3f * rRise);
         u[38] = Rc * 0.2f * (1f + 1.1f * rRise);
+        u[24] = Math.max(u[24], Math.max(u[22] * 1.15f, u[36] + u[38]) + 10f + lean * (Hc + Rc)); // keep the spreading rings in the box
         // Wilson condensation dome: forms round the fireball in the first second in humid air, then evaporates;
         // and how far the cap's own smoke has formed
         float wR = fb * (1.3f + 1.5f * sstep(1, 30, t));
