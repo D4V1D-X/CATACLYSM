@@ -47,6 +47,7 @@ public final class TrailerScenes {
     /** which film: "trailer" (the mod trailer) or "nukefilm" (the village film) */
     public static final String PRODUCTION = System.getProperty("cataclysmx.production", "trailer");
     public static final boolean NUKE_FILM = ENABLED && "nukefilm".equals(PRODUCTION);
+    public static final boolean REACTOR_FILM = ENABLED && "reactorfilm".equals(PRODUCTION);
     /** real milliseconds one game tick should take while recording (0 = normal speed) */
     public static volatile float slowTickMs;
     /** id of the last scene whose set is built */
@@ -88,6 +89,12 @@ public final class TrailerScenes {
             NukeFilmScenes.onServerStarted(s);
             return;
         }
+        if (REACTOR_FILM) {
+            server = s;
+            level = s.overworld();
+            ReactorFilmScenes.onServerStarted(s);
+            return;
+        }
         server = s;
         level = s.overworld();
         spawn = level.getSharedSpawnPos();
@@ -110,6 +117,10 @@ public final class TrailerScenes {
         if (!ENABLED || !(p instanceof ServerPlayer sp)) return;
         if (NUKE_FILM) {
             NukeFilmScenes.onPlayerJoin(sp);
+            return;
+        }
+        if (REACTOR_FILM) {
+            ReactorFilmScenes.onPlayerJoin(sp);
             return;
         }
         sp.setGameMode(GameType.SPECTATOR);
