@@ -32,7 +32,6 @@ public final class ClientBootstrap {
 
     private static void onKeys(RegisterKeyMappingsEvent event) {
         event.register(OPEN_SETTINGS);
-        event.register(BodyCam.TOGGLE);
     }
 
     private static void onSetup(FMLClientSetupEvent event) {

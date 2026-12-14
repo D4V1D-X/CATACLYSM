@@ -82,7 +82,7 @@ public final class DistortionRenderer {
                 hot = e;
             }
         }
-        float fisheye = com.d4v1dx.cataclysm.client.BodyCam.fisheye();
+        float fisheye = 0f;
         if (w.count == 0 && hot == null && fisheye <= 0f) return;
         if (shaderPackActive()) return;
 

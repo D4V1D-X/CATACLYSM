@@ -77,6 +77,9 @@ public final class NukeManager {
         detonate(level, at, CataclysmConfig.getI(CataclysmConfig.COMMON.nukeBlastRadius), (float) CataclysmConfig.getD(CataclysmConfig.COMMON.nukePower));
     }
 
+    /** time spent in the instant blast this server tick (slow-tick report) */
+    public static long explodeNanos;
+
     public static void detonate(ServerLevel level, Vec3 at, int radius, float power) {
         detonate(level, at, radius, power, false);
     }
@@ -86,7 +89,13 @@ public final class NukeManager {
         for (ServerPlayer p : level.players()) {
             if (p.distanceToSqr(at) < 6000.0 * 6000.0) CataclysmNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), pkt);
         }
-        level.explode(null, at.x, at.y + 1.0, at.z, power, true, Level.ExplosionInteraction.TNT);
+        // the instant blast only makes the fireball's hole: the expanding wave below does the rest a little each tick,
+        // so the server never stalls (a full-power explosion here froze it for ~20 s and everything rubber-banded)
+        boolean wave = CataclysmConfig.getB(CataclysmConfig.COMMON.nukeBlastWave);
+        float instant = wave ? Math.min(power, tactical ? 9f : 12f) : power;
+        long t0 = System.nanoTime();
+        level.explode(null, at.x, at.y + 1.0, at.z, instant, true, Level.ExplosionInteraction.TNT);
+        explodeNanos += System.nanoTime() - t0;
         // fallout: the land round ground zero stays hot for a good while
         com.d4v1dx.cataclysm.nuclear.RadiationManager.contaminate(level, net.minecraft.core.BlockPos.containing(at),
                 tactical ? 28f : 70f, (int) (radius * (tactical ? 1.1 : 1.3)));

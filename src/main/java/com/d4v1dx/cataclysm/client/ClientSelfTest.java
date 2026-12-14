@@ -228,7 +228,6 @@ public final class ClientSelfTest {
             gunStart = ticks;
             CataclysmMod.LOGGER.info("[cataclysmx selftest] final phase started");
         }
-        BodyCam.forceOff = gunStart < 0 || noBodycam || (nukeShots && ticks - nukeTick >= 440 && ticks - nukeTick <= 502);
         if (gunStart >= 0) gunPhase(mc0, ticks - gunStart);
         boolean waitingForSalvo = strikeTick >= 0 && !tacticalShots && ticks < strikeTick + 900;
         boolean finished = explosionsDone && gunDone && SHOTS.isEmpty() && !waitingForSalvo;
@@ -263,8 +262,14 @@ public final class ClientSelfTest {
     }
 
     private static long gunStart = -1;
-    private static boolean noBodycam;
     private static boolean gunDone;
+
+    static String pixel(int fbo, int x, int y) {
+        com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER, fbo);
+        java.nio.ByteBuffer b = org.lwjgl.BufferUtils.createByteBuffer(4);
+        org.lwjgl.opengl.GL11.glReadPixels(x, y, 1, 1, org.lwjgl.opengl.GL11.GL_RGBA, org.lwjgl.opengl.GL11.GL_UNSIGNED_BYTE, b);
+        return (b.get(0) & 0xFF) + "," + (b.get(1) & 0xFF) + "," + (b.get(2) & 0xFF);
+    }
 
     private static void shot(long at, String name) {
         SHOTS.add(new Shot(at, name));
@@ -272,15 +277,7 @@ public final class ClientSelfTest {
     }
 
     private static void gunPhase(Minecraft mc, long g) {
-        if (g == 40) shot(ticks, "bodycam_idle.png");
-        if (g == 43) com.d4v1dx.cataclysm.client.render.BodyCamPost.disabled = true;
-        if (g == 45) shot(ticks, "bodycam_nolens.png");
-        if (g == 47) noBodycam = true;
-        if (g == 49) shot(ticks, "bodycam_off.png");
-        if (g == 50) {
-            noBodycam = false;
-            com.d4v1dx.cataclysm.client.render.BodyCamPost.disabled = false;
-        }
+        if (g == 40) shot(ticks, "first_person.png");
         if (g == 345) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
         if (g == 352) shot(ticks, "third_person.png");
         if (g == 356) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
@@ -361,11 +358,10 @@ public final class ClientSelfTest {
         CataclysmMod.LOGGER.info("[cataclysmx selftest] probe {}: viewport {} {} {} {} fb {} main {} {}x{} blend {} pixel {}", name, vp[0], vp[1], vp[2], vp[3],
                 org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER_BINDING), mt.frameBufferId, mt.width, mt.height,
                 org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_BLEND),
-                com.d4v1dx.cataclysm.client.render.BodyCamPost.pixel(mt.frameBufferId, mt.width / 2, mt.height / 2));
-        CataclysmMod.LOGGER.info("[cataclysmx selftest] probe {}: screen {} | player {} effects {} | day {} sky {} | fog {} | bodycam {}", name,
+                pixel(mt.frameBufferId, mt.width / 2, mt.height / 2));
+        CataclysmMod.LOGGER.info("[cataclysmx selftest] probe {}: screen {} | player {} effects {} | day {} sky {} | fog {}", name,
                 ScreenEffects.debug(), mc.player == null ? "-" : mc.player.position(), mc.player == null ? "-" : mc.player.getActiveEffects(),
-                mc.level.getDayTime(), com.d4v1dx.cataclysm.client.fx.FxEngine.skyBrightness, mc.options.cloudStatus().get(),
-                com.d4v1dx.cataclysm.client.BodyCam.fisheye());
+                mc.level.getDayTime(), com.d4v1dx.cataclysm.client.fx.FxEngine.skyBrightness, mc.options.cloudStatus().get());
         mt.bindWrite(false);
         capture(mc, name);
     }
@@ -408,7 +404,7 @@ public final class ClientSelfTest {
             Shot s = SHOTS.remove(0);
             try {
                 var mt = mc.getMainRenderTarget();
-                CataclysmMod.LOGGER.info("[cataclysmx selftest] frame-end pixel {} for {}", com.d4v1dx.cataclysm.client.render.BodyCamPost.pixel(mt.frameBufferId, mt.width / 2, mt.height / 2), s.name);
+                CataclysmMod.LOGGER.info("[cataclysmx selftest] frame-end pixel {} for {}", pixel(mt.frameBufferId, mt.width / 2, mt.height / 2), s.name);
                 mt.bindWrite(false);
                 capture(mc, s.name);
 

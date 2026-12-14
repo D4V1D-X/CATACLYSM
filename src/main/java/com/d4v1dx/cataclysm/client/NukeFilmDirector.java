@@ -50,7 +50,6 @@ public final class NukeFilmDirector {
         if (e.phase == TickEvent.Phase.START) {
             mc.options.hideGui = true;
             mc.options.bobView().set(false);
-            BodyCam.forceOff = true;
             direct(mc);
             if (shot >= 0 && stage >= 1) place(mc, e.renderTickTime);
         } else if (stage == 2) {

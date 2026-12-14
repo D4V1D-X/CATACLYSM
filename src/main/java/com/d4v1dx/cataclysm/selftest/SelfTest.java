@@ -560,7 +560,7 @@ public final class SelfTest {
         } else {
             CataclysmMod.LOGGER.error("CATACLYSM SELFTEST FAIL");
         }
-        // the client's final phase (bodycam, third person, creative tab) starts now
+        // the client's final phase (first and third person, creative tab) starts now
         serverVerified = true;
         for (ServerPlayer pl : l.players()) {
             pl.setGameMode(GameType.SURVIVAL);

@@ -246,16 +246,6 @@
       }
     ]
   },
-  "bodycam.beep": {
-    "subtitle": "subtitles.cataclysmx.bodycam",
-    "sounds": [
-      {
-        "name": "cataclysmx:user/bodycam_beep",
-        "attenuation_distance": 8,
-        "volume": 1.0
-      }
-    ]
-  },
   "footstep.concrete": {
     "subtitle": "subtitles.block.generic.footsteps",
     "sounds": [

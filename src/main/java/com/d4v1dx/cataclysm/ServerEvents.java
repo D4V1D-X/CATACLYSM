@@ -33,16 +33,60 @@ public final class ServerEvents {
     @SubscribeEvent
     public static void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
+        long t = System.nanoTime();
         DestructionScheduler.tick(level);
+        t = lap(0, t);
         StructuralAnalyzer.tick(level);
+        t = lap(1, t);
         LightFlashManager.tick(level);
         FireManager.tick(level);
         BlockDamageManager.get(level).tick(level);
+        t = lap(2, t);
         com.d4v1dx.cataclysm.strike.StrikeManager.tick(level);
         com.d4v1dx.cataclysm.missile.NukeManager.tick(level);
+        t = lap(3, t);
         com.d4v1dx.cataclysm.missile.MissileManager.tick(level);
+        t = lap(4, t);
         com.d4v1dx.cataclysm.destruction.ServerTasks.tick(level);
+        t = lap(5, t);
         SelfTest.tick(level);
+        lap(6, t);
+    }
+
+    // ---- slow-tick report: which of our systems a long server tick went to
+    private static final String[] PARTS = {"destruction", "structure", "fire/light/damage", "strike/nuke wave", "missiles", "tasks", "selftest"};
+    private static final long[] SPENT = new long[PARTS.length];
+    private static long tickStart;
+
+    private static long lap(int i, long since) {
+        long now = System.nanoTime();
+        SPENT[i] += now - since;
+        return now;
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase == TickEvent.Phase.START) {
+            tickStart = System.nanoTime();
+            java.util.Arrays.fill(SPENT, 0);
+            com.d4v1dx.cataclysm.missile.NukeManager.explodeNanos = 0;
+            return;
+        }
+        long total = System.nanoTime() - tickStart;
+        if (total > 250_000_000L) {
+            StringBuilder b = new StringBuilder();
+            long ours = 0;
+            for (int i = 0; i < PARTS.length; i++) {
+                ours += SPENT[i];
+                if (SPENT[i] > 5_000_000L) b.append(' ').append(PARTS[i]).append('=').append(SPENT[i] / 1_000_000).append("ms");
+            }
+            long ex = com.d4v1dx.cataclysm.missile.NukeManager.explodeNanos;
+            int entities = 0;
+            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+            if (server != null) for (ServerLevel l : server.getAllLevels()) for (var e : l.getAllEntities()) entities++;
+            CataclysmMod.LOGGER.warn("[cataclysmx] slow server tick {} ms: ours {} ms [{} ] nuke explode {} ms, entities {}", total / 1_000_000, ours / 1_000_000,
+                    b, ex / 1_000_000, entities);
+        }
     }
 
     @SubscribeEvent
