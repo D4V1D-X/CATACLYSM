@@ -120,7 +120,7 @@ final class NuclearSelfTest {
                 .setValue(com.d4v1dx.cataclysm.machine.MachineBlock.FACING, net.minecraft.core.Direction.WEST));
         if (l.getBlockEntity(ctrl) instanceof ReactorBlockEntity r) {
             for (int i = 0; i < 9; i++) r.items.setItem(i, new ItemStack(NuclearRegistry.URANIUM_FUEL_ROD.get()));
-            r.moveRods(-6);
+            r.moveRods(-4); // 6 of 10 in: settles near a quarter heat, ~1600 FE/t
         }
         big = ctrl;
         log("large reactor built, controller at {}", ctrl);
