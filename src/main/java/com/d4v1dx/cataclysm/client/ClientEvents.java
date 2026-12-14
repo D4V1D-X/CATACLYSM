@@ -65,6 +65,7 @@ public final class ClientEvents {
         } else if (stage == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             DistortionRenderer.render(event, FxEngine.INSTANCE);
             FrameTrace.mark("pre-shock");
+            com.d4v1dx.cataclysm.client.render.BlendGuard.save();
             try {
                 com.d4v1dx.cataclysm.client.fx.ShockRefraction.render(event);
             } catch (Throwable t) {
@@ -76,8 +77,8 @@ public final class ClientEvents {
             } catch (Throwable t) {
                 com.d4v1dx.cataclysm.CataclysmMod.LOGGER.error("CATACLYSM flash render failed", t);
             }
+            com.d4v1dx.cataclysm.client.render.BlendGuard.restore();
             FrameTrace.mark("flash");
-            resyncBlend();
         }
     }
 
@@ -112,19 +113,6 @@ public final class ClientEvents {
     public static void onGuiPre(RenderGuiEvent.Pre event) {
         FrameTrace.mark("gui-pre");
         com.d4v1dx.cataclysm.client.render.DistortionRenderer.draw();
-        resyncBlend();
-    }
-
-    /**
-     * Minecraft remembers the last shader blend mode it applied and skips re-applying one it thinks is active. Our
-     * passes change the blend state directly, so the remembered mode can disagree with the real one; the HUD's
-     * vignette then draws with blending off and paints the whole picture black. Put both back in step: an opaque
-     * mode remembered, blending off, the default function, exactly what the HUD expects to start from.
-     */
-    public static void resyncBlend() {
-        new com.mojang.blaze3d.shaders.BlendMode().apply();
-        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
-        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
 
     @SubscribeEvent

@@ -327,6 +327,16 @@ public final class FxEngine {
 
     /** All particles in one sorted, premultiplied-alpha pass. */
     public void renderParticles(RenderLevelStageEvent event) {
+        // our passes set blend state directly: leave Minecraft's remembered blend mode exactly as we found it
+        com.d4v1dx.cataclysm.client.render.BlendGuard.save();
+        try {
+            renderParticles0(event);
+        } finally {
+            com.d4v1dx.cataclysm.client.render.BlendGuard.restore();
+        }
+    }
+
+    private void renderParticles0(RenderLevelStageEvent event) {
         float partial = event.getPartialTick();
         lights.clear();
         for (ExplosionEffect e : effects) e.contributeLight(lights, partial);
