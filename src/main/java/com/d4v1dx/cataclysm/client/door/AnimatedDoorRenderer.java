@@ -99,6 +99,11 @@ public class AnimatedDoorRenderer implements BlockEntityRenderer<AnimatedDoorBlo
         d.annulusZ(-2, 0, 3, 5, cx, cy, VAULT_HOLE, 0f, false, frameFace);
         d.tbox(-2, 0, 0, 3, 5, 1, frame, frame, null);
         d.bore(cx, cy, VAULT_HOLE, 0f, 1f, dark);
+        // a recessed stop ring at the back of the seat that the door closes against: no daylight round the door
+        d.pose.pushPose();
+        d.pose.translate(cx, cy, 0f);
+        ring(d, VAULT_R - 0.22f, VAULT_HOLE, 0.01f, 0.065f, frame);
+        d.pose.popPose();
 
         // motion: unlock (0..0.12), pull out (0.12..0.35), roll aside (0.35..1)
         float unlock = ease(t / 0.12f), pull = ease((t - 0.12f) / 0.23f), roll = ease((t - 0.35f) / 0.65f);
@@ -123,6 +128,8 @@ public class AnimatedDoorRenderer implements BlockEntityRenderer<AnimatedDoorBlo
         d.pose.translate(x, cy, zc);
         d.pose.mulPose(Axis.ZP.rotationDegrees(spin));
         cog(d, VAULT_R, VAULT_TOOTH, VAULT_THICK, d.s(VAULT_FACE), d.s(VAULT_RIM), 10);
+        // seal flange on the back of the door: fills the seat right out to its wall when closed
+        ring(d, VAULT_R - 0.3f, VAULT_HOLE - 0.025f, -VAULT_THICK * 0.5f, -VAULT_THICK * 0.5f + 0.32f, d.s(VAULT_RIM));
         d.pose.popPose();
 
         // overhead gantry: a track along the wall, a carriage, a hanger and a telescoping ram to the hub
@@ -147,6 +154,21 @@ public class AnimatedDoorRenderer implements BlockEntityRenderer<AnimatedDoorBlo
         for (float bx : new float[]{-1.75f, 2.45f}) {
             lamp.box(bx, 5f, 0.35f, bx + 0.3f, 5.35f, 0.65f, lamp.s(LAMP), lamp.s(LAMP), lamp.s(LAMP));
             d.box(bx - 0.04f, 5.35f, 0.31f, bx + 0.34f, 5.42f, 0.69f, ram, ram, ram);
+        }
+    }
+
+    /** A flat ring round the origin facing +z/-z between radii r0..r1, from z0 to z1, with its inner and outer walls. */
+    private static void ring(Draw d, float r0, float r1, float z0, float z1, TextureAtlasSprite s) {
+        int n = 64;
+        for (int i = 0; i < n; i++) {
+            double a0 = i * Math.PI * 2 / n, a1 = (i + 1) * Math.PI * 2 / n;
+            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0), c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+            float cm = (float) Math.cos((a0 + a1) / 2), sm = (float) Math.sin((a0 + a1) / 2);
+            float u0 = i / (float) n * 4f % 1f, u1 = u0 + 4f / n;
+            d.quad(c0 * r0, s0 * r0, z1, c0 * r1, s0 * r1, z1, c1 * r1, s1 * r1, z1, c1 * r0, s1 * r0, z1, 0, 0, 1, s, u0, 0f, u1, 0.25f);
+            d.quad(c1 * r0, s1 * r0, z0, c1 * r1, s1 * r1, z0, c0 * r1, s0 * r1, z0, c0 * r0, s0 * r0, z0, 0, 0, -1, s, u0, 0f, u1, 0.25f);
+            d.quad(c0 * r1, s0 * r1, z0, c1 * r1, s1 * r1, z0, c1 * r1, s1 * r1, z1, c0 * r1, s0 * r1, z1, cm, sm, 0, s, u0, 0.3f, u1, 0.45f);
+            d.quad(c1 * r0, s1 * r0, z0, c0 * r0, s0 * r0, z0, c0 * r0, s0 * r0, z1, c1 * r0, s1 * r0, z1, -cm, -sm, 0, s, u0, 0.3f, u1, 0.45f);
         }
     }
 
