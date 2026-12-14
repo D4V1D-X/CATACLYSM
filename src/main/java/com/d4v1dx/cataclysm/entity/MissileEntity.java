@@ -233,8 +233,8 @@ public class MissileEntity extends Entity {
         while (d < planTotal && tau < 20000) {
             double a = ACCEL * smoother(tau / 14.0);
             double dive = Math.max(0, -slopeAt(d));
-            double vt = planVmax * (1 + 0.35 * dive);
-            v += a * (1 - (v / vt) * (v / vt)) * dt * 1.25;
+            double vTop = planVmax * (1 + 0.35 * dive);
+            v += a * (1 - (v / vTop) * (v / vTop)) * dt * 1.25;
             v = Math.max(v, 0);
             d += v * dt;
             tau += dt;
