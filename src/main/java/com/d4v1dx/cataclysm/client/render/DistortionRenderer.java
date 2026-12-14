@@ -63,9 +63,15 @@ public final class DistortionRenderer {
 
     public static String debug = "idle";
 
+    /**
+     * Switched off: the redraw samples one texel for the whole screen on some setups and blacks the picture out
+     * (the cause of the black screen after nukes). The shock front still shows through the dust ring and the shake.
+     */
+    public static final boolean ENABLED = false;
+
     public static void render(RenderLevelStageEvent event, FxEngine engine) {
         debug = "off";
-        if (!FxSettings.distortion || FxShaders.distort == null) return;
+        if (!ENABLED || !FxSettings.distortion || FxShaders.distort == null) return;
         Shockwaves w = engine.waves;
         ExplosionEffect hot = null;
         float hotHeat = 0f;
@@ -134,7 +140,7 @@ public final class DistortionRenderer {
     public static void draw() {
         float[] p = pending;
         pending = null;
-        if (p == null || FxShaders.distort == null || !FxSettings.distortion) return;
+        if (!ENABLED || p == null || FxShaders.distort == null || !FxSettings.distortion) return;
         for (float f : p) if (!Float.isFinite(f)) return;
         Minecraft mc = Minecraft.getInstance();
         RenderTarget main = mc.getMainRenderTarget();

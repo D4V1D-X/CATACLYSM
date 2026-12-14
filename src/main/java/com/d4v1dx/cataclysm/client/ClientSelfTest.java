@@ -109,9 +109,6 @@ public final class ClientSelfTest {
         }
         if (nukeShots) return;
         nukeShots = true;
-        FxSettings.probeNoDistortion = false; // A/B: the distortion pass comes back on from here
-        FxSettings.refresh();
-        CataclysmMod.LOGGER.info("[cataclysmx selftest] A/B: distortion back on");
         nukeTick = ticks;
         gz = new double[]{x, y, z, radius};
         // view-bob check: the same view with the walking bob off and on; the smoke must move exactly like the terrain
@@ -409,15 +406,8 @@ public final class ClientSelfTest {
         capture(mc, name);
     }
 
-    private static boolean abStarted;
-
     public static void onFrame() {
         if (!SelfTest.ENABLED) return;
-        if (!abStarted) { // A/B: no distortion pass until the first strategic nuke
-            abStarted = true;
-            FxSettings.probeNoDistortion = true;
-            FxSettings.refresh();
-        }
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         if (probeStep > 0) {
@@ -457,17 +447,8 @@ public final class ClientSelfTest {
                 CataclysmMod.LOGGER.info("[cataclysmx selftest] frame-end pixel {} for {}", com.d4v1dx.cataclysm.client.render.BodyCamPost.pixel(mt.frameBufferId, mt.width / 2, mt.height / 2), s.name);
                 mt.bindWrite(false);
                 capture(mc, s.name);
-                if (PROBE.contains(s.name) || s.name.startsWith("nuke_") || s.name.startsWith("blast2")) {
-                    mc.getMainRenderTarget().bindWrite(false);
-                    Screenshot.grab(mc.gameDirectory, "vanilla_" + s.name, mc.getMainRenderTarget(), msg -> {
-                    });
-                }
-                if (PROBE.contains(s.name)) {
-                    probeName = s.name;
-                    probeStep = 1;
-                    FxSettings.probeNoDistortion = true;
-                    FxSettings.refresh();
-                }
+
+
                 CataclysmMod.LOGGER.info("[cataclysmx selftest] screenshot {} ({}) flash: {}", s.name, FxEngine.INSTANCE.stats(),
                         com.d4v1dx.cataclysm.client.fx.NukeGlare.debug() + " | inside cloud " + com.d4v1dx.cataclysm.client.fx.NukeRenderer.lastInside
                         + " | distort " + com.d4v1dx.cataclysm.client.render.DistortionRenderer.debug);
