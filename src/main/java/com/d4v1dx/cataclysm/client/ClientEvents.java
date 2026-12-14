@@ -64,16 +64,19 @@ public final class ClientEvents {
             FxEngine.INSTANCE.renderParticles(event);
         } else if (stage == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             DistortionRenderer.render(event, FxEngine.INSTANCE);
+            FrameTrace.mark("pre-shock");
             try {
                 com.d4v1dx.cataclysm.client.fx.ShockRefraction.render(event);
             } catch (Throwable t) {
                 com.d4v1dx.cataclysm.CataclysmMod.LOGGER.error("CATACLYSM shock front render failed", t);
             }
+            FrameTrace.mark("shock");
             try {
                 com.d4v1dx.cataclysm.client.fx.NukeGlare.render(event);
             } catch (Throwable t) {
                 com.d4v1dx.cataclysm.CataclysmMod.LOGGER.error("CATACLYSM flash render failed", t);
             }
+            FrameTrace.end();
         }
     }
 

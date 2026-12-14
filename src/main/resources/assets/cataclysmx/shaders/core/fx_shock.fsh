@@ -16,6 +16,7 @@ uniform float Near;
 uniform float Far;
 uniform float PixelAngle; // radians per pixel
 uniform float Time;
+uniform vec2 ScreenSize;
 uniform float Day;
 uniform vec4 S0;          // centre (camera-relative) + front radius
 uniform vec4 S1;
@@ -24,8 +25,9 @@ uniform vec4 P0;          // front thickness (blocks), bend strength (radians), 
 uniform vec4 P1;
 uniform vec4 P2;
 
-in vec2 uv;
+in vec2 uv0;
 out vec4 fragColor;
+vec2 uv;
 
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -79,6 +81,7 @@ void front(vec4 S, vec4 P, vec3 rd, float sceneT, inout vec2 off, inout float ba
 }
 
 void main() {
+    uv = gl_FragCoord.xy / max(ScreenSize, vec2(1.0));
     vec2 ndc = uv * 2.0 - 1.0;
     vec3 rd = normalize(Fwd - Left * (ndc.x * TanY * Aspect) + Up * (ndc.y * TanY));
     float z = texture(Sampler0, uv).r;

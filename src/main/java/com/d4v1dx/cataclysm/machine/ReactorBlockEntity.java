@@ -145,8 +145,6 @@ public class ReactorBlockEntity extends MachineBlockEntity {
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         RadiationManager.contaminate(level, pos, 45f, meltdownRadius());
         level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, meltdownPower(), true, Level.ExplosionInteraction.BLOCK);
-        level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.cataclysmx.meltdown",
-                pos.getX(), pos.getY(), pos.getZ()), false);
     }
 
     @Override

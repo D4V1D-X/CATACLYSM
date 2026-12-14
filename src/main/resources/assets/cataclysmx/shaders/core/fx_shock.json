@@ -169,6 +169,15 @@
         0.0,
         0.0
       ]
+    },
+    {
+      "name": "ScreenSize",
+      "type": "float",
+      "count": 2,
+      "values": [
+        1.0,
+        1.0
+      ]
     }
   ]
 }

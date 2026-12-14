@@ -198,7 +198,6 @@
   "message.cataclysmx.energy": "Energy: %s / %s FE",
   "message.cataclysmx.solar": "Making %s FE/t  |  %s / %s FE",
   "message.cataclysmx.reactor": "Heat %s  |  Control rods %s/10  |  %s FE/t",
-  "message.cataclysmx.meltdown": "☢ A nuclear reactor melted down at %s %s %s!",
   "death.attack.cataclysmx.radiation": "%1$s died of radiation poisoning",
   "death.attack.cataclysmx.radiation.player": "%1$s died of radiation poisoning",
   "gui.cataclysmx.rods_out": "Withdraw control rods (more power, more heat)",

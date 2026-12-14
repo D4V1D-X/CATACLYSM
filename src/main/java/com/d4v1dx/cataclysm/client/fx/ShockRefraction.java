@@ -97,6 +97,7 @@ public final class ShockRefraction {
         sh.safeGetUniform("Far").set(mc.gameRenderer.getDepthFar());
         sh.safeGetUniform("PixelAngle").set(2f * tanY / Math.max(1, main.height));
         sh.safeGetUniform("Time").set(clock);
+        sh.safeGetUniform("ScreenSize").set((float) main.width, (float) main.height);
         sh.safeGetUniform("Day").set(Math.max(0f, Math.min(1f, (FxEngine.skyBrightness - 0.2f) / 0.5f)));
         StringBuilder sb = new StringBuilder("drawn:");
         for (int i = 0; i < 3; i++) {

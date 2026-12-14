@@ -332,11 +332,14 @@ public final class FxEngine {
         for (ExplosionEffect e : effects) e.contributeLight(lights, partial);
         for (FxEffect e : extras) e.contributeLight(lights, partial);
         com.d4v1dx.cataclysm.client.missile.MissileClient.contributeLights(lights, partial);
+        com.d4v1dx.cataclysm.client.FrameTrace.begin();
+        com.d4v1dx.cataclysm.client.FrameTrace.mark("pre-cloud");
         try {
             NukeRenderer.render(event);
         } catch (Throwable t) {
             CataclysmMod.LOGGER.error("CATACLYSM nuke cloud render failed", t);
         }
+        com.d4v1dx.cataclysm.client.FrameTrace.mark("cloud");
         try {
             BlastRenderer.render(event);
         } catch (Throwable t) {
