@@ -94,24 +94,49 @@ public class MissileEntity extends Entity {
     }
 
     // ------------------------------------------------------------------ flight plan
-    // Straight up off the pad to cruise altitude above the cloud layer, a pitch-over, a level cruise towards the
-    // target, then a pitch-down into a steep terminal dive. Short shots go up, roll over the top and come straight
-    // down. The plan is a fixed curve (sampled once, cached) flown with a speed profile: accelerating off the pad, then
-    // a cruise speed that grows with the range.
+    // Straight up off the pad, a long gravity turn over the top of the climb, a gentle ballistic arc above the clouds,
+    // then a pitch-down into a steep terminal dive onto the target. The path is built from the flight-path angle as a
+    // smooth function of distance flown (eased in and out at every change), so the turn rate always builds up and dies
+    // away instead of snapping on and off; the speed is integrated from an engine that spools up, eases into cruise and
+    // picks up speed in the dive. Every client still flies exactly the same path from the synced plan.
 
     /** Vanilla's cloud layer sits at y 192; missiles cruise above it. */
     public static final double CLOUDS = 192.0;
-    private static final double ACCEL = 0.08, TURN_R = 28, DIVE_R = 30, DIVE_ANGLE = Math.toRadians(72);
+    private static final double ACCEL = 0.08, DIVE_ANGLE = Math.toRadians(72), STEP = 0.5;
     private Vector3f planS, planT;
     private float[] planU, planY, planLen;
     private double planVmax, planTotal;
     private Vec3 planDir = new Vec3(1, 0, 0);
+    /** distance flown at each quarter tick of powered flight */
+    private float[] planFlown;
 
     /** Cruise altitude: above the clouds, and well above both ends. */
     public double cruiseAltitude() {
         Vec3 s = start(), t = target();
         double d = Math.sqrt((t.x - s.x) * (t.x - s.x) + (t.z - s.z) * (t.z - s.z));
         return Math.max(Math.max(CLOUDS + 32 + Math.min(70, d * 0.04), s.y + 48), t.y + 48);
+    }
+
+    private static double smoother(double x) {
+        x = Math.max(0, Math.min(1, x));
+        return x * x * x * (x * (x * 6 - 15) + 10);
+    }
+
+    /** One stretch of the flight: its length and its flight-path angle along it (x runs 0..1). */
+    private record Seg(double len, java.util.function.DoubleUnaryOperator gamma) {
+    }
+
+    /** Horizontal and vertical distance covered by a stretch. */
+    private static double[] span(Seg g) {
+        double u = 0, y = 0;
+        int n = Math.max(1, (int) Math.ceil(g.len / STEP));
+        double ds = g.len / n;
+        for (int i = 0; i < n; i++) {
+            double a = g.gamma.applyAsDouble((i + 0.5) / n);
+            u += Math.cos(a) * ds;
+            y += Math.sin(a) * ds;
+        }
+        return new double[]{u, y};
     }
 
     private void plan() {
@@ -123,38 +148,72 @@ public class MissileEntity extends Entity {
         double dx = t.x - s.x, dz = t.z - s.z, D = Math.sqrt(dx * dx + dz * dz);
         planDir = D > 1e-3 ? new Vec3(dx / D, 0, dz / D) : new Vec3(1, 0, 0);
         double C = cruiseAltitude();
-        java.util.List<double[]> pts = new java.util.ArrayList<>();
-        double step = 0.5;
-        // dive geometry: an arc from level flight down to DIVE_ANGLE, then a straight line onto the target
-        double sinD = Math.sin(DIVE_ANGLE), cosD = Math.cos(DIVE_ANGLE);
-        double arcEndY = C - DIVE_R + DIVE_R * cosD;
-        double diveRun = DIVE_R * sinD + Math.max(0, arcEndY - t.y) / Math.tan(DIVE_ANGLE);
-        double xa = D - diveRun; // where the pitch-down starts
-        if (xa >= TURN_R) {
-            double y1 = C - TURN_R;
-            for (double y = s.y; y < y1; y += step) pts.add(new double[]{0, y});
-            for (double a = Math.PI; a > Math.PI / 2; a -= step / TURN_R) pts.add(new double[]{TURN_R + TURN_R * Math.cos(a), y1 + TURN_R * Math.sin(a)});
-            for (double u = TURN_R; u < xa; u += step) pts.add(new double[]{u, C});
-            for (double a = 0; a < DIVE_ANGLE; a += step / DIVE_R) pts.add(new double[]{xa + DIVE_R * Math.sin(a), C - DIVE_R + DIVE_R * Math.cos(a)});
-            double ux = xa + DIVE_R * sinD, uy = arcEndY;
-            double len = Math.sqrt((D - ux) * (D - ux) + (uy - t.y) * (uy - t.y));
-            for (double l = 0; l < len; l += step) pts.add(new double[]{ux + (D - ux) * l / len, uy + (t.y - uy) * l / len});
+        double up = Math.PI / 2;
+        // the gravity turn: long and gradual, ending level at cruise altitude
+        double Lp = Math.min(120, Math.max(20, (C - s.y - 6) / 0.62));
+        double Lt = 85;                                   // the pitch-down into the dive
+        double gc = Math.toRadians(Math.min(7.0, D / 4000.0 * 7.0)); // ballistic arc above the clouds
+        double scale = 1, Lc = 0, Lob = 0;
+        boolean lob = false;
+        if (layout(s.y, t.y, C, Lp, 0, Lt, gc)[0] <= D) {
+            // long enough for a cruise: find its length so the dive comes down at about DIVE_ANGLE onto the target
+            double lo = 0, hi = D + 10;
+            for (int it = 0; it < 40; it++) {
+                double m = (lo + hi) / 2;
+                if (layout(s.y, t.y, C, Lp, m, Lt, gc)[0] > D) hi = m;
+                else lo = m;
+            }
+            Lc = lo;
         } else {
-            // close in: straight up, over the top, straight down
-            double r = Math.max(4, D / 2), y1 = C - r;
-            for (double y = s.y; y < y1; y += step) pts.add(new double[]{0, y});
-            for (double a = Math.PI; a > 0; a -= step / r) pts.add(new double[]{r + r * Math.cos(a), y1 + r * Math.sin(a)});
-            double ux = 2 * r;
-            double len = Math.sqrt((D - ux) * (D - ux) + (y1 - t.y) * (y1 - t.y));
-            for (double l = 0; l < len; l += step) pts.add(new double[]{ux + (D - ux) * l / len, y1 + (t.y - y1) * l / len});
+            // close in: a lofted shot. Straight up, then one long smooth arc over the top into a near-vertical drop
+            lob = true;
+            gc = 0;
+            double lo = 8, hi = 700;
+            for (int it = 0; it < 30; it++) {
+                double m = (lo + hi) / 2;
+                double[] a = span(new Seg(m, x -> lobGamma(x)));
+                double run = Math.max(0, C + a[1] - t.y) / Math.tan(LOB_DIVE);
+                if (a[0] + run > D) hi = m;
+                else lo = m;
+            }
+            Lob = lo;
         }
-        pts.add(new double[]{D, t.y});
-        int n = pts.size();
-        planU = new float[n];
-        planY = new float[n];
-        planLen = new float[n];
+        double fLp = Lp * scale, fLt = Lt * scale, fLc = Lc, fgc = gc;
+        java.util.List<Seg> segs = new java.util.ArrayList<>();
+        if (lob) {
+            segs.add(new Seg(Math.max(0, C - s.y), x -> up));
+            segs.add(new Seg(Lob, x -> lobGamma(x)));
+        } else {
+            double V1 = span(new Seg(fLp, x -> up * (1 - smoother(x))))[1];
+            double h0 = Math.max(0, C - s.y - V1);
+            segs.add(new Seg(h0, x -> up));
+            segs.add(new Seg(fLp, x -> up * (1 - smoother(x))));
+            if (fLc > 0.5) segs.add(new Seg(fLc, x -> fgc * Math.pow(Math.sin(Math.PI * x), 2)));
+            segs.add(new Seg(fLt, x -> -DIVE_ANGLE * smoother(x)));
+        }
+        // sample the stretches, then a straight run onto the target from wherever the pitch-down ends
+        java.util.List<double[]> pts = new java.util.ArrayList<>();
+        double u = 0, y = s.y;
+        pts.add(new double[]{u, y});
+        for (Seg g : segs) {
+            int n = Math.max(1, (int) Math.ceil(g.len / STEP));
+            double ds = g.len / n;
+            for (int i = 0; i < n; i++) {
+                double a = g.gamma.applyAsDouble((i + 0.5) / n);
+                u += Math.cos(a) * ds;
+                y += Math.sin(a) * ds;
+                pts.add(new double[]{u, y});
+            }
+        }
+        double len = Math.sqrt((D - u) * (D - u) + (y - t.y) * (y - t.y));
+        int n = Math.max(1, (int) Math.ceil(len / STEP));
+        for (int i = 1; i <= n; i++) pts.add(new double[]{u + (D - u) * i / n, y + (t.y - y) * i / n});
+        int np = pts.size();
+        planU = new float[np];
+        planY = new float[np];
+        planLen = new float[np];
         double acc = 0;
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < np; i++) {
             double[] q = pts.get(i);
             if (i > 0) {
                 double[] o = pts.get(i - 1);
@@ -166,19 +225,74 @@ public class MissileEntity extends Entity {
         }
         planTotal = acc;
         planVmax = Mth.clamp(3.2 + D / 350.0, 3.2, 7.5);
+        // speed: the motor spools up over the first half second, the missile eases into cruise speed, and it gathers
+        // speed as it noses over into the dive
+        java.util.List<Float> fl = new java.util.ArrayList<>();
+        double v = 0, d = 0, dt = 0.25, tau = 0;
+        fl.add(0f);
+        while (d < planTotal && tau < 20000) {
+            double a = ACCEL * smoother(tau / 14.0);
+            double dive = Math.max(0, -slopeAt(d));
+            double vt = planVmax * (1 + 0.35 * dive);
+            v += a * (1 - (v / vt) * (v / vt)) * dt * 1.25;
+            v = Math.max(v, 0);
+            d += v * dt;
+            tau += dt;
+            fl.add((float) Math.min(d, planTotal + 1));
+        }
+        planFlown = new float[fl.size()];
+        for (int i = 0; i < planFlown.length; i++) planFlown[i] = fl.get(i);
+    }
+
+    /** Lays out the flight for given stretch lengths: {horizontal distance covered, final dive angle}. */
+    private double[] layout(double sy, double ty, double C, double Lp, double Lc, double Lt, double gc) {
+        double up = Math.PI / 2;
+        double[] p = span(new Seg(Lp, x -> up * (1 - smoother(x))));
+        double[] c = Lc > 0.5 ? span(new Seg(Lc, x -> gc * Math.pow(Math.sin(Math.PI * x), 2))) : new double[]{0, 0};
+        double[] dv = span(new Seg(Lt, x -> -DIVE_ANGLE * smoother(x)));
+        double y = Math.max(C, sy + p[1]) + c[1] + dv[1];
+        double drop = Math.max(0, y - ty);
+        double run = drop / Math.tan(DIVE_ANGLE);
+        return new double[]{p[0] + c[0] + dv[0] + run, 0};
+    }
+
+    private static final double LOB_DIVE = Math.toRadians(86);
+
+    /** The lofted shot's single arc: from straight up, over the top, to nearly straight down. */
+    private static double lobGamma(double x) {
+        return Math.PI / 2 - (Math.PI / 2 + LOB_DIVE) * smoother(x);
+    }
+
+    /** Sine of the climb angle at a distance along the plan (negative in the dive). */
+    private double slopeAt(double d) {
+        int i = index(d);
+        int j = Math.min(planLen.length - 1, i + 1);
+        double l = planLen[j] - planLen[i];
+        return l > 1e-6 ? (planY[j] - planY[i]) / l : 0;
+    }
+
+    private int index(double d) {
+        int lo = 0, hi = planLen.length - 1;
+        while (hi - lo > 1) {
+            int mid = (lo + hi) >>> 1;
+            if (planLen[mid] <= d) lo = mid;
+            else hi = mid;
+        }
+        return lo;
     }
 
     /** Distance flown along the plan after tau ticks of powered flight. */
     private double flown(double tau) {
-        double t1 = planVmax / ACCEL, s1 = 0.5 * ACCEL * t1 * t1;
-        return tau < t1 ? 0.5 * ACCEL * tau * tau : s1 + planVmax * (tau - t1);
+        double k = tau / 0.25;
+        int i = (int) Math.floor(k);
+        if (i >= planFlown.length - 1) return planTotal;
+        if (i < 0) return 0;
+        return planFlown[i] + (planFlown[i + 1] - planFlown[i]) * (k - i);
     }
 
     public int flightTicks() {
         plan();
-        double t1 = planVmax / ACCEL, s1 = 0.5 * ACCEL * t1 * t1;
-        double tau = planTotal < s1 ? Math.sqrt(2 * planTotal / ACCEL) : t1 + (planTotal - s1) / planVmax;
-        return (int) Math.ceil(tau);
+        return (int) Math.ceil((planFlown.length - 1) * 0.25);
     }
 
     /** Position along the flight at a given age. */
@@ -186,17 +300,26 @@ public class MissileEntity extends Entity {
         Vec3 s = start();
         if (age < IGNITION) return s;
         plan();
-        double d = Math.min(planTotal, flown(age - IGNITION));
-        int lo = 0, hi = planLen.length - 1;
-        while (hi - lo > 1) {
-            int mid = (lo + hi) >>> 1;
-            if (planLen[mid] <= d) lo = mid;
-            else hi = mid;
-        }
+        double tau = age - IGNITION;
+        double d = Math.min(planTotal, flown(tau));
+        int lo = index(d), hi = Math.min(planLen.length - 1, lo + 1);
         double seg = planLen[hi] - planLen[lo];
         double f = seg > 1e-6 ? (d - planLen[lo]) / seg : 0;
         double u = planU[lo] + (planU[hi] - planU[lo]) * f, y = planY[lo] + (planY[hi] - planY[lo]) * f;
-        return new Vec3(s.x + planDir.x * u, y, s.z + planDir.z * u);
+        // the guidance hunting for its heading off the pad: a small wobble that settles out during the boost
+        int seed = entityData.get(LAUNCH) * 31 + (int) (s.x * 7 + s.z * 13);
+        double ph = (seed & 1023) / 1023.0 * Math.PI * 2;
+        double wob = Math.exp(-tau / 38.0) * smoother(tau / 8.0);
+        double side = 0.42 * wob * Math.sin(tau * 0.29 + ph), fore = 0.3 * wob * Math.sin(tau * 0.23 + ph * 1.7);
+        double px = -planDir.z, pz = planDir.x;
+        return new Vec3(s.x + planDir.x * (u + fore) + px * side, y, s.z + planDir.z * (u + fore) + pz * side);
+    }
+
+    /** Roll about the missile's own axis (radians): a slow roll program after lift-off, then held. */
+    public float rollAt(float age) {
+        float tau = age - IGNITION;
+        if (tau <= 0) return 0f;
+        return (float) (Math.toRadians(100) * smoother((tau - 6) / 70.0));
     }
 
     /** Unit direction of travel (straight up on the pad). */

@@ -154,7 +154,7 @@ public final class NukeEffect implements FxEffect {
      * The cloud's shape at time t (ticks, fractional) for the cloud shader: cap height and radius, ring and tube
      * radii, stem, skirt, surge, heat, collar and pileus, then the box half-width, height and the time in seconds.
      */
-    private final float[] probe = new float[44];
+    private final float[] probe = new float[48];
 
     /** Height of the fireball (the cap's core) above the burst point at time t: the flash rides up with it. */
     float fireballHeight(float t) {
@@ -194,7 +194,8 @@ public final class NukeEffect implements FxEffect {
         float surgeR = Math.max(R, fb * 7f) * vSurge * (1 - (float) Math.exp(-t / 40.0));
         u[12] = surgeR;
         u[13] = (tac ? 0.12f : 0.07f) * vSurgeH * R * sstep(0, 60, t);
-        u[14] = sstep(0, 25, t) * (1 - sstep(1400, 2200, t));
+        u[45] = sstep(1300, 2250, t); // the base surge breaks up and drifts away the same way
+        u[14] = t > 2260 ? 0f : sstep(0, 25, t);
         u[15] = sstep(LIFE - 500, LIFE, t);
         u[16] = (float) Math.exp(-t / vHeatT);
         u[17] = (float) Math.exp(-t / 25.0) * sstep(0, 1.0f, t);
@@ -206,7 +207,9 @@ public final class NukeEffect implements FxEffect {
         u[20] = Hc - B * vCollarY * (1f - 0.75f * cRise);
         u[21] = Rc * 0.92f * (1f + 0.25f * cRise);
         u[22] = Rc * vCollarR * (1f + 0.45f * cRise);
-        u[23] = vCollar * sstep(40, 120, t) * (1 - sstep(260, 760, t)) * (1f - 0.35f * cRise);
+        // it does not just turn see-through: it tears into wisps and thins away like smoke (Fade.x drives that)
+        u[43] = sstep(250, 820, t);
+        u[23] = t > 830 ? 0f : vCollar * sstep(40, 120, t) * (1f - 0.25f * cRise);
         float lean = vLean * sstep(60, 600, t);
         u[24] = Math.max(Math.max(Rc * 1.7f, surgeR * 1.15f), skirtR * 1.3f) + 10f + lean * (Hc + Rc);
         u[25] = Hc + Rc * 1.3f + 10f;
@@ -224,7 +227,8 @@ public final class NukeEffect implements FxEffect {
         float rRise = sstep(130, 720, t);
         u[35] = Hc * (vStemRingY + (0.9f - vStemRingY) * rRise);
         u[36] = Rc * 0.7f * (1f + 0.5f * rRise);
-        u[37] = vStemRing * sstep(60, 140, t) * (1 - sstep(260, 780, t)) * (1f - 0.3f * rRise);
+        u[44] = sstep(250, 840, t);
+        u[37] = t > 850 ? 0f : vStemRing * sstep(60, 140, t) * (1f - 0.2f * rRise);
         u[38] = Rc * 0.2f * (1f + 1.1f * rRise);
         u[24] = Math.max(u[24], Math.max(u[22] * 1.3f + 0.2f * Rc, u[36] + u[38]) + 10f + lean * (Hc + Rc)); // keep the spreading rings in the box
         // Wilson condensation dome: forms round the fireball in the first second in humid air, then evaporates;

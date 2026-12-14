@@ -31,6 +31,7 @@ uniform vec4 Ring;        // collar height, inner, outer, alpha
 uniform vec4 Var;         // noise offset (this detonation's own billows), lean
 uniform vec4 Var2;        // lean direction x/z, fire threshold shift, warmth
 uniform vec4 Wilson;      // condensation dome: radius, alpha, shell thickness; w = how far the cap's smoke has formed
+uniform vec4 Fade;        // how far the collar, the stem ring and the base surge have dissipated (0 fresh, 1 gone)
 uniform vec4 Ring2;       // stem ring: height, radius, alpha, tube radius
 
 in vec3 relPos;
@@ -41,6 +42,15 @@ const float TAU_INV = 0.15915494;
 float n1(vec3 p) { return texture(NoiseTex, p + Var.xyz).r; }
 vec2 n2(vec3 p) { return texture(NoiseTex, p + Var.xyz).rg; }
 float remap01(float v, float lo, float hi) { return clamp((v - lo) / max(hi - lo, 1e-4), 0.0, 1.0); }
+// dissipating like smoke: the shape tears into ragged wisps that drift, and the thinnest parts thin away first
+vec3 tatter(vec3 p, float ev, float scale) {
+    if (ev <= 0.0) return p;
+    vec3 q = p / scale;
+    vec3 w = vec3(texture(NoiseTex, q + vec3(0.13, Time * 0.004, 0.41) + Var.xyz).r, texture(NoiseTex, q.zxy + vec3(0.57, 0.29, Time * 0.004)).r,
+                  texture(NoiseTex, q.yzx + vec3(Time * 0.004, 0.71, 0.17)).r) - 0.5;
+    return p + w * (ev * 1.6 * scale) + vec3(0.0, ev * ev * 0.6 * scale, 0.0);
+}
+float erode(float dc, float full, float ev) { return max(0.0, dc - ev * full) * (1.0 + 0.6 * ev); }
 float smin(float a, float b, float k) {
     float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
     return mix(b, a, h) - k * h * (1.0 - h);
@@ -144,11 +154,11 @@ float field(vec3 p, bool cheap, out float heat, out float white, out float dusty
         float prof = Surge.y * (0.35 + 0.65 * smoothstep(front * 0.3, front * 0.92, rr)) * (1.0 - smoothstep(front * 0.92, front * 1.08, rr));
         float dsg = p.y - prof;
         if (dsg < Surge.y && rr < front * 1.1) {
-            vec3 np = vec3(p.x * 0.9, p.y * 1.6, p.z * 0.9);
+            vec3 np = tatter(vec3(p.x * 0.9, p.y * 1.6, p.z * 0.9), Fade.z, 0.2 * max(front, 40.0));
             float big = n1(np / (0.45 * max(front, 40.0)));
             float mid = cheap ? 0.5 : n1((np + vec3(3.0, 41.0, 7.0)) / 55.0);
             float cov = clamp(-dsg / (Surge.y + 1.0) + 0.35, 0.0, 1.0);
-            float dc = remap01(big * 0.6 + mid * 0.4, 1.0 - cov, 1.0) * 0.35 * Surge.z;
+            float dc = erode(remap01(big * 0.6 + mid * 0.4, 1.0 - cov, 1.0), 1.0, Fade.z) * 0.35 * Surge.z;
             d += dc; dusty += dc;
         }
     }
@@ -162,9 +172,10 @@ float field(vec3 p, bool cheap, out float heat, out float white, out float dusty
         float yc = Ring.x + 0.08 * Rc * wob2;
         float dd = (length(vec2((rr - mid) / hw, (p.y - yc) / (0.15 * Rc))) - 1.0) * 0.15 * Rc;
         if (dd < 0.15 * Rc) {
-            float nn = n1(p / (0.22 * Rc)) * 0.55 + n1((p + vec3(9.0, 4.0, 2.0)) / (0.08 * Rc)) * 0.45;
-            float lump = smoothstep(0.28, 0.6, n1(vec3(p.x - 13.0, p.y * 0.5, p.z + 5.0) / (0.5 * Rc)));
-            float dc = remap01(nn, 1.0 - clamp(-dd / (0.12 * Rc) + 0.3, 0.0, 1.0) * lump, 1.0) * Ring.w * 1.6;
+            vec3 pt = tatter(p, Fade.x, 0.18 * Rc);
+            float nn = n1(pt / (0.22 * Rc)) * 0.55 + n1((pt + vec3(9.0, 4.0, 2.0)) / (0.08 * Rc)) * 0.45;
+            float lump = smoothstep(0.28, 0.6, n1(vec3(pt.x - 13.0, pt.y * 0.5, pt.z + 5.0) / (0.5 * Rc)));
+            float dc = erode(remap01(nn, 1.0 - clamp(-dd / (0.12 * Rc) + 0.3, 0.0, 1.0) * lump, 1.0), 1.0, Fade.x) * Ring.w * 1.6;
             d += dc; white += dc * 0.8; dusty += dc * 0.2;
         }
     }
@@ -173,8 +184,9 @@ float field(vec3 p, bool cheap, out float heat, out float white, out float dusty
         float rr = length(p.xz);
         float dd = length(vec2(rr - Ring2.y, (p.y - Ring2.x) * 2.0)) - Ring2.w;
         if (dd < 0.1 * Rc) {
-            float nn = n1(vec3(p.x, p.y * 1.5, p.z) / (0.22 * Rc)) * 0.55 + n1(vec3(p.x + 9.0, p.y, p.z) / (0.6 * Rc)) * 0.45;
-            float dc = remap01(nn, 1.0 - clamp(-dd / (0.1 * Rc) + 0.15, 0.0, 1.0), 1.0) * Ring2.z * 2.5;
+            vec3 pt = tatter(p, Fade.y, 0.15 * Rc);
+            float nn = n1(vec3(pt.x, pt.y * 1.5, pt.z) / (0.22 * Rc)) * 0.55 + n1(vec3(pt.x + 9.0, pt.y, pt.z) / (0.6 * Rc)) * 0.45;
+            float dc = erode(remap01(nn, 1.0 - clamp(-dd / (0.1 * Rc) + 0.15, 0.0, 1.0), 1.0), 1.0, Fade.y) * Ring2.z * 2.5;
             d += dc; white += dc;
         }
     }

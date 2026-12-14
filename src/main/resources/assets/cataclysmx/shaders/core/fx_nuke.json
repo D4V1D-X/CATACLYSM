@@ -320,6 +320,17 @@
       "values": [
         1.0
       ]
+    },
+    {
+      "name": "Fade",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ]
     }
   ]
 }

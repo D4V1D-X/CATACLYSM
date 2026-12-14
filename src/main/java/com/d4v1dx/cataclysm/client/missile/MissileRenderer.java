@@ -32,6 +32,7 @@ public class MissileRenderer extends EntityRenderer<MissileEntity> {
         }
         Vec3 d = e.dirAt(age);
         ps.mulPose(new Quaternionf().rotationTo(0f, 1f, 0f, (float) d.x, (float) d.y, (float) d.z));
+        ps.mulPose(new Quaternionf().rotationY(e.rollAt(age))); // the roll program after lift-off
         int lit = age > MissileEntity.IGNITION - 10 ? Math.max(light, LightTexture.pack(13, 15)) : light;
         MissileModel.draw(ps, buffers, lit, e.kind());
         ps.popPose();
