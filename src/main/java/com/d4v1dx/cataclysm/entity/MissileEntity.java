@@ -235,7 +235,12 @@ public class MissileEntity extends Entity {
             double sl = slopeAt(d), dive = Math.max(0, -sl);
             double vTop = planVmax * (1 + 0.35 * dive);
             // a lofted shot coasts slowly over the top of its arc, like a real one at apogee
-            if (lob) vTop *= 0.22 + 0.78 * Math.abs(sl);
+            if (lob) {
+                // ...and starts easing off ahead of the turn, by about its stopping distance
+                double m = Math.abs(sl), w = v * v / (2 * 0.12) + 5;
+                for (double k = 2; k <= w; k += 2) m = Math.min(m, Math.abs(slopeAt(d + k)));
+                vTop *= 0.22 + 0.78 * m;
+            }
             v += Math.max(-0.12, a * (1 - (v / vTop) * (v / vTop)) * 1.25) * dt;
             v = Math.max(v, 0);
             d += v * dt;
