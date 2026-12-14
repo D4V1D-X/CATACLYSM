@@ -129,6 +129,7 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onGuiPre(RenderGuiEvent.Pre event) {
+        com.d4v1dx.cataclysm.client.render.DistortionRenderer.draw();
         com.d4v1dx.cataclysm.client.render.BodyCamPost.render();
     }
 

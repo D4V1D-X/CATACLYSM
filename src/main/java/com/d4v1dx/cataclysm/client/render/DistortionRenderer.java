@@ -120,32 +120,46 @@ public final class DistortionRenderer {
         if (bestStrength < 0.02f && haze < 0.02f && fisheye <= 0f) return;
         if (radius > 3f) bestStrength = 0f;
 
+        // remember what to draw; the pass itself runs just before the HUD (see draw), the same way as the bodycam
+        // lens, with nothing of ours left bound afterwards
+        clock += 0.05f;
+        pending = new float[]{cx, cy, radius, thick, bestStrength * 0.9f, aspect, clock, haze, hx, hy, hr, fisheye};
+        debug = String.format("queued: centre %.3f,%.3f radius %.3f thick %.3f strength %.3f haze %.3f at %.3f,%.3f r %.3f fisheye %.2f", cx, cy, radius, thick,
+                bestStrength * 0.9f, haze, hx, hy, hr, fisheye);
+    }
+
+    private static float[] pending;
+
+    /** Copies the finished world image and draws it back through the refraction shader. Called before the HUD. */
+    public static void draw() {
+        float[] p = pending;
+        pending = null;
+        if (p == null || FxShaders.distort == null || !FxSettings.distortion) return;
+        for (float f : p) if (!Float.isFinite(f)) return;
+        Minecraft mc = Minecraft.getInstance();
+        RenderTarget main = mc.getMainRenderTarget();
         int width = main.width, height = main.height;
         if (copy == null || copy.width != width || copy.height != height) {
             if (copy != null) copy.destroyBuffers();
             copy = new TextureTarget(width, height, false, Minecraft.ON_OSX);
             copy.setFilterMode(GL11.GL_LINEAR);
-            main.bindWrite(true); // making a target leaves another framebuffer and viewport bound
         }
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
         GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
         GlStateManager._glBlitFrameBuffer(0, 0, width, height, 0, 0, width, height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
-        main.bindWrite(false);
+        main.bindWrite(true);
 
-        clock += 0.05f;
-        debug = String.format("drawn: centre %.3f,%.3f radius %.3f thick %.3f strength %.3f haze %.3f at %.3f,%.3f r %.3f fisheye %.2f", cx, cy, radius, thick,
-                bestStrength * 0.9f, haze, hx, hy, hr, fisheye);
         ShaderInstance sh = FxShaders.distort;
-        sh.safeGetUniform("Center").set(cx, cy);
-        sh.safeGetUniform("Radius").set(radius);
-        sh.safeGetUniform("Thickness").set(thick);
-        sh.safeGetUniform("Strength").set(bestStrength * 0.9f);
-        sh.safeGetUniform("Aspect").set(aspect);
-        sh.safeGetUniform("Time").set(clock);
-        sh.safeGetUniform("Haze").set(haze);
-        sh.safeGetUniform("HazeCenter").set(hx, hy);
-        sh.safeGetUniform("HazeRadius").set(hr);
-        sh.safeGetUniform("Fisheye").set(fisheye);
+        sh.safeGetUniform("Center").set(p[0], p[1]);
+        sh.safeGetUniform("Radius").set(p[2]);
+        sh.safeGetUniform("Thickness").set(p[3]);
+        sh.safeGetUniform("Strength").set(p[4]);
+        sh.safeGetUniform("Aspect").set(p[5]);
+        sh.safeGetUniform("Time").set(p[6]);
+        sh.safeGetUniform("Haze").set(p[7]);
+        sh.safeGetUniform("HazeCenter").set(p[8], p[9]);
+        sh.safeGetUniform("HazeRadius").set(p[10]);
+        sh.safeGetUniform("Fisheye").set(p[11]);
 
         RenderSystem.setShader(() -> sh);
         RenderSystem.setShaderTexture(0, copy.getColorTextureId());
@@ -159,9 +173,17 @@ public final class DistortionRenderer {
         BUFFER.vertex(1, 1, 0).uv(1, 1).endVertex();
         BUFFER.vertex(0, 1, 0).uv(0, 1).endVertex();
         BufferUploader.drawWithShader(BUFFER.end());
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(true);
+        // leave nothing of ours bound: the HUD and the next frame must sample their own textures
+        RenderSystem.setShaderTexture(0, 0);
+        RenderSystem.activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);
+        RenderSystem.bindTexture(0);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
         RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        debug = debug.replace("queued", "drawn");
     }
 
     /** Projects a camera-relative point to [0,1] screen coordinates; v.w keeps the clip w. */

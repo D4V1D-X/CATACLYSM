@@ -203,6 +203,11 @@ public final class NukeGlare {
         } finally {
             RenderSystem.setShaderTexture(0, 0);
             RenderSystem.setShaderTexture(1, 0);
+            for (int unit = 1; unit >= 0; unit--) { // leave nothing of ours bound
+                RenderSystem.activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0 + unit);
+                RenderSystem.bindTexture(0);
+                org.lwjgl.opengl.GL11.glBindTexture(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, 0);
+            }
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
             RenderSystem.enableDepthTest();
