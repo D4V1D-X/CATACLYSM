@@ -74,8 +74,15 @@ public final class ReactorFilmScenes {
         level.setBlock(p, s, Block.UPDATE_ALL);
     }
 
-    /** Clears and levels a grass plot, and works out every shot's placements. */
-    public static void build() {
+    private static boolean cleared;
+
+    /**
+     * Clears and levels the grass plot. Run once in the world-generation pass, so the saved world already has the
+     * plot with its lighting worked out (clearing it at filming time left big unlit patches).
+     */
+    public static void clearPlot() {
+        if (cleared) return;
+        cleared = true;
         int gy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, nominal.getX(), nominal.getZ());
         // a level grass plot 41x41 with a little gravel path, open sky above
         for (int x = -20; x <= 20; x++) for (int z = -20; z <= 20; z++) {
@@ -87,6 +94,14 @@ public final class ReactorFilmScenes {
             // soften the plot's edge into the surrounding terrain
             if ((Math.abs(x) == 20 || Math.abs(z) == 20) && (x * 7 + z * 13) % 3 == 0) set(c, Blocks.GRASS.defaultBlockState());
         }
+        log("plot cleared at ground {}", gy);
+    }
+
+    /** Works out where the vessel goes on the (already cleared) plot and every shot's placements. */
+    public static void build() {
+        if (!level.getBlockState(new BlockPos(nominal.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, nominal.getX(), nominal.getZ()) - 1, nominal.getZ())).is(Blocks.GRASS_BLOCK))
+            clearPlot(); // the plot was not made in the world-generation pass
+        int gy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, nominal.getX(), nominal.getZ());
         ox = nominal.getX() - 2;
         oy = gy;
         oz = nominal.getZ() - 2;
@@ -173,9 +188,9 @@ public final class ReactorFilmScenes {
                     r.items.setItem(slot, new ItemStack(NuclearRegistry.URANIUM_FUEL_ROD.get()));
                     log("place shot {} frame {} rod", shot, frame);
                 }
-            } else if (shot == 7 && frame >= 40 && frame <= 40 + 6 * 20 && (frame - 40) % 20 == 0) {
+            } else if (shot == 7 && frame >= 40 && frame <= 40 + 3 * 20 && (frame - 40) % 20 == 0) {
                 if (level.getBlockEntity(controller()) instanceof ReactorBlockEntity r) {
-                    r.moveRods(-1); // control rods drawn out a notch at a time
+                    r.moveRods(-1); // control rods drawn out a notch at a time, to 6 of 10 in: a steady quarter heat
                     log("place shot {} frame {} rods {}", shot, frame, r.rods());
                 }
             }

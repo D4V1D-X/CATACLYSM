@@ -78,7 +78,7 @@ public final class TrailerScenes {
     public static void beginPregen(MinecraftServer s) {
         server = s;
         level = s.overworld();
-        pregenWait = 100;
+        pregenWait = 300; // a little longer: lighting for anything built into the world settles before it is saved
     }
 
     public static void onServerStarted(MinecraftServer s) {
@@ -137,6 +137,7 @@ public final class TrailerScenes {
         if (pregenWait > 0 && server.getTickCount() % 20 == 0) {
             int missing = 0;
             for (long c : level.getForcedChunks()) if (!level.hasChunk(net.minecraft.world.level.ChunkPos.getX(c), net.minecraft.world.level.ChunkPos.getZ(c))) missing++;
+            if (missing == 0 && REACTOR_FILM) ReactorFilmScenes.clearPlot(); // baked into the saved world, lit
             if (missing == 0) pregenWait -= 20;
             if (server.getTickCount() % 200 == 0) log("pregen: {} chunks still generating", missing);
             if (pregenWait <= 0) {
