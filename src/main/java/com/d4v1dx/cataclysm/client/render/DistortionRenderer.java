@@ -61,7 +61,10 @@ public final class DistortionRenderer {
         }
     }
 
+    public static String debug = "idle";
+
     public static void render(RenderLevelStageEvent event, FxEngine engine) {
+        debug = "off";
         if (!FxSettings.distortion || FxShaders.distort == null) return;
         Shockwaves w = engine.waves;
         ExplosionEffect hot = null;
@@ -130,6 +133,8 @@ public final class DistortionRenderer {
         main.bindWrite(false);
 
         clock += 0.05f;
+        debug = String.format("drawn: centre %.3f,%.3f radius %.3f thick %.3f strength %.3f haze %.3f at %.3f,%.3f r %.3f fisheye %.2f", cx, cy, radius, thick,
+                bestStrength * 0.9f, haze, hx, hy, hr, fisheye);
         ShaderInstance sh = FxShaders.distort;
         sh.safeGetUniform("Center").set(cx, cy);
         sh.safeGetUniform("Radius").set(radius);

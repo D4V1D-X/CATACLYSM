@@ -459,7 +459,8 @@ public final class ClientSelfTest {
                     FxSettings.refresh();
                 }
                 CataclysmMod.LOGGER.info("[cataclysmx selftest] screenshot {} ({}) flash: {}", s.name, FxEngine.INSTANCE.stats(),
-                        com.d4v1dx.cataclysm.client.fx.NukeGlare.debug() + " | inside cloud " + com.d4v1dx.cataclysm.client.fx.NukeRenderer.lastInside);
+                        com.d4v1dx.cataclysm.client.fx.NukeGlare.debug() + " | inside cloud " + com.d4v1dx.cataclysm.client.fx.NukeRenderer.lastInside
+                        + " | distort " + com.d4v1dx.cataclysm.client.render.DistortionRenderer.debug);
             } catch (Throwable t) {
                 CataclysmMod.LOGGER.error("[cataclysmx selftest] screenshot failed", t);
             }
