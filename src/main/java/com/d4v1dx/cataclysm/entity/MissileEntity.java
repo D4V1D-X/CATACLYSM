@@ -232,9 +232,11 @@ public class MissileEntity extends Entity {
         fl.add(0f);
         while (d < planTotal && tau < 20000) {
             double a = ACCEL * smoother(tau / 14.0);
-            double dive = Math.max(0, -slopeAt(d));
+            double sl = slopeAt(d), dive = Math.max(0, -sl);
             double vTop = planVmax * (1 + 0.35 * dive);
-            v += a * (1 - (v / vTop) * (v / vTop)) * dt * 1.25;
+            // a lofted shot coasts slowly over the top of its arc, like a real one at apogee
+            if (lob) vTop *= 0.22 + 0.78 * Math.abs(sl);
+            v += Math.max(-0.12, a * (1 - (v / vTop) * (v / vTop)) * 1.25) * dt;
             v = Math.max(v, 0);
             d += v * dt;
             tau += dt;
