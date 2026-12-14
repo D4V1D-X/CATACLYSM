@@ -37,6 +37,7 @@ public final class ModSounds {
     @SuppressWarnings("unchecked")
     public static final RegistryObject<SoundEvent>[] NUKE_NEAR = new RegistryObject[]{reg("nuke.near1"), reg("nuke.near2"), reg("nuke.near3")};
     @SuppressWarnings("unchecked")
+    public static final RegistryObject<SoundEvent> NUKE_RINGING = reg("nuke.ringing");
     public static final RegistryObject<SoundEvent>[] NUKE_FAR = new RegistryObject[]{reg("nuke.far1"), reg("nuke.far2"), reg("nuke.far3")};
     public static final RegistryObject<SoundEvent> STEP_CONCRETE = reg("footstep.concrete");
     public static final RegistryObject<SoundEvent> STEP_GENERIC = reg("footstep.generic");

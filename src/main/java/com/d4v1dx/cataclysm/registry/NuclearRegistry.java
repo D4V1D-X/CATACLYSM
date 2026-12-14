@@ -134,6 +134,15 @@ public final class NuclearRegistry {
     public static final RegistryObject<Block> BATTERY_BOX = machine("battery_box", MachineKind.BATTERY);
     public static final RegistryObject<Block> CENTRIFUGE = machine("centrifuge", MachineKind.CENTRIFUGE);
     public static final RegistryObject<Block> NUCLEAR_REACTOR = machine("nuclear_reactor", MachineKind.REACTOR);
+    public static final RegistryObject<Block> LARGE_REACTOR = BLOCKS.register("large_reactor", () -> new MachineBlock(MachineKind.LARGE_REACTOR,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).requiresCorrectToolForDrops().strength(10f, 1200f).sound(SoundType.NETHERITE_BLOCK)));
+    public static final RegistryObject<Block> REACTOR_CASING = BLOCKS.register("reactor_casing", () -> new Block(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_GRAY).requiresCorrectToolForDrops().strength(10f, 1200f).sound(SoundType.NETHERITE_BLOCK)));
+    public static final RegistryObject<Block> REACTOR_GLASS = BLOCKS.register("reactor_glass", () -> new net.minecraft.world.level.block.GlassBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(6f, 600f).sound(SoundType.GLASS).noOcclusion()
+                    .isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
+    public static final RegistryObject<Block> FUEL_ASSEMBLY = BLOCKS.register("fuel_assembly", () -> new com.d4v1dx.cataclysm.machine.FuelAssemblyBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(5f, 60f).sound(SoundType.METAL).noOcclusion()));
     public static final RegistryObject<Block> POWER_CABLE = BLOCKS.register("power_cable",
             () -> new CableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.6f).sound(SoundType.WOOL).noOcclusion()));
 
@@ -144,7 +153,14 @@ public final class NuclearRegistry {
         blockItem("power_cable", POWER_CABLE, Rarity.COMMON);
         blockItem("centrifuge", CENTRIFUGE, Rarity.UNCOMMON);
         blockItem("nuclear_reactor", NUCLEAR_REACTOR, Rarity.RARE);
+        blockItem("large_reactor", LARGE_REACTOR, Rarity.EPIC);
+        blockItem("reactor_casing", REACTOR_CASING, Rarity.COMMON);
+        blockItem("reactor_glass", REACTOR_GLASS, Rarity.COMMON);
+        blockItem("fuel_assembly", FUEL_ASSEMBLY, Rarity.UNCOMMON);
     }
+
+    public static final RegistryObject<Item> FIELD_MANUAL = reg("field_manual",
+            () -> new com.d4v1dx.cataclysm.item.FieldManualItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
 
     // ------------------------------------------------------------------ animated doors
 
@@ -174,9 +190,14 @@ public final class NuclearRegistry {
     public static final RegistryObject<BlockEntityType<ReactorBlockEntity>> REACTOR_BE = BLOCK_ENTITIES.register("nuclear_reactor",
             () -> BlockEntityType.Builder.of(ReactorBlockEntity::new, NUCLEAR_REACTOR.get()).build(null));
 
+    @SuppressWarnings("ConstantConditions")
+    public static final RegistryObject<BlockEntityType<com.d4v1dx.cataclysm.machine.LargeReactorBlockEntity>> LARGE_REACTOR_BE = BLOCK_ENTITIES.register("large_reactor",
+            () -> BlockEntityType.Builder.of(com.d4v1dx.cataclysm.machine.LargeReactorBlockEntity::new, LARGE_REACTOR.get()).build(null));
+
     public static final RegistryObject<MenuType<MachineMenu>> GENERATOR_MENU = menu("combustion_generator", MachineKind.GENERATOR);
     public static final RegistryObject<MenuType<MachineMenu>> CENTRIFUGE_MENU = menu("centrifuge", MachineKind.CENTRIFUGE);
     public static final RegistryObject<MenuType<MachineMenu>> REACTOR_MENU = menu("nuclear_reactor", MachineKind.REACTOR);
+    public static final RegistryObject<MenuType<MachineMenu>> LARGE_REACTOR_MENU = menu("large_reactor", MachineKind.LARGE_REACTOR);
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("cataclysmx_nuclear", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.cataclysmx_nuclear"))
@@ -193,6 +214,7 @@ public final class NuclearRegistry {
             case GENERATOR -> GENERATOR_MENU.get();
             case CENTRIFUGE -> CENTRIFUGE_MENU.get();
             case REACTOR -> REACTOR_MENU.get();
+            case LARGE_REACTOR -> LARGE_REACTOR_MENU.get();
             default -> throw new IllegalArgumentException("no menu for " + kind);
         };
     }

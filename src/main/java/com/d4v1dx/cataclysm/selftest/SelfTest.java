@@ -73,6 +73,33 @@ public final class SelfTest {
     }
 
     private static Vec3 closeGz;
+    /** the camera is on the large reactor: the client takes its picture */
+    public static volatile boolean reactorShown;
+
+    private static void farNukes(ServerLevel l, int k) {
+        Vec3 o = Vec3.atCenterOf(origin);
+        int gy = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.getX(), origin.getZ());
+        Vec3 eye = new Vec3(o.x, gy + 28, o.z);
+        Vec3 far = new Vec3(o.x - 4500, 64, o.z + 300), tac = new Vec3(o.x + 150, 64, o.z - 1200);
+        if (k == 0) for (ServerPlayer p : l.players()) {
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            look(p, eye, far.add(0, 400, 0));
+        }
+        if (k == 10) {
+            log("far nuke {} blocks away", (int) eye.distanceTo(far));
+            for (ServerPlayer p : l.players())
+                com.d4v1dx.cataclysm.network.CataclysmNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p),
+                        new com.d4v1dx.cataclysm.network.NukeFxPacket(far.x, far.y, far.z, 60f, 260, false, 12345));
+        }
+        if (k == 150) {
+            for (ServerPlayer p : l.players()) look(p, eye, new Vec3(tac.x, gy, tac.z));
+            log("tactical shock test {} blocks away", (int) eye.distanceTo(tac));
+            for (ServerPlayer p : l.players())
+                com.d4v1dx.cataclysm.network.CataclysmNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p),
+                        new com.d4v1dx.cataclysm.network.NukeFxPacket(tac.x, tac.y, tac.z, 24f, 104, true, 777));
+        }
+    }
 
     private static void closeNuke(ServerLevel l, int k) {
         if (k == 0) {
@@ -433,16 +460,24 @@ public final class SelfTest {
         // a strategic nuke seen from close up, from inside the stem and dust, and from under the cap: none of it may
         // turn the picture black
         if (!dedicated && t >= last + 1690 && t <= last + 1900) closeNuke(l, t - (last + 1690));
+        // a strategic nuke 4500 blocks away (far past the render distance) and a tactical one whose shock front sweeps
+        // toward the camera: visual only, nothing is destroyed out there
+        if (!dedicated && t >= last + 1920 && t <= last + 2160) farNukes(l, t - (last + 1920));
         for (int i = 0; i < 3; i++) {
-            int at = last + new int[]{2110, 2250, 2320}[i];
+            int at = last + new int[]{2510, 2650, 2720}[i];
             if (t == at - 6 && !dedicated) {
                 net.minecraft.world.phys.Vec3[] v = NuclearSelfTest.view(i);
                 for (ServerPlayer p : l.players()) look(p, v[0], v[1]);
             }
             if (t == at) NuclearSelfTest.open(l, i);
         }
-        if (t == last + 2380) NuclearSelfTest.verify(l);
-        if (t == last + 2385) verify(l);
+        if (t == last + 2750 && !dedicated) {
+            net.minecraft.world.phys.Vec3[] v = NuclearSelfTest.reactorView();
+            for (ServerPlayer p : l.players()) look(p, v[0], v[1]);
+            reactorShown = true;
+        }
+        if (t == last + 2780) NuclearSelfTest.verify(l);
+        if (t == last + 2785) verify(l);
     }
 
     private static BlockPos site, console, salvoTarget;

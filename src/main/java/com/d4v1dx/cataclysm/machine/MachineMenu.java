@@ -31,6 +31,7 @@ public class MachineMenu extends AbstractContainerMenu {
             case GENERATOR -> new int[][]{{80, 44}};
             case CENTRIFUGE -> new int[][]{{48, 35}, {104, 26}, {122, 26}, {104, 44}, {122, 44}};
             case REACTOR -> new int[][]{{30, 26}, {48, 26}, {30, 44}, {48, 44}};
+            case LARGE_REACTOR -> new int[][]{{23, 17}, {41, 17}, {59, 17}, {23, 35}, {41, 35}, {59, 35}, {23, 53}, {41, 53}, {59, 53}};
             default -> new int[0][];
         };
     }
@@ -72,7 +73,7 @@ public class MachineMenu extends AbstractContainerMenu {
         return switch (kind) {
             case GENERATOR -> ForgeHooks.getBurnTime(s, null) > 0;
             case CENTRIFUGE -> slot == 0 && CentrifugeBlockEntity.accepts(s);
-            case REACTOR -> s.getItem() instanceof FuelRodItem;
+            case REACTOR, LARGE_REACTOR -> s.getItem() instanceof FuelRodItem;
             default -> false;
         };
     }
@@ -83,7 +84,7 @@ public class MachineMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (kind == MachineKind.REACTOR && be instanceof ReactorBlockEntity r) {
+        if (be instanceof ReactorBlockEntity r) {
             r.moveRods(id == 0 ? -1 : id == 1 ? 1 : 99);
             return true;
         }

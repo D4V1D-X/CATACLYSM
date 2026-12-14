@@ -86,6 +86,7 @@ public final class NukeEffect implements FxEffect {
         vPile = !tactical && v.f() < 0.55f ? 0.3f + v.f() * 0.4f : 0f;
         vWilson = v.f() < (tactical ? 0.5f : 0.75f) ? 0.55f + v.f() * 0.45f : 0f; // humid air: a condensation dome
         vStemTop = 0.2f + v.f() * 0.25f;
+        LIVE.add(this);
     }
 
     private static int hiding;
@@ -112,8 +113,28 @@ public final class NukeEffect implements FxEffect {
 
     /** Called when the effect is dropped early (or ends): release the cloud layer and the volumes. */
     void discard() {
+        LIVE.remove(this);
         hideVanillaClouds(false);
         NukeRenderer.remove(this);
+    }
+
+    /** Every detonation still standing (the shock-front pass reads it). */
+    public static final java.util.List<NukeEffect> LIVE = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /**
+     * The blast front at time t (ticks) as seen from the camera: {radius, thickness, bend, dust, haze}, or null once
+     * it has gone past you or died away. It travels with the sound, about 17 blocks a tick.
+     */
+    public float[] shockFront(float t, double camDist) {
+        float rs = t * 17f;
+        if (rs < 1f) return null;
+        float end = (float) Math.min(R * 14.0, camDist + R * 2.5);
+        if (rs >= end) return null;
+        float fade = Math.min(1f, t / 3f) * (1f - sstep(end * 0.7f, end, rs));
+        float bend = 0.013f * Math.min(1f, 1.6f * R / rs) * fade * (tactical ? 0.75f : 1f);
+        float dust = 0.45f * Math.min(1f, 2.5f * R / rs) * fade;
+        float haze = (0.06f + 0.16f * vWilson) * Math.min(1f, 1.2f * R / rs) * fade;
+        return new float[]{rs, 2.5f + rs * 0.02f, bend, dust, haze};
     }
 
     int age() {
@@ -312,6 +333,7 @@ public final class NukeEffect implements FxEffect {
         if (!flashed1) {
             flashed1 = flashed2 = true;
             NukeGlare.add(x, y, z, tactical ? 0.75f : 1f, t -> fireballHeight((float) t));
+            if (FxSettings.sound) RingingSound.start(RingingSound.strengthAt(dist, R, tactical));
         }
         // ---- sound and shock arrive at the speed of sound (~17 blocks a tick)
         double arrive = dist / 17.0;
@@ -576,6 +598,7 @@ public final class NukeEffect implements FxEffect {
             }
         }
         if (age >= LIFE) {
+            LIVE.remove(this);
             NukeRenderer.remove(this);
             hideVanillaClouds(false);
         }

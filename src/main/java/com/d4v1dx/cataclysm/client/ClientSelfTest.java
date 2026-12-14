@@ -92,6 +92,13 @@ public final class ClientSelfTest {
     public static void onNuke(double x, double y, double z, float radius, boolean tactical) {
         if (!SelfTest.ENABLED || done) return;
         Minecraft mcc = Minecraft.getInstance();
+        double far = mcc.player == null ? 0 : Math.sqrt(mcc.player.distanceToSqr(x, y, z));
+        if (far > 800) {
+            CataclysmMod.LOGGER.info("[cataclysmx selftest] {} nuke {} blocks away", tactical ? "tactical" : "strategic", (int) far);
+            if (!tactical) for (int off : new int[]{4, 40, 150}) shot(ticks + off - 1, String.format("far_t%03d.png", off));
+            else for (int off : new int[]{30, 45, 60, 72}) shot(ticks + off - 1, String.format("shock_t%03d.png", off));
+            return;
+        }
         if (!tactical && nukeShots && !closeShots && mcc.player != null && mcc.player.distanceToSqr(x, y, z) < 150 * 150) {
             closeShots = true; // the close-range run: the camera is moved by the server at +130 and +165 ticks
             String[] names = {"close_t004", "close_t012", "close_t030", "close_t080", "inside_t135", "inside_t160", "under_t170", "under_t200"};
@@ -229,9 +236,13 @@ public final class ClientSelfTest {
             CataclysmMod.LOGGER.info("[cataclysmx selftest] final phase started");
         }
         if (gunStart >= 0) gunPhase(mc0, ticks - gunStart);
+        if (SelfTest.reactorShown && !reactorShot) {
+            reactorShot = true;
+            shot(ticks + 15, "large_reactor.png");
+        }
         boolean waitingForSalvo = strikeTick >= 0 && !tacticalShots && ticks < strikeTick + 900;
         boolean finished = explosionsDone && gunDone && SHOTS.isEmpty() && !waitingForSalvo;
-        boolean timeout = ticks > 20 * 60 * 12;
+        boolean timeout = ticks > 20 * 60 * 14;
         if (finished || timeout) {
             done = true;
             CataclysmMod.LOGGER.info("[cataclysmx selftest] {}", FxEngine.INSTANCE.stats());
@@ -262,6 +273,7 @@ public final class ClientSelfTest {
     }
 
     private static long gunStart = -1;
+    private static boolean reactorShot;
     private static boolean gunDone;
 
     static String pixel(int fbo, int x, int y) {
@@ -277,7 +289,11 @@ public final class ClientSelfTest {
     }
 
     private static void gunPhase(Minecraft mc, long g) {
-        if (g == 40) shot(ticks, "first_person.png");
+        if (g == 40) {
+            shot(ticks, "first_person.png");
+            boolean has = mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(com.d4v1dx.cataclysm.registry.NuclearRegistry.FIELD_MANUAL.get()));
+            CataclysmMod.LOGGER.info("[cataclysmx selftest] field manual given on join: {}", has);
+        }
         if (g == 345) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
         if (g == 352) shot(ticks, "third_person.png");
         if (g == 356) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
@@ -308,7 +324,16 @@ public final class ClientSelfTest {
             }
             shot(ticks + 6, "creative_tab.png");
         }
-        if (g == 392) {
+        if (g == 392) mc.setScreen(null);
+        // the Field Manual: cover page, the large reactor pages
+        if (g == 396) mc.setScreen(FieldManualScreen.screen());
+        if (g == 400) shot(ticks + 2, "manual_p01.png");
+        int[][] pages = {{408, 15, 0}, {420, 20, 0}, {432, 28, 0}};
+        for (int[] pg : pages) {
+            if (g == pg[0] && mc.screen instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen b) b.setPage(pg[1]);
+            if (g == pg[0] + 2) shot(ticks + 2, String.format("manual_p%02d.png", pg[1] + 1));
+        }
+        if (g == 444) {
             mc.setScreen(null);
             CataclysmMod.LOGGER.info("[cataclysmx selftest] final phase done");
             gunDone = true;
@@ -411,7 +436,8 @@ public final class ClientSelfTest {
 
                 CataclysmMod.LOGGER.info("[cataclysmx selftest] screenshot {} ({}) flash: {}", s.name, FxEngine.INSTANCE.stats(),
                         com.d4v1dx.cataclysm.client.fx.NukeGlare.debug() + " | inside cloud " + com.d4v1dx.cataclysm.client.fx.NukeRenderer.lastInside
-                        + " | distort " + com.d4v1dx.cataclysm.client.render.DistortionRenderer.debug);
+                        + " | shock " + com.d4v1dx.cataclysm.client.fx.ShockRefraction.debug()
+                        + " | ringing " + String.format("%.2f", com.d4v1dx.cataclysm.client.fx.RingingSound.currentVolume()));
             } catch (Throwable t) {
                 CataclysmMod.LOGGER.error("[cataclysmx selftest] screenshot failed", t);
             }

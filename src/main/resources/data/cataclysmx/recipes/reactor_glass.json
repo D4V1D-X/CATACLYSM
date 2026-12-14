@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "GLG",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "L": {
+      "item": "cataclysmx:lead_ingot"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:reactor_glass",
+    "count": 4
+  }
+}

@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * ore generation must be loaded.
  */
 final class NuclearSelfTest {
-    private static BlockPos base, gen, cent, cent2, reactor, battery, hot, vault, slide, hatch;
+    private static BlockPos base, gen, cent, cent2, reactor, battery, hot, vault, slide, hatch, big;
     static boolean ok = true;
 
     private NuclearSelfTest() {
@@ -88,7 +88,49 @@ final class NuclearSelfTest {
         ((com.d4v1dx.cataclysm.door.AnimatedDoorBlock) NuclearRegistry.VAULT_DOOR.get()).build(l, vault, net.minecraft.core.Direction.SOUTH, true);
         ((com.d4v1dx.cataclysm.door.AnimatedDoorBlock) NuclearRegistry.SLIDING_BLAST_DOOR.get()).build(l, slide, net.minecraft.core.Direction.SOUTH, true);
         ((com.d4v1dx.cataclysm.door.AnimatedDoorBlock) NuclearRegistry.BUNKER_HATCH.get()).build(l, hatch, net.minecraft.core.Direction.SOUTH, true);
+        buildLarge(l);
         log("built at {}", base);
+    }
+
+    /**
+     * The large reactor: a 5x5x5 vessel (glass on the side facing the camera), nine fuel assemblies across the middle
+     * of the flooded core, the controller in the middle of the west wall loaded with nine fuel rods, rods 40% in.
+     */
+    private static void buildLarge(ServerLevel l) {
+        big = base.offset(26, 0, -30); // well clear of the dry reactor that melts down
+        BlockPos c = big.above(2);
+        for (int cx = (c.getX() - 8) >> 4; cx <= (c.getX() + 8) >> 4; cx++)
+            for (int cz = (c.getZ() - 14) >> 4; cz <= (c.getZ() + 8) >> 4; cz++) l.setChunkForced(cx, cz, true);
+        for (int x = -4; x <= 4; x++) for (int z = -12; z <= 4; z++) {
+            set(l, c.offset(x, -3, z), Blocks.STONE.defaultBlockState());
+            for (int y = -2; y <= 4; y++) set(l, c.offset(x, y, z), Blocks.AIR.defaultBlockState());
+        }
+        BlockState casing = NuclearRegistry.REACTOR_CASING.get().defaultBlockState(), glass = NuclearRegistry.REACTOR_GLASS.get().defaultBlockState();
+        for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) for (int z = -2; z <= 2; z++) {
+            int edge = (Math.abs(x) == 2 ? 1 : 0) + (Math.abs(y) == 2 ? 1 : 0) + (Math.abs(z) == 2 ? 1 : 0);
+            BlockPos p = c.offset(x, y, z);
+            if (edge >= 2) set(l, p, casing);
+            else if (edge == 1) set(l, p, z == -2 || y == 2 ? glass : casing); // north wall and roof are glass
+            else if (y == 0) set(l, p, NuclearRegistry.FUEL_ASSEMBLY.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true));
+            else set(l, p, Blocks.WATER.defaultBlockState());
+        }
+        BlockPos ctrl = c.offset(-2, 0, 0);
+        set(l, ctrl, NuclearRegistry.LARGE_REACTOR.get().defaultBlockState()
+                .setValue(com.d4v1dx.cataclysm.machine.MachineBlock.FACING, net.minecraft.core.Direction.WEST));
+        if (l.getBlockEntity(ctrl) instanceof ReactorBlockEntity r) {
+            for (int i = 0; i < 9; i++) r.items.setItem(i, new ItemStack(NuclearRegistry.URANIUM_FUEL_ROD.get()));
+            r.moveRods(-6);
+        }
+        big = ctrl;
+        log("large reactor built, controller at {}", ctrl);
+    }
+
+    /** Where to stand to see the large reactor glowing through its glass wall and roof. */
+    static net.minecraft.world.phys.Vec3[] reactorView() {
+        BlockPos c = big.offset(2, 0, 0);
+        return new net.minecraft.world.phys.Vec3[]{new net.minecraft.world.phys.Vec3(c.getX() + 0.5, c.getY() + 5.5, c.getZ() - 8.5),
+                new net.minecraft.world.phys.Vec3(c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5)};
     }
 
     /** Door showcase: where to stand to watch door i open, and the spot to look at. */
@@ -150,7 +192,22 @@ final class NuclearSelfTest {
         log("doors open: vault {} sliding {} hatch {}", vaultOk, slideOk, hatchOk);
         log("centrifuge made {} U-235 and {} U-238 nuggets; battery {} FE; cooled reactor standing {}; dry reactor melted {}; fallout {} RAD/s; recipes {}; ores {}",
                 u235, u238, stored, reactorStanding, meltedDown, String.format("%.1f", fallout), recipesOk, oresOk);
-        ok = u235 > 0 && u238 > 0 && pu > 0 && stored > 10_000 && reactorStanding && meltedDown && fallout > 1f && recipesOk && oresOk && vaultOk && slideOk && hatchOk;
+        boolean bigOk = false;
+        if (l.getBlockEntity(big) instanceof com.d4v1dx.cataclysm.machine.LargeReactorBlockEntity lr) {
+            int lit = 0;
+            BlockPos c = big.offset(2, 0, 0);
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+                BlockState a = l.getBlockState(c.offset(x, 0, z));
+                if (a.is(NuclearRegistry.FUEL_ASSEMBLY.get()) && a.getValue(com.d4v1dx.cataclysm.machine.FuelAssemblyBlock.ACTIVE)) lit++;
+            }
+            log("large reactor: {} | problem '{}' | assemblies lit {} | glowing {}", lr.status().getString(), lr.problem(), lit,
+                    l.getBlockState(big).getValue(com.d4v1dx.cataclysm.machine.MachineBlock.ACTIVE));
+            bigOk = lr.power() > 0 && lit == 9 && lr.problem().isEmpty() && lr.heat() < 700f;
+        } else {
+            log("large reactor: controller missing (melted down?) {}", l.getBlockState(big));
+        }
+        log("large reactor {}", bigOk ? "OK" : "FAIL");
+        ok = bigOk && u235 > 0 && u238 > 0 && pu > 0 && stored > 10_000 && reactorStanding && meltedDown && fallout > 1f && recipesOk && oresOk && vaultOk && slideOk && hatchOk;
         log("{}", ok ? "OK" : "FAIL");
     }
 }

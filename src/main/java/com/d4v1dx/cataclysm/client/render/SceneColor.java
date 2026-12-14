@@ -9,7 +9,7 @@ import org.lwjgl.opengl.GL30;
 
 /** A shrunken copy of the finished picture, for effects that need to see it (light shafts through smoke). */
 public final class SceneColor {
-    private static TextureTarget target;
+    private static TextureTarget target, full;
 
     private SceneColor() {
     }
@@ -30,5 +30,22 @@ public final class SceneColor {
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, prev);
         com.mojang.blaze3d.systems.RenderSystem.viewport(0, 0, main.width, main.height);
         return target.getColorTextureId();
+    }
+
+    /** A full-size copy of the main colour buffer (its own target, so it never clashes with the small one). */
+    public static int captureFull() {
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        int prev = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
+        if (full == null || full.width != main.width || full.height != main.height) {
+            if (full != null) full.destroyBuffers();
+            full = new TextureTarget(main.width, main.height, false, Minecraft.ON_OSX);
+            full.setFilterMode(GL11.GL_LINEAR);
+        }
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, full.frameBufferId);
+        GL30.glBlitFramebuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+        GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, prev);
+        com.mojang.blaze3d.systems.RenderSystem.viewport(0, 0, main.width, main.height);
+        return full.getColorTextureId();
     }
 }

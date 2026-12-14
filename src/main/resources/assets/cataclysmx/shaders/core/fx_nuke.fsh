@@ -14,6 +14,7 @@ uniform vec3 BoxMin;
 uniform vec3 BoxSize;
 uniform vec3 Center;      // ground zero, camera-relative
 uniform float Inside;
+uniform float GeoScale;  // the box is drawn pulled in toward the camera (clouds past the far plane)
 uniform float Steps;
 uniform float LightSteps;
 uniform vec3 SunDir;
@@ -220,7 +221,7 @@ void main() {
     vec3 tmn = min(ta, tb), tmx = max(ta, tb);
     float tNear = max(max(tmn.x, tmn.y), tmn.z);
     float tFar = min(min(tmx.x, tmx.y), tmx.z);
-    float here = length(relPos - ro);
+    float here = length(relPos / GeoScale - ro);
     if (Inside < 0.5 && abs(here - tNear) > 0.002 * tNear + 0.05) discard;
 
     float z = texture(Sampler0, suv).r;
@@ -293,7 +294,7 @@ void main() {
     if (T > 0.995) discard;
     // aerial perspective: distant clouds fade into the sky
     float dist = wSum > 0.0 ? tSum / wSum : t0;
-    float haze = 1.0 - exp(-dist / 2600.0);
+    float haze = 1.0 - exp(-dist / 4200.0);
     col = mix(col, HazeColor * (1.0 - T), haze * 0.7);
     // soft shoulder so the white-hot core and lit cap don't clip flat
     col = col / (1.0 + col * 0.22) * 1.22;

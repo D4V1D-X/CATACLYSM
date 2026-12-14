@@ -86,6 +86,10 @@
     "cataclysmx:power_cable",
     "cataclysmx:vault_door",
     "cataclysmx:sliding_blast_door",
-    "cataclysmx:bunker_hatch"
+    "cataclysmx:bunker_hatch",
+    "cataclysmx:reactor_casing",
+    "cataclysmx:reactor_glass",
+    "cataclysmx:large_reactor",
+    "cataclysmx:fuel_assembly"
   ]
 }

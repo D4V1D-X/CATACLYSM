@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BSB",
+    "BRB",
+    "BSB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "R": {
+      "item": "cataclysmx:empty_fuel_rod"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:fuel_assembly"
+  }
+}

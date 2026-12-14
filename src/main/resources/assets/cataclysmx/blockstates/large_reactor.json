@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "cataclysmx:block/large_reactor"
+    },
+    "active=false,facing=east": {
+      "model": "cataclysmx:block/large_reactor",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "cataclysmx:block/large_reactor",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "cataclysmx:block/large_reactor",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "cataclysmx:block/large_reactor_on"
+    },
+    "active=true,facing=east": {
+      "model": "cataclysmx:block/large_reactor_on",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "cataclysmx:block/large_reactor_on",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "cataclysmx:block/large_reactor_on",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "SRS",
+    "CSC"
+  ],
+  "key": {
+    "C": {
+      "item": "cataclysmx:circuit_board"
+    },
+    "S": {
+      "item": "cataclysmx:steel_sheet"
+    },
+    "R": {
+      "item": "cataclysmx:nuclear_reactor"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:large_reactor"
+  }
+}

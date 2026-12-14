@@ -113,8 +113,21 @@ public final class ServerEvents {
 
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        giveManual(event.getEntity());
         SelfTest.onPlayerJoin(event.getEntity());
         com.d4v1dx.cataclysm.trailer.TrailerScenes.onPlayerJoin(event.getEntity());
+    }
+
+    /** Every player gets the Field Manual once, on their first join to a world. */
+    public static void giveManual(net.minecraft.world.entity.player.Player p) {
+        if (p.level().isClientSide) return;
+        net.minecraft.nbt.CompoundTag keep = p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+        if (keep.getBoolean("cataclysmx_manual")) return;
+        keep.putBoolean("cataclysmx_manual", true);
+        p.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, keep);
+        net.minecraft.world.item.ItemStack book = new net.minecraft.world.item.ItemStack(com.d4v1dx.cataclysm.registry.NuclearRegistry.FIELD_MANUAL.get());
+        if (!p.getInventory().add(book)) p.drop(book, false);
+        CataclysmMod.LOGGER.info("[cataclysmx] gave {} the Field Manual", p.getName().getString());
     }
 
     @SubscribeEvent

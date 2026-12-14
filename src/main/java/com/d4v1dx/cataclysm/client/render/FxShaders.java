@@ -15,6 +15,7 @@ public final class FxShaders {
     public static ShaderInstance nuke;
     public static ShaderInstance blast;
     public static ShaderInstance glare;
+    public static ShaderInstance shock;
 
     private FxShaders() {
     }
@@ -56,6 +57,13 @@ public final class FxShaders {
         } catch (Throwable t) {
             glare = null;
             CataclysmMod.LOGGER.error("CATACLYSM flash shader unavailable", t);
+        }
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), CataclysmMod.id("fx_shock"), DefaultVertexFormat.POSITION),
+                    sh -> shock = sh);
+        } catch (Throwable t) {
+            shock = null;
+            CataclysmMod.LOGGER.error("CATACLYSM shock front shader unavailable", t);
         }
     }
 }

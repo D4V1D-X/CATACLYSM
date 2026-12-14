@@ -24,13 +24,64 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class ReactorBlockEntity extends MachineBlockEntity {
     public static final float MAX_HEAT = 1000f;
-    private float heat;
-    private int rods = 10;
+    protected float heat;
+    protected int rods = 10;
     private int burnTimer, alarmTimer;
-    private float lastPower;
+    protected float lastPower;
 
     public ReactorBlockEntity(BlockPos pos, BlockState state) {
         super(NuclearRegistry.REACTOR_BE.get(), pos, state, MachineKind.REACTOR, 1_000_000, 0, 6000);
+    }
+
+    protected ReactorBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state, MachineKind kind, int capacity, int out) {
+        super(type, pos, state, kind, capacity, 0, out);
+    }
+
+    // ---- what the large reactor changes
+    /** how many fuel rods can fission at once */
+    protected int rodChannels(Level level) {
+        return 4;
+    }
+
+    /** cooling water: the sides touching water */
+    protected int coolant(Level level) {
+        return water(level);
+    }
+
+    protected float coolBase(int w) {
+        return 0.4f + w * 0.35f;
+    }
+
+    protected float coolProportional(int w) {
+        return 0.0015f * (1f + w * 0.5f);
+    }
+
+    /** synced as data[5] */
+    protected int statusWord(int w) {
+        return w;
+    }
+
+    protected void afterTick(Level level, BlockPos pos, float fission) {
+    }
+
+    protected float meltdownPower() {
+        return 16f;
+    }
+
+    protected int meltdownRadius() {
+        return 112;
+    }
+
+    public float heat() {
+        return heat;
+    }
+
+    public int rods() {
+        return rods;
+    }
+
+    public float power() {
+        return lastPower;
     }
 
     public void moveRods(int delta) {
@@ -46,13 +97,14 @@ public class ReactorBlockEntity extends MachineBlockEntity {
 
     @Override
     public void serverTick(Level level, BlockPos pos, BlockState state) {
-        int fuel = 0;
-        for (int i = 0; i < 4; i++) if (items.getItem(i).getItem() instanceof FuelRodItem) fuel++;
+        int fuel = 0, channels = rodChannels(level);
+        for (int i = 0; i < items.getContainerSize(); i++) if (items.getItem(i).getItem() instanceof FuelRodItem) fuel++;
+        fuel = Math.min(fuel, channels);
         float perRod = (10 - rods) / 10f * (1f + 0.25f * Math.max(0, fuel - 1));
         float fission = perRod * fuel;
-        int w = water(level);
+        int w = coolant(level);
         heat += fission * 1.6f;
-        heat -= 0.4f + w * 0.35f + heat * 0.0015f * (1f + w * 0.5f);
+        heat -= coolBase(w) + heat * coolProportional(w);
         heat = Math.max(0f, heat);
         int power = (int) (fission * 150f);
         if (power > 0) energy.add(power);
@@ -61,9 +113,10 @@ public class ReactorBlockEntity extends MachineBlockEntity {
         // burn the fuel down, one point a second at full power
         if (fission > 0 && ++burnTimer >= 20) {
             burnTimer = 0;
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0, burnt = 0; i < items.getContainerSize() && burnt < fuel; i++) {
                 ItemStack s = items.getItem(i);
                 if (!(s.getItem() instanceof FuelRodItem)) continue;
+                burnt++;
                 int dmg = Math.max(1, Math.round(perRod));
                 if (s.getDamageValue() + dmg >= s.getMaxDamage()) items.setItem(i, new ItemStack(NuclearRegistry.DEPLETED_FUEL_ROD.get()));
                 else s.setDamageValue(s.getDamageValue() + dmg);
@@ -79,18 +132,19 @@ public class ReactorBlockEntity extends MachineBlockEntity {
         data[2] = (int) heat;
         data[3] = power;
         data[4] = rods;
-        data[5] = w;
+        data[5] = statusWord(w);
         boolean on = fission > 0.01f;
         if (state.getValue(MachineBlock.ACTIVE) != on) MachineBlock.setActive(level, pos, state, on);
+        afterTick(level, pos, fission);
         if (heat >= MAX_HEAT) meltdown((ServerLevel) level, pos);
     }
 
-    private void meltdown(ServerLevel level, BlockPos pos) {
+    protected void meltdown(ServerLevel level, BlockPos pos) {
         CataclysmMod.LOGGER.info("CATACLYSM reactor at {} melted down", pos);
         items.clearContent();
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-        RadiationManager.contaminate(level, pos, 45f, 112);
-        level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 16f, true, Level.ExplosionInteraction.BLOCK);
+        RadiationManager.contaminate(level, pos, 45f, meltdownRadius());
+        level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, meltdownPower(), true, Level.ExplosionInteraction.BLOCK);
         level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.cataclysmx.meltdown",
                 pos.getX(), pos.getY(), pos.getZ()), false);
     }

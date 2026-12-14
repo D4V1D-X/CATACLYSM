@@ -625,5 +625,14 @@
         "stream": true
       }
     ]
+  },
+  "nuke.ringing": {
+    "subtitle": "subtitles.cataclysmx.ringing",
+    "sounds": [
+      {
+        "name": "cataclysmx:nuke/ringing",
+        "stream": true
+      }
+    ]
   }
 }

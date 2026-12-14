@@ -43,6 +43,7 @@ public final class ClientBootstrap {
             net.minecraft.client.gui.screens.MenuScreens.register(com.d4v1dx.cataclysm.registry.NuclearRegistry.GENERATOR_MENU.get(), com.d4v1dx.cataclysm.client.machine.MachineScreen::new);
             net.minecraft.client.gui.screens.MenuScreens.register(com.d4v1dx.cataclysm.registry.NuclearRegistry.CENTRIFUGE_MENU.get(), com.d4v1dx.cataclysm.client.machine.MachineScreen::new);
             net.minecraft.client.gui.screens.MenuScreens.register(com.d4v1dx.cataclysm.registry.NuclearRegistry.REACTOR_MENU.get(), com.d4v1dx.cataclysm.client.machine.MachineScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(com.d4v1dx.cataclysm.registry.NuclearRegistry.LARGE_REACTOR_MENU.get(), com.d4v1dx.cataclysm.client.machine.MachineScreen::new);
         });
     }
 
@@ -52,6 +53,7 @@ public final class ClientBootstrap {
         event.registerBlockEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.LAUNCH_PAD_BE.get(), com.d4v1dx.cataclysm.client.missile.LauncherRenderer::new);
         event.registerBlockEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.SILO_BLAST_DOOR_BE.get(), com.d4v1dx.cataclysm.client.bunker.SiloBlastDoorRenderer::new);
         event.registerBlockEntityRenderer(com.d4v1dx.cataclysm.registry.NuclearRegistry.DOOR_BE.get(), com.d4v1dx.cataclysm.client.door.AnimatedDoorRenderer::new);
+        event.registerBlockEntityRenderer(com.d4v1dx.cataclysm.registry.NuclearRegistry.LARGE_REACTOR_BE.get(), com.d4v1dx.cataclysm.client.machine.LargeReactorRenderer::new);
         event.registerEntityRenderer(com.d4v1dx.cataclysm.registry.ModBlocks.CARGO_ELEVATOR.get(), com.d4v1dx.cataclysm.client.bunker.CargoElevatorRenderer::new);
     }
 }

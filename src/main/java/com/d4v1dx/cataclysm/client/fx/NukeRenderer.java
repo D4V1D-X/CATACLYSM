@@ -127,6 +127,7 @@ public final class NukeRenderer {
                 boolean inside = bx < 1f && by < 1f && bz < 1f && bx + sx > -1f && by + sy > -1f && bz + sz > -1f;
                 sh.safeGetUniform("Inside").set(inside ? 1f : 0f);
                 lastInside = inside;
+                float geo = 1f;
                 BUF.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
                 if (inside) {
                     Vector3f f = camera.getLookVector(), rt = new Vector3f(1f, 0f, 0f).rotate(camera.rotation()),
@@ -137,8 +138,18 @@ public final class NukeRenderer {
                             f.x() + rt.x() * k + up.x() * k, f.y() + rt.y() * k + up.y() * k, f.z() + rt.z() * k + up.z() * k,
                             f.x() - rt.x() * k + up.x() * k, f.y() - rt.y() * k + up.y() * k, f.z() - rt.z() * k + up.z() * k);
                 } else {
-                    box(bx, by, bz, bx + sx, by + sy, bz + sz);
+                    // past the far plane the box would be clipped away: draw it pulled in toward the camera (same
+                    // directions on screen), the shader still marches the real cloud along each view ray
+                    double far = 0;
+                    for (int c = 0; c < 8; c++) {
+                        double qx = (c & 1) == 0 ? bx : bx + sx, qy = (c & 2) == 0 ? by : by + sy, qz = (c & 4) == 0 ? bz : bz + sz;
+                        far = Math.max(far, Math.sqrt(qx * qx + qy * qy + qz * qz));
+                    }
+                    float k = (float) Math.min(1.0, 0.85 * Minecraft.getInstance().gameRenderer.getDepthFar() / Math.max(1.0, far));
+                    geo = k;
+                    box(bx * k, by * k, bz * k, (bx + sx) * k, (by + sy) * k, (bz + sz) * k);
                 }
+                sh.safeGetUniform("GeoScale").set(geo);
                 BufferUploader.drawWithShader(BUF.end());
                 frames++;
             }

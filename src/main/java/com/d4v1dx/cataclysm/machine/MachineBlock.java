@@ -67,7 +67,7 @@ public class MachineBlock extends HorizontalDirectionalBlock implements EntityBl
 
     @Override
     public int getLightEmission(BlockState s, BlockGetter l, BlockPos p) {
-        return s.getValue(ACTIVE) && (kind == MachineKind.GENERATOR || kind == MachineKind.REACTOR) ? 10 : 0;
+        return s.getValue(ACTIVE) && (kind == MachineKind.GENERATOR || kind.isReactor()) ? 10 : 0;
     }
 
     public static void setActive(Level level, BlockPos pos, BlockState state, boolean on) {
@@ -84,6 +84,7 @@ public class MachineBlock extends HorizontalDirectionalBlock implements EntityBl
             case CENTRIFUGE -> new CentrifugeBlockEntity(pos, s);
             case REACTOR -> new ReactorBlockEntity(pos, s);
             case CABLE -> new CableBlockEntity(pos, s);
+            case LARGE_REACTOR -> new LargeReactorBlockEntity(pos, s);
         };
     }
 
@@ -100,6 +101,11 @@ public class MachineBlock extends HorizontalDirectionalBlock implements EntityBl
     public InteractionResult use(BlockState s, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity be) || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
+        if (be instanceof LargeReactorBlockEntity lr) {
+            lr.check(level);
+            sp.displayClientMessage(lr.status(), true);
+            if (player.isShiftKeyDown()) return InteractionResult.CONSUME;
+        }
         if (kind.hasMenu()) NetworkHooks.openScreen(sp, be, pos);
         else sp.displayClientMessage(be.status(), true);
         return InteractionResult.CONSUME;

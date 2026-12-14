@@ -2,10 +2,14 @@ package com.d4v1dx.cataclysm.machine;
 
 /** The powered blocks. */
 public enum MachineKind {
-    GENERATOR, SOLAR, BATTERY, CENTRIFUGE, REACTOR, CABLE;
+    GENERATOR, SOLAR, BATTERY, CENTRIFUGE, REACTOR, CABLE, LARGE_REACTOR;
+
+    public boolean isReactor() {
+        return this == REACTOR || this == LARGE_REACTOR;
+    }
 
     public boolean hasMenu() {
-        return this == GENERATOR || this == CENTRIFUGE || this == REACTOR;
+        return this == GENERATOR || this == CENTRIFUGE || isReactor();
     }
 
     /** item slots */
@@ -14,6 +18,7 @@ public enum MachineKind {
             case GENERATOR -> 1;
             case CENTRIFUGE -> 5;
             case REACTOR -> 4;
+            case LARGE_REACTOR -> 9;
             default -> 0;
         };
     }

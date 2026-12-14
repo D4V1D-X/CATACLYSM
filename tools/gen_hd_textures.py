@@ -37,6 +37,15 @@ for name, fn in sorted(hd_items.R.items()):
         fn().save(path)
         n += 1
 
+import hd_reactor  # new blocks: always written
+for name, fn in sorted(hd_reactor.R.items()):
+    t = fn()
+    t.image().save(f'{ROOT}/block/{name}.png')
+    n += 1
+for name, fn in sorted(hd_reactor.ITEMS.items()):
+    fn().save(f'{ROOT}/item/{name}.png')
+    n += 1
+
 l1, l2 = hd_items.hazmat_layers()
 l1.save(f'{ROOT}/models/armor/hazmat_layer_1.png')
 l2.save(f'{ROOT}/models/armor/hazmat_layer_2.png')

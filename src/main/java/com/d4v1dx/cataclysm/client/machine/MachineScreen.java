@@ -22,8 +22,8 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     @Override
     protected void init() {
         super.init();
-        if (menu.kind == MachineKind.REACTOR) {
-            int x = leftPos + 98, y = topPos + 22;
+        if (menu.kind.isReactor()) {
+            int x = leftPos + (menu.kind == MachineKind.LARGE_REACTOR ? 100 : 98), y = topPos + 22;
             addRenderableWidget(Button.builder(Component.literal("▲"), b -> click(0)).bounds(x, y, 18, 14)
                     .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.cataclysmx.rods_out"))).build());
             addRenderableWidget(Button.builder(Component.literal("▼"), b -> click(1)).bounds(x, y + 16, 18, 14)
@@ -116,6 +116,25 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 g.fill(x + 122, y + 22, x + 130, y + 30, warn ? 0xFFFF2020 : 0xFF401010);
                 g.fill(x + 122, y + 38, x + 130, y + 46, menu.get(5) > 0 ? 0xFF2060FF : 0xFF101840);
             }
+            case LARGE_REACTOR -> {
+                float heat = menu.get(2) / 1000f;
+                int word = menu.get(5);
+                boolean formed = word >= 10000;
+                gauge(g, x + 152, y + 17, 12, 52, heat, 0x3060E0, 0xFF2010);
+                // the pool, seen from above: Cherenkov blue while it runs, the control rods dropping into it
+                bevel(g, x + 79, y + 17, 18, 52, 0xFF101214, STEEL_LO, SLOT_HI);
+                if (menu.get(3) > 0) {
+                    float pulse = 0.75f + 0.25f * (float) Math.sin(System.currentTimeMillis() / 400.0);
+                    int a = (int) (0x90 * pulse);
+                    g.fill(x + 80, y + 18, x + 96, y + 68, a << 24 | 0x3080FF);
+                    g.fill(x + 83, y + 18, x + 93, y + 68, (a / 2) << 24 | 0x90D0FF);
+                }
+                int ins = Math.round(50 * menu.get(4) / 10f);
+                for (int i = 0; i < 3; i++) g.fill(x + 82 + i * 5, y + 18, x + 84 + i * 5, y + 18 + ins, 0xFF9AA0A8);
+                boolean warn = heat >= 0.7f && (System.currentTimeMillis() / 300) % 2 == 0;
+                g.fill(x + 124, y + 22, x + 132, y + 30, warn ? 0xFFFF2020 : 0xFF401010);
+                g.fill(x + 124, y + 38, x + 132, y + 46, formed ? 0xFF20D040 : 0xFFFF2020); // structure
+            }
             default -> {
             }
         }
@@ -128,6 +147,16 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         switch (menu.kind) {
             case GENERATOR -> g.drawString(font, Component.translatable("gui.cataclysmx.making", menu.get(3)), 104, 48, 0xFFB0F0B0, false);
             case CENTRIFUGE -> g.drawString(font, Component.translatable("gui.cataclysmx.using", menu.get(3)), 26, 62, 0xFFB0D8F0, false);
+            case LARGE_REACTOR -> {
+                int word = menu.get(5);
+                if (word >= 10000) {
+                    String p = menu.get(3) + " FE/t";
+                    g.drawString(font, p, 170 - font.width(p), 6, 0xFFB0F0B0, false);
+                } else {
+                    g.drawString(font, Component.translatable("gui.cataclysmx.not_formed"), 100, 73, 0xFFFF5050, false);
+                }
+                if (word >= 10000) g.drawString(font, Component.translatable("gui.cataclysmx.heat", menu.get(2) / 10), 100, 73, menu.get(2) >= 700 ? 0xFFFF5050 : 0xFFF0D0A0, false);
+            }
             case REACTOR -> {
                 g.drawString(font, Component.translatable("gui.cataclysmx.making", menu.get(3)), 26, 63, 0xFFB0F0B0, false);
                 g.drawString(font, Component.translatable("gui.cataclysmx.heat", menu.get(2) / 10), 98, 73, menu.get(2) >= 700 ? 0xFFFF5050 : 0xFFF0D0A0, false);
@@ -148,5 +177,14 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             g.renderTooltip(font, Component.translatable("gui.cataclysmx.heat_tip", menu.get(2) / 10, menu.get(5)), mx, my);
         if (menu.kind == MachineKind.REACTOR && mx >= leftPos + 72 && mx < leftPos + 90 && my >= topPos + 17 && my < topPos + 69)
             g.renderTooltip(font, Component.translatable("gui.cataclysmx.rods", menu.get(4) * 10), mx, my);
+        if (menu.kind == MachineKind.LARGE_REACTOR && mx >= leftPos + 79 && mx < leftPos + 97 && my >= topPos + 17 && my < topPos + 69) {
+            int word = menu.get(5);
+            g.renderComponentTooltip(font, java.util.List.of(Component.translatable("gui.cataclysmx.rods", menu.get(4) * 10),
+                    Component.translatable("gui.cataclysmx.large_core", (word / 100) % 100, word % 100)), mx, my);
+        }
+        if (menu.kind == MachineKind.LARGE_REACTOR && mx >= leftPos + 124 && mx < leftPos + 132 && my >= topPos + 38 && my < topPos + 46)
+            g.renderTooltip(font, Component.translatable(menu.get(5) >= 10000 ? "gui.cataclysmx.formed" : "gui.cataclysmx.not_formed_tip"), mx, my);
+        if (menu.kind == MachineKind.LARGE_REACTOR && mx >= leftPos + 152 && mx < leftPos + 164 && my >= topPos + 17 && my < topPos + 69)
+            g.renderTooltip(font, Component.translatable("gui.cataclysmx.heat", menu.get(2) / 10), mx, my);
     }
 }

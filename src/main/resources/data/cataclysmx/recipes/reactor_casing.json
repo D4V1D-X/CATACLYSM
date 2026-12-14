@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PLP",
+    "LCL",
+    "PLP"
+  ],
+  "key": {
+    "P": {
+      "item": "cataclysmx:steel_plate"
+    },
+    "L": {
+      "item": "cataclysmx:lead_ingot"
+    },
+    "C": {
+      "item": "cataclysmx:reinforced_concrete"
+    }
+  },
+  "result": {
+    "item": "cataclysmx:reactor_casing",
+    "count": 8
+  }
+}

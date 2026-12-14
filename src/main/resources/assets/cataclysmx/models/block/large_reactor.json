@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "cataclysmx:block/reactor_casing",
+    "side": "cataclysmx:block/reactor_casing",
+    "front": "cataclysmx:block/large_reactor_front"
+  }
+}

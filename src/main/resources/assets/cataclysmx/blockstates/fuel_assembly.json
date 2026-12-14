@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,waterlogged=false": {
+      "model": "cataclysmx:block/fuel_assembly"
+    },
+    "active=false,waterlogged=true": {
+      "model": "cataclysmx:block/fuel_assembly"
+    },
+    "active=true,waterlogged=false": {
+      "model": "cataclysmx:block/fuel_assembly_on"
+    },
+    "active=true,waterlogged=true": {
+      "model": "cataclysmx:block/fuel_assembly_on"
+    }
+  }
+}
