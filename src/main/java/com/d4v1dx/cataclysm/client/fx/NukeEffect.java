@@ -30,7 +30,9 @@ import net.minecraft.world.phys.Vec3;
  * </ol>
  */
 public final class NukeEffect implements FxEffect {
-    private static final int LIFE = 1600;
+    /** how fast the cap climbs and spreads (ticks): a steady climb of a minute or more, like real footage */
+    private static final double RISE = 440.0, SPREAD = 420.0;
+    private static final int LIFE = 2400; // the cloud stands about two minutes before it has drifted apart
     final double x, y, z;
     final float R, S, fb, hCap;
     /** low-yield tactical warhead (orange cauliflower cloud, billowing dust skirt) */
@@ -52,8 +54,10 @@ public final class NukeEffect implements FxEffect {
         R = pkt.radius;
         tactical = pkt.tactical;
         S = Math.max(0.5f, R / 110f);
-        fb = 13.5f * S;
-        hCap = 128f * S;
+        // real proportions: the cap stabilises some 25-35 fireball radii up and spreads a dozen or more across, far bigger
+        // than the fireball and the zone it flattens (the fireball itself stays in step with the blast radius)
+        fb = 19f * S;
+        hCap = 420f * S;
         FastRand v = new FastRand(0x9E3779B97F4A7C15L * (pkt.seed + 1L) + 0x51ED27L);
         soundPick = Math.floorMod(pkt.seed * 0x2545F491 + 7, 3);
         vH = 0.84f + v.f() * 0.32f;
@@ -163,10 +167,10 @@ public final class NukeEffect implements FxEffect {
         // the fireball swells out of a point (radius ~ t^0.5 early, like a real blast front), sitting on the ground
         // while it grows, then lifts off; the cap's smoke rolls up out of it instead of being there from the start
         float fbR = fb * (float) Math.sqrt(1 - Math.exp(-t / 5.0));
-        float Hc = (fbR * 0.85f + hCap * (1 - (float) Math.exp(-t / 260.0))) * vH;
-        float Rc = (fb * (0.2f + 0.6f * sstep(2, 40, t) + 2.3f * (1 - (float) Math.exp(-t / 240.0))) + Math.max(0, t - 700) * 0.02f * S) * vW;
+        float Hc = (fbR * 0.85f + hCap * (1 - (float) Math.exp(-t / RISE))) * vH;
+        float Rc = (fb * (0.2f + 0.6f * sstep(2, 40, t) + 5.0f * (1 - (float) Math.exp(-t / SPREAD))) + Math.max(0, t - 1000) * 0.05f * S) * vW;
         if (tac) {
-            Hc *= 0.62f;
+            Hc *= 0.75f;
             Rc *= 0.9f;
         }
         float A = Rc * vA * sstep(6, 140, t);
@@ -187,10 +191,10 @@ public final class NukeEffect implements FxEffect {
         u[9] = Math.max(0f, Hc - B * vStemTop);
         u[10] = skirtR;
         u[11] = Rc * 0.35f;
-        float surgeR = R * vSurge * (1 - (float) Math.exp(-t / 40.0));
+        float surgeR = Math.max(R, fb * 7f) * vSurge * (1 - (float) Math.exp(-t / 40.0));
         u[12] = surgeR;
         u[13] = (tac ? 0.12f : 0.07f) * vSurgeH * R * sstep(0, 60, t);
-        u[14] = sstep(0, 25, t) * (1 - sstep(900, 1500, t));
+        u[14] = sstep(0, 25, t) * (1 - sstep(1400, 2200, t));
         u[15] = sstep(LIFE - 500, LIFE, t);
         u[16] = (float) Math.exp(-t / vHeatT);
         u[17] = (float) Math.exp(-t / 25.0) * sstep(0, 1.0f, t);
@@ -273,15 +277,15 @@ public final class NukeEffect implements FxEffect {
     }
 
     private double capY(float t) {
-        return y + fb * 0.8 + hCap * (1 - Math.exp(-t / 260.0));
+        return y + fb * 0.8 + hCap * (1 - Math.exp(-t / RISE));
     }
 
     private float riseSpeed(float t) {
-        return (float) (hCap / 260.0 * Math.exp(-t / 260.0));
+        return (float) (hCap / RISE * Math.exp(-t / RISE));
     }
 
     private float capR(float t) {
-        return fb * (0.8f + 2.3f * (float) (1 - Math.exp(-t / 240.0))) + Math.max(0, t - 700) * 0.02f * S; // keeps spreading
+        return fb * (0.8f + 5.0f * (float) (1 - Math.exp(-t / SPREAD))) + Math.max(0, t - 1000) * 0.05f * S; // keeps spreading
     }
 
     @Override
