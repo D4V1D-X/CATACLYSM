@@ -46,7 +46,7 @@ public final class FrameTrace {
 
     public static void end() {
         if (row == null) return;
-        mark("end");
+        mark("gui");
         CataclysmMod.LOGGER.info(row.toString());
         lines++;
         row = null;
