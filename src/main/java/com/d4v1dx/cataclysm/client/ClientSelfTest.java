@@ -109,6 +109,9 @@ public final class ClientSelfTest {
         }
         if (nukeShots) return;
         nukeShots = true;
+        FxSettings.probeNoDistortion = false; // A/B: the distortion pass comes back on from here
+        FxSettings.refresh();
+        CataclysmMod.LOGGER.info("[cataclysmx selftest] A/B: distortion back on");
         nukeTick = ticks;
         gz = new double[]{x, y, z, radius};
         // view-bob check: the same view with the walking bob off and on; the smoke must move exactly like the terrain
@@ -406,8 +409,15 @@ public final class ClientSelfTest {
         capture(mc, name);
     }
 
+    private static boolean abStarted;
+
     public static void onFrame() {
         if (!SelfTest.ENABLED) return;
+        if (!abStarted) { // A/B: no distortion pass until the first strategic nuke
+            abStarted = true;
+            FxSettings.probeNoDistortion = true;
+            FxSettings.refresh();
+        }
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         if (probeStep > 0) {
@@ -415,7 +425,7 @@ public final class ClientSelfTest {
             switch (probeStep) {
                 case 1 -> { // this frame was drawn without the distortion pass
                     grab(mc, base + "_nodist.png");
-                    FxSettings.probeNoDistortion = false;
+                    FxSettings.probeNoDistortion = !nukeShots;
                     com.d4v1dx.cataclysm.client.fx.NukeGlare.probeOff = true;
                 }
                 case 2 -> {
@@ -431,7 +441,7 @@ public final class ClientSelfTest {
                 }
                 case 4 -> {
                     grab(mc, base + "_none.png");
-                    FxSettings.probeNoDistortion = false;
+                    FxSettings.probeNoDistortion = !nukeShots;
                     com.d4v1dx.cataclysm.client.fx.NukeGlare.probeOff = false;
                 }
             }
