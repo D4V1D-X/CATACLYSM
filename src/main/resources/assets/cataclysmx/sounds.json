@@ -246,79 +246,6 @@
       }
     ]
   },
-  "gun.pistol_fire": {
-    "subtitle": "subtitles.cataclysmx.gunshot",
-    "sounds": [
-      {
-        "name": "cataclysmx:user/pistol_fire",
-        "attenuation_distance": 32,
-        "volume": 1.0
-      }
-    ]
-  },
-  "gun.dry_fire": {
-    "subtitle": "subtitles.cataclysmx.dry_fire",
-    "sounds": [
-      {
-        "name": "cataclysmx:gun/dry1",
-        "attenuation_distance": 8
-      }
-    ]
-  },
-  "gun.mag_out": {
-    "subtitle": "subtitles.cataclysmx.reload",
-    "sounds": [
-      {
-        "name": "cataclysmx:gun/out1",
-        "attenuation_distance": 8
-      }
-    ]
-  },
-  "gun.mag_in": {
-    "subtitle": "subtitles.cataclysmx.reload",
-    "sounds": [
-      {
-        "name": "cataclysmx:gun/in1",
-        "attenuation_distance": 8
-      }
-    ]
-  },
-  "gun.slide": {
-    "subtitle": "subtitles.cataclysmx.reload",
-    "sounds": [
-      {
-        "name": "cataclysmx:gun/slide1",
-        "attenuation_distance": 8
-      }
-    ]
-  },
-  "gun.bullet_impact": {
-    "subtitle": "subtitles.cataclysmx.bullet_impact",
-    "sounds": [
-      {
-        "name": "cataclysmx:gun/impact1",
-        "attenuation_distance": 16
-      },
-      {
-        "name": "cataclysmx:gun/impact2",
-        "attenuation_distance": 16
-      },
-      {
-        "name": "cataclysmx:gun/impact3",
-        "attenuation_distance": 16
-      }
-    ]
-  },
-  "gun.reload": {
-    "subtitle": "subtitles.cataclysmx.reload",
-    "sounds": [
-      {
-        "name": "cataclysmx:user/reload",
-        "attenuation_distance": 10,
-        "volume": 1.0
-      }
-    ]
-  },
   "bodycam.beep": {
     "subtitle": "subtitles.cataclysmx.bodycam",
     "sounds": [
@@ -551,51 +478,6 @@
         "name": "cataclysmx:user/steps/sand8",
         "attenuation_distance": 16,
         "volume": 1.0
-      }
-    ]
-  },
-  "gun.select": {
-    "subtitle": "subtitles.cataclysmx.fire_mode",
-    "sounds": [
-      {
-        "name": "cataclysmx:gun/select1",
-        "attenuation_distance": 10
-      }
-    ]
-  },
-  "gun.draw": {
-    "subtitle": "subtitles.cataclysmx.draw",
-    "sounds": [
-      {
-        "name": "cataclysmx:gun/draw1",
-        "attenuation_distance": 10
-      }
-    ]
-  },
-  "gun.aim": {
-    "subtitle": "subtitles.cataclysmx.aim",
-    "sounds": [
-      {
-        "name": "cataclysmx:gun/aim1",
-        "attenuation_distance": 10
-      }
-    ]
-  },
-  "gun.inspect": {
-    "subtitle": "subtitles.cataclysmx.inspect",
-    "sounds": [
-      {
-        "name": "cataclysmx:gun/inspect1",
-        "attenuation_distance": 10
-      }
-    ]
-  },
-  "gun.melee": {
-    "subtitle": "subtitles.cataclysmx.melee",
-    "sounds": [
-      {
-        "name": "cataclysmx:gun/melee1",
-        "attenuation_distance": 10
       }
     ]
   },

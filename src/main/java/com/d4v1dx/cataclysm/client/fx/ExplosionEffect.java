@@ -225,8 +225,10 @@ public final class ExplosionEffect {
                     p.drag[k] = 0.012f;
                 }
             }
-            int b = p.spawn(Particles.SHELL, x, groundY + power * 0.25, z, 0, 0, 0, 10, power * 0.8f, power * 4.5f, FxAtlas.BURST, 1f);
-            if (b >= 0) p.color(b, Math.min(1f, dustR + 0.15f), Math.min(1f, dustG + 0.13f), Math.min(1f, dustB + 0.1f), 0.8f);
+            if (!vol) { // the flat burst ring sprite; the volumetric fireball throws up its own dust
+                int b = p.spawn(Particles.SHELL, x, groundY + power * 0.25, z, 0, 0, 0, 10, power * 0.8f, power * 4.5f, FxAtlas.BURST, 1f);
+                if (b >= 0) p.color(b, Math.min(1f, dustR + 0.15f), Math.min(1f, dustG + 0.13f), Math.min(1f, dustB + 0.1f), 0.8f);
+            }
         }
 
         // --- billowing smoke

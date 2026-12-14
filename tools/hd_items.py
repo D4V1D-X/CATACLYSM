@@ -430,18 +430,6 @@ def _():
     return s.done(386)
 
 
-@reg('pistol_ammo')
-def _():
-    s = Spr()
-    t = s.t
-    for i, x in enumerate((9, 16, 23)):
-        s.fill(t.box(x - 2.5, 12, x + 2.5, 27), (200, 160, 70), metal=0.9)
-        s.fill(t.poly(P((x - 2.5, 12), (x + 2.5, 12), (x + 1.5, 7), (x, 5), (x - 1.5, 7))), (176, 110, 70), metal=0.9)
-        s.fill(t.box(x - 2.8, 25, x + 2.8, 27), (170, 130, 56))
-        s.fill(t.line(x - 1.2, 13, x - 1.2, 24, 0.7), (250, 220, 140))
-    return s.done(387)
-
-
 @reg('link')
 def _():
     s = Spr()

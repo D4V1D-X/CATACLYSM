@@ -33,7 +33,6 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
-            GunClient.preTick();
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -41,7 +40,6 @@ public final class ClientEvents {
             mc.setScreen(new CataclysmConfigScreen(mc.screen));
         }
         if (mc.level == null) return;
-        GunClient.tick();
         BodyCam.tick();
         ClientSelfTest.tick();
         if (mc.isPaused()) return;
@@ -53,7 +51,6 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onRenderTick(TickEvent.RenderTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
-            GunClient.frame();
             ClientSelfTest.beforeFrame();
         }
         if (event.phase == TickEvent.Phase.END) ClientSelfTest.onFrame();
@@ -78,11 +75,6 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
-    public static void onRenderHand(net.minecraftforge.client.event.RenderHandEvent event) {
-        com.d4v1dx.cataclysm.client.fps.FpsRenderer.onRenderHand(event);
-    }
-
-    @SubscribeEvent
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         ScreenEffects.onCameraAngles(event);
         BodyCam.onCameraAngles(event);
@@ -92,7 +84,6 @@ public final class ClientEvents {
     public static void onFov(ViewportEvent.ComputeFov event) {
         ScreenEffects.onFov(event);
         BodyCam.onFov(event);
-        GunClient.onFov(event);
         if (event.usedConfiguredFov()) worldFov = event.getFOV();
         else handFov = event.getFOV();
     }
@@ -113,21 +104,6 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
-    public static void onInteraction(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
-        GunClient.onInteraction(event);
-    }
-
-    @SubscribeEvent
-    public static void onMovementInput(net.minecraftforge.client.event.MovementInputUpdateEvent event) {
-        GunClient.onMovementInput(event);
-    }
-
-    @SubscribeEvent
-    public static void onOverlay(net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre event) {
-        GunClient.onOverlay(event);
-    }
-
-    @SubscribeEvent
     public static void onGuiPre(RenderGuiEvent.Pre event) {
         com.d4v1dx.cataclysm.client.render.DistortionRenderer.draw();
         com.d4v1dx.cataclysm.client.render.BodyCamPost.render();
@@ -143,7 +119,6 @@ public final class ClientEvents {
         ScreenEffects.onGui(event);
         BodyCam.render(event);
         StrikeHud.render(event);
-        GunClient.renderHud(event);
     }
 
     @SubscribeEvent

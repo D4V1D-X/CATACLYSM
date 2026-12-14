@@ -32,11 +32,7 @@ public final class ClientBootstrap {
 
     private static void onKeys(RegisterKeyMappingsEvent event) {
         event.register(OPEN_SETTINGS);
-        event.register(GunClient.RELOAD);
         event.register(BodyCam.TOGGLE);
-        event.register(GunClient.FIRE_MODE);
-        event.register(GunClient.INSPECT);
-        event.register(GunClient.MELEE);
     }
 
     private static void onSetup(FMLClientSetupEvent event) {

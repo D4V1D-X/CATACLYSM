@@ -58,20 +58,20 @@ public final class NukeGlare {
 
     /** Glare strength over time (ticks): blinding pulse, dip, second pulse, then a long cooling tail. */
     static float glare(float t) {
-        if (t < 2f) return 4.0f;
-        if (t < 5f) return 3.2f;
-        if (t < 7f) return 2.2f;
-        if (t < 14f) return 3.0f;
-        float u = t - 14f;
-        return (float) (2.2 * Math.exp(-u / 40.0) + 0.6 * Math.exp(-u / 160.0));
+        float attack = sm(0f, 2.5f, t);
+        float dip = (float) Math.exp(-Math.pow((t - 6.0) / 1.8, 2)); // the dip between the two pulses of the double flash
+        float tail = (float) (2.6 * Math.exp(-t / 12.0) + 1.6 * Math.exp(-t / 45.0) + 0.5 * Math.exp(-t / 160.0));
+        return attack * tail * (1f - 0.3f * dip) * (1f - sm(LIFE * 0.7f, LIFE, t));
     }
 
-    /** White-out over time (ticks): a blinding instant, then only the glow round the star. */
+    /** White-out over time (ticks): swells in over a tick or two, then fades. */
     static float wash(float t) {
-        if (t < 3f) return 0.85f;
-        if (t < 6f) return 0.45f;
-        if (t < 12f) return 0.55f;
-        return (float) (0.55 * Math.exp(-(t - 12f) / 12.0));
+        return sm(0f, 1.5f, t) * (float) (0.85 * Math.exp(-t / 6.0) + 0.2 * Math.exp(-t / 25.0)) * (1f - sm(LIFE * 0.5f, LIFE, t));
+    }
+
+    private static float sm(float a, float b, float v) {
+        float x = Math.max(0f, Math.min(1f, (v - a) / (b - a)));
+        return x * x * (3 - 2 * x);
     }
 
     public static void tick() {

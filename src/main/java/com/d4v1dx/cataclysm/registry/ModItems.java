@@ -1,7 +1,6 @@
 package com.d4v1dx.cataclysm.registry;
 
 import com.d4v1dx.cataclysm.CataclysmMod;
-import com.d4v1dx.cataclysm.item.PistolItem;
 import com.d4v1dx.cataclysm.item.StrikeDesignatorItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -21,8 +20,6 @@ public final class ModItems {
     public static final RegistryObject<Item> STRIKE_DESIGNATOR = ITEMS.register("strike_designator",
             () -> new StrikeDesignatorItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
-    public static final RegistryObject<Item> PISTOL = ITEMS.register("pistol",
-            () -> new PistolItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MISSILE = ITEMS.register("missile",
             () -> new com.d4v1dx.cataclysm.item.MissileItem(com.d4v1dx.cataclysm.item.MissileItem.HE, new Item.Properties().stacksTo(4)));
     public static final RegistryObject<Item> NUCLEAR_MISSILE = ITEMS.register("nuclear_missile",
@@ -76,17 +73,12 @@ public final class ModItems {
             () -> new net.minecraft.world.item.BlockItem(ModBlocks.STRIKE_CONTROL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> LINK = ITEMS.register("link",
             () -> new com.d4v1dx.cataclysm.item.LinkItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> PISTOL_AMMO = ITEMS.register("pistol_ammo", () -> new Item(new Item.Properties()));
 
-    /** The mod's own creative inventory tab (like TaCZ): weapons, ammunition and explosives in one place. */
+    /** The mod's own creative inventory tab (like TaCZ): strike control, missiles and explosives in one place. */
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("cataclysmx", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.cataclysmx"))
-            .icon(() -> new ItemStack(PISTOL.get()))
+            .icon(() -> new ItemStack(NUCLEAR_MISSILE.get()))
             .displayItems((params, out) -> {
-                ItemStack gun = new ItemStack(PISTOL.get());
-                PistolItem.setAmmo(gun, PistolItem.MAG + 1);
-                out.accept(gun);
-                out.accept(PISTOL_AMMO.get());
                 out.accept(STRIKE_DESIGNATOR.get());
                 out.accept(STRIKE_CONTROL.get());
                 out.accept(LINK.get());

@@ -56,6 +56,8 @@ public final class SelfTest {
     private static MinecraftServer server;
     private static ServerLevel level;
     private static BlockPos origin;
+    /** set when the server checks are done: the client self-test moves on to its final phase */
+    public static volatile boolean serverVerified;
     private static long startTick = -1;
     private static boolean built;
     private static boolean dedicated;
@@ -558,12 +560,9 @@ public final class SelfTest {
         } else {
             CataclysmMod.LOGGER.error("CATACLYSM SELFTEST FAIL");
         }
-        // hand the pistol to the (client self-test) player for the weapon phase
+        // the client's final phase (bodycam, third person, creative tab) starts now
+        serverVerified = true;
         for (ServerPlayer pl : l.players()) {
-            pl.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.d4v1dx.cataclysm.registry.ModItems.PISTOL.get()));
-            pl.getInventory().add(new net.minecraft.world.item.ItemStack(com.d4v1dx.cataclysm.registry.ModItems.PISTOL_AMMO.get(), 48));
-            pl.getInventory().selected = 0;
-            pl.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
             pl.setGameMode(GameType.SURVIVAL);
             pl.getAbilities().invulnerable = true;
             pl.getAbilities().mayfly = true;

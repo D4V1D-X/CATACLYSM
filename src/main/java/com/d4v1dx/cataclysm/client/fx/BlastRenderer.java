@@ -131,7 +131,7 @@ public final class BlastRenderer {
                 float t = e.age + partial;
                 float power = e.power;
                 float R0 = power * 0.9f;
-                float rad = R0 * (0.25f + 0.75f * (1 - (float) Math.exp(-t / 2.2))) * (1 + t * 0.006f);
+                float rad = R0 * (float) Math.pow(1 - Math.exp(-t / 1.8), 0.45) * (1 + t * 0.006f); // swells out of a point over the first few frames
                 float heat = (float) (Math.exp(-t / 6.0) * 1.4 + Math.exp(-t / 20.0) * 0.4);
                 float rise = t * 0.04f * R0 * (power >= 7.5f ? 1.6f : 1f);
                 sh.safeGetUniform("Blast").set(rad, heat, sstep(2, 18, t), rise);

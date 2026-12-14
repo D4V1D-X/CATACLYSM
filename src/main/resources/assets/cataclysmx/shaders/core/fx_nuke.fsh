@@ -29,6 +29,7 @@ uniform vec4 Fire;        // heat, white-hot core, pileus alpha, tactical
 uniform vec4 Ring;        // collar height, inner, outer, alpha
 uniform vec4 Var;         // noise offset (this detonation's own billows), lean
 uniform vec4 Var2;        // lean direction x/z, fire threshold shift, warmth
+uniform vec4 Wilson;      // condensation dome: radius, alpha, shell thickness; w = how far the cap's smoke has formed
 uniform vec4 Ring2;       // stem ring: height, radius, alpha, tube radius
 
 in vec3 relPos;
@@ -59,6 +60,9 @@ float bound(vec3 p) {
     if (Surge.z > 0.01) d = min(d, max(rr - Surge.x * 1.1, p.y - Surge.y * 2.0));
     if (Ring.w > 0.01) d = min(d, max(abs(p.y - Ring.x) - 0.2 * Rc, max(Ring.y - rr, rr - Ring.z) - 0.15 * Rc));
     if (Ring2.z > 0.01) d = min(d, length(vec2(rr - Ring2.y, (p.y - Ring2.x) * 2.0)) - Ring2.w - 0.1 * Rc);
+    if (Wilson.y > 0.01) d = min(d, abs(length(p) - Wilson.x) - Wilson.z - 2.0);
+    // the fireball itself
+    d = min(d, length(vec3(p.x, p.y - Hc, p.z)) - Cap2.w * 1.3);
     return d;
 }
 
@@ -95,6 +99,7 @@ float field(vec3 p, bool cheap, out float heat, out float white, out float dusty
             float fg = n2(vec3(ang * 18.0 + rb * 4.0 + 0.11, ph * 26.0 + 0.43, rho / (0.16 * Rc))).g;
             dc = remap01(dc, (1.0 - fg) * 0.35, 1.0);
         }
+        dc *= Wilson.w; // the cap's smoke rolls up out of the fireball over the first second or so
         if (dc > 0.0) {
             dc *= 3.2;
             d += dc;
@@ -154,7 +159,8 @@ float field(vec3 p, bool cheap, out float heat, out float white, out float dusty
         if (dd < 0.12 * Rc) {
             float nn = n1(vec3(p.x, p.y * 2.0, p.z) / (0.28 * Rc));
             float nb = n1(vec3(p.x + 40.0, p.y, p.z) / (0.9 * Rc));
-            float dc = remap01(nn * 0.6 + nb * 0.4, 1.0 - clamp(-dd / (0.09 * Rc) + 0.35, 0.0, 1.0), 1.0) * Ring.w * 2.0;
+            float lump = smoothstep(0.3, 0.62, n1(vec3(p.x - 13.0, p.y * 0.5, p.z + 5.0) / (0.45 * Rc))); // uneven, broken in places
+            float dc = remap01(nn * 0.6 + nb * 0.4, 1.0 - clamp(-dd / (0.09 * Rc) + 0.35, 0.0, 1.0) * lump, 1.0) * Ring.w * 2.0;
             d += dc; white += dc;
         }
     }
@@ -168,13 +174,25 @@ float field(vec3 p, bool cheap, out float heat, out float white, out float dusty
             d += dc; white += dc;
         }
     }
-    // ---- pileus over the top while it climbs fast
-    if (Fire.z > 0.01) {
-        vec2 e2 = vec2(r / (Rc * 1.25), (q.y - 0.2 * Rc) / (Rc * 0.95));
-        float dd = abs(length(e2) - 1.0) * Rc - 0.03 * Rc;
-        if (dd < 0.05 * Rc && q.y > 0.1 * Rc) {
-            float nn = n1(vec3(p.x, p.y * 0.5, p.z) / (0.35 * Rc));
-            float dc = remap01(nn, 1.0 - clamp(-dd / (0.04 * Rc) + 0.2, 0.0, 1.0), 1.0) * Fire.z * 0.35;
+    // ---- pileus: a lumpy cap cloud riding over the top while it climbs fast (top only, so no hoop round the sides)
+    if (Fire.z > 0.01 && q.y > 0.2 * Rc) {
+        vec2 e2 = vec2(r / (Rc * 1.2), (q.y - 0.15 * Rc) / (Rc * 1.0));
+        float dd = abs(length(e2) - 1.0) * Rc - 0.07 * Rc;
+        if (dd < 0.08 * Rc) {
+            float top = smoothstep(0.35 * Rc, 0.85 * Rc, q.y);
+            float nn = n1(p / (0.3 * Rc)) * 0.6 + n1((p + vec3(7.0, 3.0, 11.0)) / (0.12 * Rc)) * 0.4;
+            float dc = remap01(nn, 1.0 - clamp(-dd / (0.07 * Rc) + 0.25, 0.0, 1.0) * top, 1.0) * Fire.z * 0.3;
+            d += dc; white += dc;
+        }
+    }
+    // ---- Wilson condensation dome: a bell of white mist round the burst in the first second, broken into patches
+    if (Wilson.y > 0.01 && p.y > 0.0) {
+        float dw = abs(length(p) - Wilson.x) - Wilson.z;
+        if (dw < Wilson.z * 0.5) {
+            float patch = smoothstep(0.32, 0.6, n1(p / (0.7 * Wilson.x)));
+            float nn = n1(p / (0.25 * Wilson.x)) * 0.55 + n1((p + vec3(5.0, 9.0, 2.0)) / (0.09 * Wilson.x)) * 0.45;
+            float bell = smoothstep(-0.1, 0.35, p.y / Wilson.x); // thinner low down
+            float dc = remap01(nn, 1.0 - clamp(-dw / Wilson.z + 0.2, 0.0, 1.0) * patch * bell, 1.0) * Wilson.y * 0.5;
             d += dc; white += dc;
         }
     }

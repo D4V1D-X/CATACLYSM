@@ -43,6 +43,7 @@ public final class NukeEffect implements FxEffect {
     private int age;
     private boolean heard, rumbled, flashed1, flashed2, shockDust;
     private final int soundPick;
+    private float vWilson;
 
     public NukeEffect(NukeFxPacket pkt) {
         x = pkt.x;
@@ -83,6 +84,7 @@ public final class NukeEffect implements FxEffect {
         vStemRing = !tactical && v.f() < 0.4f ? 0.08f + v.f() * 0.12f : 0f;
         vStemRingY = 0.3f + v.f() * 0.4f;
         vPile = !tactical && v.f() < 0.55f ? 0.3f + v.f() * 0.4f : 0f;
+        vWilson = v.f() < (tactical ? 0.5f : 0.75f) ? 0.55f + v.f() * 0.45f : 0f; // humid air: a condensation dome
         vStemTop = 0.2f + v.f() * 0.25f;
     }
 
@@ -127,7 +129,7 @@ public final class NukeEffect implements FxEffect {
      * The cloud's shape at time t (ticks, fractional) for the cloud shader: cap height and radius, ring and tube
      * radii, stem, skirt, surge, heat, collar and pileus, then the box half-width, height and the time in seconds.
      */
-    private final float[] probe = new float[40];
+    private final float[] probe = new float[44];
 
     /** Height of the fireball (the cap's core) above the burst point at time t: the flash rides up with it. */
     float fireballHeight(float t) {
@@ -137,8 +139,11 @@ public final class NukeEffect implements FxEffect {
 
     void volume(float t, float[] u) {
         boolean tac = tactical;
-        float Hc = (fb * 0.8f + hCap * (1 - (float) Math.exp(-t / 260.0))) * vH;
-        float Rc = (fb * (0.8f + 2.3f * (1 - (float) Math.exp(-t / 240.0))) + Math.max(0, t - 700) * 0.02f * S) * vW;
+        // the fireball swells out of a point (radius ~ t^0.5 early, like a real blast front), sitting on the ground
+        // while it grows, then lifts off; the cap's smoke rolls up out of it instead of being there from the start
+        float fbR = fb * (float) Math.sqrt(1 - Math.exp(-t / 5.0));
+        float Hc = (fbR * 0.85f + hCap * (1 - (float) Math.exp(-t / 260.0))) * vH;
+        float Rc = (fb * (0.2f + 0.6f * sstep(2, 40, t) + 2.3f * (1 - (float) Math.exp(-t / 240.0))) + Math.max(0, t - 700) * 0.02f * S) * vW;
         if (tac) {
             Hc *= 0.62f;
             Rc *= 0.9f;
@@ -152,10 +157,10 @@ public final class NukeEffect implements FxEffect {
         u[4] = vFlat;
         u[5] = vDome;
         u[6] = t * vRoll;
-        u[7] = fb * (0.55f + 0.45f * (1 - (float) Math.exp(-t / 5.0)));
+        u[7] = fbR;
         float stemR = Rc * vStem * sstep(15, 160, t), skirtR = Rc * (tac ? 1.1f : 0.85f) * vSkirt * sstep(10, 220, t);
         u[8] = stemR;
-        u[9] = Hc - B * vStemTop;
+        u[9] = (Hc - B * vStemTop) * (float) Math.pow(sstep(6, 260, t), 0.7); // dust climbs from the ground up
         u[10] = skirtR;
         u[11] = Rc * 0.35f;
         float surgeR = R * vSurge * (1 - (float) Math.exp(-t / 40.0));
@@ -164,7 +169,7 @@ public final class NukeEffect implements FxEffect {
         u[14] = sstep(0, 25, t) * (1 - sstep(900, 1500, t));
         u[15] = sstep(LIFE - 500, LIFE, t);
         u[16] = (float) Math.exp(-t / vHeatT);
-        u[17] = (float) Math.exp(-t / 25.0);
+        u[17] = (float) Math.exp(-t / 25.0) * sstep(0, 1.0f, t);
         u[18] = vPile * sstep(10, 40, t) * (1 - sstep(80, 200, t));
         u[19] = tac ? 1f : 0f;
         u[20] = Hc - B * vCollarY;
@@ -188,6 +193,17 @@ public final class NukeEffect implements FxEffect {
         u[36] = Rc * 0.7f;
         u[37] = vStemRing * sstep(60, 140, t) * (1 - sstep(280, 520, t));
         u[38] = Rc * 0.2f;
+        // Wilson condensation dome: forms round the fireball in the first second in humid air, then evaporates;
+        // and how far the cap's own smoke has formed
+        float wR = fb * (1.3f + 1.5f * sstep(1, 30, t));
+        u[39] = wR;
+        u[40] = vWilson * sstep(2, 8, t) * (1 - sstep(16, 48, t));
+        u[41] = wR * 0.32f;
+        u[42] = sstep(3, 30, t);
+        if (u[40] > 0.01f) {
+            u[24] = Math.max(u[24], wR * 1.4f + 10f);
+            u[25] = Math.max(u[25], wR * 1.4f + 10f);
+        }
     }
 
     /** Puts the player's cloud setting back (also when effects are cleared on leaving a world). */
@@ -355,7 +371,7 @@ public final class NukeEffect implements FxEffect {
                     sky(p, k);
                 }
             }
-            if (age < 18) {
+            if (age < 18 && !vol) {
                 int g = p.spawn(Particles.GLOW, x, fy, z, 0, 0, 0, 6, fb * 2.6f, fb * 3.2f, FxAtlas.GLOW_HOT, 1f);
                 if (g >= 0) p.color(g, 1f, 0.98f, 0.92f, 1f);
             }

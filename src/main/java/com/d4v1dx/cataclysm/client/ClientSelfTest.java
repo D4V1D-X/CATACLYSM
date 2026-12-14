@@ -224,10 +224,9 @@ public final class ClientSelfTest {
         }
         Minecraft mc0 = Minecraft.getInstance();
         boolean explosionsDone = explosions >= EXPECTED && ticks > lastExplosionTick + OFFSETS[OFFSETS.length - 1] + 30;
-        if (explosionsDone && gunStart < 0 && mc0.player != null
-                && mc0.player.getMainHandItem().getItem() instanceof com.d4v1dx.cataclysm.item.PistolItem) {
+        if (explosionsDone && gunStart < 0 && mc0.player != null && SelfTest.serverVerified) {
             gunStart = ticks;
-            CataclysmMod.LOGGER.info("[cataclysmx selftest] weapon phase started");
+            CataclysmMod.LOGGER.info("[cataclysmx selftest] final phase started");
         }
         BodyCam.forceOff = gunStart < 0 || noBodycam || (nukeShots && ticks - nukeTick >= 440 && ticks - nukeTick <= 502);
         if (gunStart >= 0) gunPhase(mc0, ticks - gunStart);
@@ -273,47 +272,14 @@ public final class ClientSelfTest {
     }
 
     private static void gunPhase(Minecraft mc, long g) {
-        if (g == 40) shot(ticks, "fps_idle.png");
+        if (g == 40) shot(ticks, "bodycam_idle.png");
         if (g == 43) com.d4v1dx.cataclysm.client.render.BodyCamPost.disabled = true;
-        if (g == 45) shot(ticks, "fps_idle_nolens.png");
+        if (g == 45) shot(ticks, "bodycam_nolens.png");
         if (g == 47) noBodycam = true;
-        if (g == 49) shot(ticks, "fps_idle_nobodycam.png");
+        if (g == 49) shot(ticks, "bodycam_off.png");
         if (g == 50) {
             noBodycam = false;
             com.d4v1dx.cataclysm.client.render.BodyCamPost.disabled = false;
-            GunClient.pullTrigger();
-            shot(ticks, "fps_fire.png");
-        }
-        if (g == 60 || g == 68) GunClient.pullTrigger();
-        if (g == 80) GunClient.forceAim = true;
-        if (g == 96) shot(ticks, "fps_ads.png");
-        if (g == 100) {
-            GunClient.pullTrigger();
-            shot(ticks, "fps_ads_fire.png");
-        }
-        if (g == 112) GunClient.forceAim = false;
-        if (g == 118) GunClient.forceSprint = true;
-        if (g == 130) shot(ticks, "fps_sprint.png");
-        if (g == 134) GunClient.forceSprint = false;
-        if (g == 144) GunClient.inspect();
-        if (g == 154) shot(ticks, "fps_inspect_left.png");
-        if (g == 178) shot(ticks, "fps_inspect_right.png");
-        if (g == 191) shot(ticks, "fps_inspect_presscheck.png");
-        if (g == 214) {
-            GunClient.melee();
-            shot(ticks + 4, "fps_melee.png");
-        }
-        if (g == 230) {
-            GunClient.switchFireMode();
-            shot(ticks + 3, "fps_firemode.png");
-        }
-        // burst mode: empty the magazine to see the slide lock
-        if (g == 244 || g == 254 || g == 264 || g == 274) GunClient.pullTrigger();
-        if (g == 290) shot(ticks, "fps_slide_lock.png");
-        if (g == 296) {
-            GunClient.requestReload();
-            shot(ticks + 22, "fps_reload_magout.png");
-            shot(ticks + 50, "fps_reload_magin.png");
         }
         if (g == 345) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
         if (g == 352) shot(ticks, "third_person.png");
@@ -347,9 +313,7 @@ public final class ClientSelfTest {
         }
         if (g == 392) {
             mc.setScreen(null);
-            CataclysmMod.LOGGER.info("[cataclysmx selftest] weapon phase done, pistol ammo {}, mode {}",
-                    com.d4v1dx.cataclysm.item.PistolItem.ammo(mc.player.getMainHandItem()),
-                    com.d4v1dx.cataclysm.item.PistolItem.fireMode(mc.player.getMainHandItem()));
+            CataclysmMod.LOGGER.info("[cataclysmx selftest] final phase done");
             gunDone = true;
         }
     }
