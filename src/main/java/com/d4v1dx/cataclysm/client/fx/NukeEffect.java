@@ -198,7 +198,7 @@ public final class NukeEffect implements FxEffect {
         float wR = fb * (1.3f + 1.5f * sstep(1, 30, t));
         u[39] = wR;
         u[40] = vWilson * sstep(2, 8, t) * (1 - sstep(16, 48, t));
-        u[41] = wR * 0.32f;
+        u[41] = wR * 0.5f;
         u[42] = sstep(3, 30, t);
         if (u[40] > 0.01f) {
             u[24] = Math.max(u[24], wR * 1.4f + 10f);

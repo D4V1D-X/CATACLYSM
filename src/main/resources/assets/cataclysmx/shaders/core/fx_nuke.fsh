@@ -58,7 +58,7 @@ float bound(vec3 p) {
     if (Stem.x > 0.0) d = min(d, max(rr - Stem.x * 2.6, p.y - Stem.y) - 0.8 * Stem.x - 4.0);
     if (Stem.z > 0.0) d = min(d, (length(vec2(rr / Stem.z, p.y / Stem.w)) - 1.0) * Stem.w - 6.0);
     if (Surge.z > 0.01) d = min(d, max(rr - Surge.x * 1.1, p.y - Surge.y * 2.0));
-    if (Ring.w > 0.01) d = min(d, max(abs(p.y - Ring.x) - 0.2 * Rc, max(Ring.y - rr, rr - Ring.z) - 0.15 * Rc));
+    if (Ring.w > 0.01) d = min(d, max(abs(p.y - Ring.x) - 0.35 * Rc, max(Ring.y * 0.8 - rr, rr - Ring.z * 1.25) - 0.2 * Rc));
     if (Ring2.z > 0.01) d = min(d, length(vec2(rr - Ring2.y, (p.y - Ring2.x) * 2.0)) - Ring2.w - 0.1 * Rc);
     if (Wilson.y > 0.01) d = min(d, abs(length(p) - Wilson.x) - Wilson.z - 2.0);
     // the fireball itself
@@ -151,17 +151,20 @@ float field(vec3 p, bool cheap, out float heat, out float white, out float dusty
             d += dc; dusty += dc;
         }
     }
-    // ---- condensation collar round the cap
+    // ---- condensation collar round the cap: a puffy, uneven ring of cloud (wanders in radius and height, thick and
+    // broken in places, never a clean hoop)
     if (Ring.w > 0.01) {
         float rr = length(p.xz);
-        float mid = (Ring.y + Ring.z) * 0.5, hw = (Ring.z - Ring.y) * 0.5;
-        float dd = (length(vec2((rr - mid) / hw, (p.y - Ring.x) / (0.08 * Rc))) - 1.0) * 0.08 * Rc;
-        if (dd < 0.12 * Rc) {
-            float nn = n1(vec3(p.x, p.y * 2.0, p.z) / (0.28 * Rc));
-            float nb = n1(vec3(p.x + 40.0, p.y, p.z) / (0.9 * Rc));
-            float lump = smoothstep(0.3, 0.62, n1(vec3(p.x - 13.0, p.y * 0.5, p.z + 5.0) / (0.45 * Rc))); // uneven, broken in places
-            float dc = remap01(nn * 0.6 + nb * 0.4, 1.0 - clamp(-dd / (0.09 * Rc) + 0.35, 0.0, 1.0) * lump, 1.0) * Ring.w * 2.0;
-            d += dc; white += dc;
+        vec2 dir = p.xz / max(rr, 1e-3);
+        float wob = n1(vec3(dir * 1.7, 0.37)) - 0.5, wob2 = n1(vec3(dir * 3.1 + 5.0, 0.71)) - 0.5;
+        float mid = (Ring.y + Ring.z) * 0.5 * (1.0 + 0.3 * wob), hw = (Ring.z - Ring.y) * 0.5 * (1.0 + 0.6 * wob2);
+        float yc = Ring.x + 0.08 * Rc * wob2;
+        float dd = (length(vec2((rr - mid) / hw, (p.y - yc) / (0.15 * Rc))) - 1.0) * 0.15 * Rc;
+        if (dd < 0.15 * Rc) {
+            float nn = n1(p / (0.22 * Rc)) * 0.55 + n1((p + vec3(9.0, 4.0, 2.0)) / (0.08 * Rc)) * 0.45;
+            float lump = smoothstep(0.28, 0.6, n1(vec3(p.x - 13.0, p.y * 0.5, p.z + 5.0) / (0.5 * Rc)));
+            float dc = remap01(nn, 1.0 - clamp(-dd / (0.12 * Rc) + 0.3, 0.0, 1.0) * lump, 1.0) * Ring.w * 1.6;
+            d += dc; white += dc * 0.8; dusty += dc * 0.2;
         }
     }
     // ---- a ring round the stem (only some detonations)
@@ -192,7 +195,7 @@ float field(vec3 p, bool cheap, out float heat, out float white, out float dusty
             float patch = smoothstep(0.32, 0.6, n1(p / (0.7 * Wilson.x)));
             float nn = n1(p / (0.25 * Wilson.x)) * 0.55 + n1((p + vec3(5.0, 9.0, 2.0)) / (0.09 * Wilson.x)) * 0.45;
             float bell = smoothstep(-0.1, 0.35, p.y / Wilson.x); // thinner low down
-            float dc = remap01(nn, 1.0 - clamp(-dw / Wilson.z + 0.2, 0.0, 1.0) * patch * bell, 1.0) * Wilson.y * 0.5;
+            float dc = remap01(nn, 1.0 - clamp(-dw / Wilson.z + 0.1, 0.0, 1.0) * patch * bell, 1.0) * Wilson.y * 0.3;
             d += dc; white += dc;
         }
     }
