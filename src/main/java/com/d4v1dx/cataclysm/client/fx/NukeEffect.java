@@ -196,10 +196,13 @@ public final class NukeEffect implements FxEffect {
         u[17] = (float) Math.exp(-t / 25.0) * sstep(0, 1.0f, t);
         u[18] = vPile * sstep(10, 40, t) * (1 - sstep(80, 200, t));
         u[19] = tac ? 1f : 0f;
-        u[20] = Hc - B * vCollarY;
-        u[21] = Rc * 0.92f;
-        u[22] = Rc * vCollarR;
-        u[23] = vCollar * sstep(40, 120, t) * (1 - sstep(300, 600, t));
+        // condensation collar: carried up by the updraft toward the cap, spreading and thinning as it goes, then it
+        // evaporates gradually (never just switches off)
+        float cRise = sstep(110, 700, t);
+        u[20] = Hc - B * vCollarY * (1f - 0.75f * cRise);
+        u[21] = Rc * 0.92f * (1f + 0.25f * cRise);
+        u[22] = Rc * vCollarR * (1f + 0.45f * cRise);
+        u[23] = vCollar * sstep(40, 120, t) * (1 - sstep(260, 760, t)) * (1f - 0.35f * cRise);
         float lean = vLean * sstep(60, 600, t);
         u[24] = Math.max(Math.max(Rc * 1.7f, surgeR * 1.15f), skirtR * 1.3f) + 10f + lean * (Hc + Rc);
         u[25] = Hc + Rc * 1.3f + 10f;
@@ -213,10 +216,12 @@ public final class NukeEffect implements FxEffect {
         u[32] = vLeanZ;
         u[33] = vFire;
         u[34] = vWarm;
-        u[35] = Hc * vStemRingY;
-        u[36] = Rc * 0.7f;
-        u[37] = vStemRing * sstep(60, 140, t) * (1 - sstep(280, 520, t));
-        u[38] = Rc * 0.2f;
+        // ring round the stem: rises up the stem with the inflowing air, widens and puffs out, fading slowly
+        float rRise = sstep(130, 720, t);
+        u[35] = Hc * (vStemRingY + (0.9f - vStemRingY) * rRise);
+        u[36] = Rc * 0.7f * (1f + 0.5f * rRise);
+        u[37] = vStemRing * sstep(60, 140, t) * (1 - sstep(260, 780, t)) * (1f - 0.3f * rRise);
+        u[38] = Rc * 0.2f * (1f + 1.1f * rRise);
         // Wilson condensation dome: forms round the fireball in the first second in humid air, then evaporates;
         // and how far the cap's own smoke has formed
         float wR = fb * (1.3f + 1.5f * sstep(1, 30, t));
