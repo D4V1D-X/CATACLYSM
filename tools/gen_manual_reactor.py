@@ -21,7 +21,7 @@ PAGES = [
     # 3 getting started
     f"{H('GETTING STARTED')}\n\nAlmost everything is made of {H('Steel')}.\n\n{H('Steel Blend')}: 1 Iron Ingot + 2 Coal (or Charcoal), any shape.\n\nSmelt it into a {H('Steel Ingot')}.\n\n{H('Steel Sheet')}: 4 Steel Ingots in a square.",
     # 4
-    f"{H('CIRCUIT BOARD')}\n\nThe brain of every machine:\n\nCopper | Redstone | Copper\nGold Nugget | Quartz | Gold Nugget\nCopper | Redstone | Copper\n\n{GREY('Copper = Copper Ingot. Makes 2.')}",
+    f"{H('CIRCUIT BOARD')}\n\nThe brain of every machine.\n\nQuartz in the middle, a Gold Nugget each side, and Copper Ingot, Redstone, Copper Ingot along the top and bottom rows.\n\n{GREY('Makes 2.')}",
     # 5 ores
     f"{H('ORES')}\n\nFive new ores, in stone and deepslate:\n\n{GREEN('Uranium')} y -48 to 40\nLead      y -32 to 72\nTitanium  y -64 to 24\nBeryllium y -64 to 8 (rare)\n{B}6Sulfur{B}0   below y -8\n\n{GREY('Iron pickaxe or better.')}",
     # 6
@@ -35,13 +35,13 @@ PAGES = [
     # 10
     f"{H('STAY ALIVE')}\n\n{H('Geiger Counter')}: hold it to hear and read radiation.\n{H('Hazmat Suit')}: Lead Sheets and Yellow Wool. A full set blocks 97%.\n{H('Rad-X')}: halves radiation for 5 minutes.\n{H('RadAway')}: flushes out 250 RAD.",
     # 11 centrifuge
-    f"{H('GAS CENTRIFUGE')}\n\nSteel Sheet | Circuit | Steel Sheet\nTitanium Sheet | Piston | Titanium Sheet\nSteel Sheet | Redstone Block | Steel Sheet\n\nNeeds 60 FE/t. Put Uranium Ingots in the left slot.",
+    f"{H('GAS CENTRIFUGE')}\n\nPiston in the middle, Titanium Sheets either side, Circuit Board above, Redstone Block below, Steel Sheets in the corners.\n\nNeeds 60 FE/t. Put Uranium Ingots in the left slot.",
     # 12
     f"{H('ENRICHMENT')}\n\nEach Uranium Ingot gives 6 {H('U-238 Nuggets')} and 1 or 2 {GREEN('U-235 Nuggets')}.\n\n9 U-235 Nuggets = 1 {GREEN('U-235 Ingot')}.\n\n{GREY('U-235 is what makes a bomb go off. One core takes 4 ingots.')}",
     # 13 plutonium
     f"{H('PLUTONIUM')}\n\n1. {H('Empty Fuel Rod')}: Steel Sheet, Glass, Steel Sheet in a column.\n2. Add 3 Uranium Ingots: {H('Uranium Fuel Rod')}.\n3. Burn it in a reactor: {H('Depleted Fuel Rod')}.\n4. Centrifuge it: {PURP('Plutonium Nuggets')}. 9 = 1 ingot.",
     # 14 small reactor
-    f"{H('NUCLEAR REACTOR')}\n\nLead Block | Steel Sheet | Lead Block\nSteel Sheet | Circuit | Steel Sheet\nLead Block | Steel Sheet | Lead Block\n\nHolds 4 Uranium Fuel Rods, up to 150 FE/t each.",
+    f"{H('NUCLEAR REACTOR')}\n\nCircuit Board in the middle, Steel Sheets on the 4 sides, Lead Blocks in the 4 corners.\n\nHolds 4 Uranium Fuel Rods, up to 150 FE/t each.",
     # 15
     f"{H('RUNNING IT')}\n\n▲ pulls the control rods out: more power, more heat.\n▼ pushes them in.\n{RED('SCRAM')} drops them all in at once.\n\nWater touching the reactor cools it. At 70% heat the alarm sounds. At 100% it {RED('melts down')}.",
     # 16 large reactor
@@ -49,7 +49,7 @@ PAGES = [
     # 17
     f"{H('PARTS')}\n\n{H('Reactor Casing')} (makes 8): Steel Plates and Lead Ingots round Reinforced Concrete.\n{H('Reactor Glass')} (makes 4): 4 Glass round a Lead Ingot.\n{H('Fuel Assembly')}: Iron Bars and Steel Sheets round an Empty Fuel Rod.",
     # 18
-    f"{H('CONTROLLER')}\n\nCircuit | Steel Sheet | Circuit\nSteel Sheet | Nuclear Reactor | Steel Sheet\nCircuit | Steel Sheet | Circuit\n\n{GREY('It runs the whole reactor: fuel rods go in here.')}",
+    f"{H('CONTROLLER')}\n\nNuclear Reactor in the middle, Steel Sheets on the 4 sides, Circuit Boards in the 4 corners.\n\n{GREY('It runs the whole reactor: fuel rods go in here.')}",
     # 19
     f"{H('THE SHELL')}\n\nBuild a hollow 5x5x5 cube.\n{H('Edges & corners')}: Reactor Casing only.\n{H('Walls')}: Casing or Reactor Glass {GREY('(see the glow)')}.\n\nThe {H('Controller')} goes in the middle of one wall, screen facing out.",
     # 20
@@ -65,13 +65,13 @@ PAGES = [
     # 25
     f"{H('NUCLEAR CORES')}\n{GREEN('U-235 Core')}: 4 U-235 Ingots round a Lead Sheet.\n\n{PURP('Plutonium Core')}: 4 Plutonium Ingots round a Beryllium Ingot.\n\n{H('Reflector')}: 4 Beryllium Ingots.\n{RED('Cores are very radioactive!')}",
     # 26 the bomb
-    f"{H('GUN-TYPE')}\n{GREY('(for the Tactical Nuke)')}\n\nSteel Sheet | HE Charge | Steel Sheet\nSteel Sheet | U-235 Core | Steel Sheet\nSteel Sheet | Detonator | Steel Sheet\n\n{GREY('Fires one piece of uranium into another.')}",
+    f"{H('GUN-TYPE')}\n{GREY('(for the Tactical Nuke)')}\n\nU-235 Core in the middle, HE Charge above, Detonator below, 6 Steel Sheets down both sides.\n\n{GREY('Fires one piece of uranium into another.')}",
     # 27
-    f"{H('IMPLOSION')}\n{GREY('(for the Nuclear Missile)')}\n\nLens | Reflector | Lens\nLens | Plutonium Core | Lens\nLens | Detonator | Lens\n\n{GREY('Six Explosive Lenses crush the plutonium core.')}",
+    f"{H('IMPLOSION')}\n{GREY('(for the Nuclear Missile)')}\n\nPlutonium Core in the middle, Neutron Reflector above, Detonator below, 6 Explosive Lenses down both sides.\n\n{GREY('Six Explosive Lenses crush the plutonium core.')}",
     # 28 missiles
-    f"{H('MISSILES')}\n\n{H('Cruise Missile')}:\n- | HE Warhead | -\nCasing | Guidance | Casing\n- | Rocket Motor | -\n\nUpgrade a Cruise Missile into Incendiary, Cluster, Thermobaric, Smoke or a Bunker Buster.",
+    f"{H('MISSILES')}\n{H('Cruise Missile')}: HE Warhead on top, Guidance Computer in the middle with a Missile Casing each side, Rocket Motor below.\n\nUpgrade a Cruise Missile into Incendiary, Cluster, Thermobaric, Smoke or a Bunker Buster.",
     # 29
-    f"{H('NUCLEAR MISSILES')}\n\n{H('Tactical Nuke')}:\n- | Gun-type | -\nCasing | Guidance | Casing\nCasing | Motor | Casing\n\n{H('Nuclear Missile')}:\nCasing | Implosion | Casing\nCasing | Guidance | Casing\nMotor | Casing | Motor",
+    f"{H('NUCLEAR MISSILES')}\n{H('Tactical Nuke')}: Gun-type Assembly on top, then Guidance and then Rocket Motor, each between 2 Missile Casings.\n\n{H('Nuclear Missile')}: Implosion Assembly, then Guidance, each between 2 Casings; bottom row Motor, Casing, Motor.",
     # 30 launching
     f"{H('LAUNCHERS')}\n\n{H('Missile Launcher')}: small missiles.\n{H('Launch Pad')}: 5x5, needs a clear 5x5 area. The Tactical Nuke and Nuclear Missile only fly from a pad.\n\nRight-click a launcher or pad with a missile to load it.",
     # 31
