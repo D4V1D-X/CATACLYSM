@@ -122,6 +122,7 @@ public final class ShowreelDirector {
                 TrailerDirector.lockClock(true);
                 TrailerDirector.nextFrame(PRE[shot] > 0 ? PRE_RATE[shot] : RATE[shot]);
                 log("shot {} recording {} frames (+{} run-up)", shot, FRAMES[shot], PRE[shot]);
+                cue(mc, server, 0); // the first frame's cues (launches, the cloud) happen now
             }
         } else if (stage == 2) {
             cue(mc, server, frame);
@@ -145,7 +146,7 @@ public final class ShowreelDirector {
     }
 
     private static Vec3 cam8() {
-        return B().add(-30, 5, -36);
+        return B().add(-30, 16, -36); // above the treetops
     }
 
     private static Vec3 groundZero(int s) {
@@ -254,7 +255,7 @@ public final class ShowreelDirector {
                 Vec3 g = gz != null ? gz : c.add(-210, 0, -300);
                 Vec3 dir = new Vec3(g.x - c.x, 0, g.z - c.z).normalize();
                 pos = c;
-                look = c.add(dir.scale(150)).add(0, 13 - 5, 0);
+                look = c.add(dir.scale(150)).add(0, -6, 0);
                 fov = 70f;
             }
             case 9 -> { // the fireball rising on its stem
