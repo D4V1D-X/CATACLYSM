@@ -320,10 +320,25 @@ public final class NukeEffect implements FxEffect {
         return (float) (0.5 + 0.5 * Math.max(0, d) * FxLight.day + 0.12);
     }
 
+    private boolean started;
+
+    /** Film use: start this cloud part-way through its life (no flash). */
+    public NukeEffect preAge(int a) {
+        age = a;
+        if (a > 0) flashed1 = flashed2 = true;
+        return this;
+    }
+
+    /** Height of the fireball / cap centre above ground zero at a given age. */
+    public double fireballY(float t) {
+        return fireballHeight(t);
+    }
+
     @Override
     public boolean tick(ClientLevel level) {
         age++;
-        if (age == 1) {
+        if (!started) {
+            started = true;
             hideVanillaClouds(true);
             if (NukeRenderer.available()) {
                 NukeRenderer.add(this);

@@ -47,6 +47,7 @@ public final class TrailerScenes {
     /** which film: "trailer" (the mod trailer) or "nukefilm" (the village film) */
     public static final String PRODUCTION = System.getProperty("cataclysmx.production", "trailer");
     public static final boolean NUKE_FILM = ENABLED && "nukefilm".equals(PRODUCTION);
+    public static final boolean SHOWREEL = ENABLED && "showreel".equals(PRODUCTION);
     /** real milliseconds one game tick should take while recording (0 = normal speed) */
     public static volatile float slowTickMs;
     /** id of the last scene whose set is built */
@@ -77,7 +78,7 @@ public final class TrailerScenes {
     public static void beginPregen(MinecraftServer s) {
         server = s;
         level = s.overworld();
-        pregenWait = 100;
+        pregenWait = 300;
     }
 
     public static void onServerStarted(MinecraftServer s) {
@@ -86,6 +87,12 @@ public final class TrailerScenes {
             server = s;
             level = s.overworld();
             NukeFilmScenes.onServerStarted(s);
+            return;
+        }
+        if (SHOWREEL) {
+            server = s;
+            level = s.overworld();
+            ShowreelScenes.onServerStarted(s);
             return;
         }
         server = s;
@@ -112,6 +119,10 @@ public final class TrailerScenes {
             NukeFilmScenes.onPlayerJoin(sp);
             return;
         }
+        if (SHOWREEL) {
+            ShowreelScenes.onPlayerJoin(sp);
+            return;
+        }
         sp.setGameMode(GameType.SPECTATOR);
         sp.teleportTo(level, spawn.getX() + 0.5, level.getHeight(Heightmap.Types.WORLD_SURFACE, spawn.getX(), spawn.getZ()) + 30, spawn.getZ() + 0.5, 0, 20);
     }
@@ -126,6 +137,7 @@ public final class TrailerScenes {
         if (pregenWait > 0 && server.getTickCount() % 20 == 0) {
             int missing = 0;
             for (long c : level.getForcedChunks()) if (!level.hasChunk(net.minecraft.world.level.ChunkPos.getX(c), net.minecraft.world.level.ChunkPos.getZ(c))) missing++;
+            if (missing == 0 && SHOWREEL) ShowreelScenes.buildSet(); // baked into the saved world, lit
             if (missing == 0) pregenWait -= 20;
             if (server.getTickCount() % 200 == 0) log("pregen: {} chunks still generating", missing);
             if (pregenWait <= 0) {

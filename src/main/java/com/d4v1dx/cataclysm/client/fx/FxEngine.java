@@ -130,6 +130,24 @@ public final class FxEngine {
         if (!nuclear) com.d4v1dx.cataclysm.client.smoke.SmokeSystem.INSTANCE.onExplosion(pkt);
     }
 
+    /** Film use: a visual-only cloud, started at a given age. */
+    public NukeEffect spawnNuke(com.d4v1dx.cataclysm.network.NukeFxPacket pkt, int age) {
+        NukeEffect n = new NukeEffect(pkt).preAge(age);
+        extras.add(n);
+        return n;
+    }
+
+    /** Film use: every cloud gone. */
+    public void clearNukes() {
+        for (java.util.Iterator<FxEffect> it = extras.iterator(); it.hasNext(); ) {
+            FxEffect e = it.next();
+            if (e instanceof NukeEffect n) {
+                n.discard();
+                it.remove();
+            }
+        }
+    }
+
     public void onNuke(com.d4v1dx.cataclysm.network.NukeFxPacket pkt) {
         if (Minecraft.getInstance().level == null) return;
         extras.add(new NukeEffect(pkt));

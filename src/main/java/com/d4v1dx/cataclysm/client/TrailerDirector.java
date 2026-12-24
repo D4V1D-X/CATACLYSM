@@ -46,6 +46,14 @@ public final class TrailerDirector {
     private static Object timer;
     private static Field msPerTick, lastMs;
 
+    /** The next frame advances exactly this many ticks (slow motion below 2/3, time-lapse above). */
+    static void nextFrame(float ticks) {
+        try {
+            lastMs.setLong(timer, Util.getMillis() - (long) (ticks * 1000f));
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** Called at the end of each recorded frame: the next frame advances exactly TICKS_PER_FRAME ticks. */
     static void nextFrame() {
         try {
@@ -105,7 +113,7 @@ public final class TrailerDirector {
 
     @SubscribeEvent
     public static void onRenderTick(TickEvent.RenderTickEvent e) {
-        if (!TrailerScenes.ENABLED || TrailerScenes.NUKE_FILM || finished) return;
+        if (!TrailerScenes.ENABLED || TrailerScenes.NUKE_FILM || TrailerScenes.SHOWREEL || finished) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null || !clockReady()) return;
         if (e.phase == TickEvent.Phase.START) {
@@ -290,6 +298,6 @@ public final class TrailerDirector {
 
     @SubscribeEvent
     public static void onFov(ViewportEvent.ComputeFov e) {
-        if (TrailerScenes.ENABLED && !TrailerScenes.NUKE_FILM && scene >= 0 && !finished) e.setFOV(fov);
+        if (TrailerScenes.ENABLED && !TrailerScenes.NUKE_FILM && !TrailerScenes.SHOWREEL && scene >= 0 && !finished) e.setFOV(fov);
     }
 }

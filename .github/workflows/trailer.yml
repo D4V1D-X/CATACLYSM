@@ -2,7 +2,7 @@ name: Film trailer
 
 on:
   push:
-    branches: [ trailer, nukefilm ]
+    branches: [ trailer, nukefilm, showreel ]
   workflow_dispatch:
 
 permissions:
@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
-      PROD: ${{ github.ref_name == 'nukefilm' && github.ref_name || 'trailer' }}
-      SCREEN: ${{ github.ref_name == 'nukefilm' && '720x1280x24' || '1280x720x24' }}
+      PROD: ${{ (github.ref_name == 'nukefilm' || github.ref_name == 'showreel') && github.ref_name || 'trailer' }}
+      SCREEN: ${{ (github.ref_name == 'nukefilm' || github.ref_name == 'showreel') && '720x1280x24' || '1280x720x24' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,8 +54,8 @@ jobs:
           mkdir -p run/saves
           cp -r run/world run/saves/trailer
           rm -f run/saves/trailer/session.lock
-          RD=10; [ "$PROD" = "nukefilm" ] && RD=16
-          printf 'onboardAccessibility:false\nrenderDistance:'$RD'\nsimulationDistance:8\nsoundCategory_music:0.0\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\nguiScale:2\nentityShadows:true\nrenderClouds:"false"\ngamma:1.0\n' > run/options.txt
+          RD=10; CL=false; [ "$PROD" = "nukefilm" ] && RD=16; [ "$PROD" = "showreel" ] && RD=12 && CL=fancy
+          printf 'onboardAccessibility:false\nrenderDistance:'$RD'\nsimulationDistance:8\nsoundCategory_music:0.0\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\nguiScale:2\nentityShadows:true\nrenderClouds:"'$CL'"\ngamma:1.0\n' > run/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1
           set -o pipefail
           timeout 6000 xvfb-run -a -s "-screen 0 $SCREEN" ./gradlew runClient -Ptrailer=true -Pproduction=$PROD 2>&1 | tee logs/client.log
@@ -66,7 +66,7 @@ jobs:
         run: |
           mkdir -p out logs/frames
           ls run/screenshots | head -5 || true
-          for s in 0 1 2 3 4 5 6 7 8; do
+          for s in $(seq 0 15); do
             if ls run/screenshots/tr_${s}_*.png >/dev/null 2>&1; then
               ffmpeg -y -loglevel error -framerate 30 -i run/screenshots/tr_${s}_%05d.png -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p out/scene${s}.mp4
               cp "$(ls run/screenshots/tr_${s}_*.png | sort | sed -n '60p')" logs/frames/ 2>/dev/null || true

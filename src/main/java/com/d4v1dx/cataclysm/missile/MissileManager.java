@@ -43,6 +43,15 @@ public final class MissileManager {
         }
     }
 
+    /** Film use: every missile in the air removed, nothing detonates. */
+    public static void cancelAll(ServerLevel level) {
+        for (Flight f : FLIGHTS) {
+            net.minecraft.world.entity.Entity e = level.getEntity(f.id);
+            if (e != null) e.discard();
+        }
+        FLIGHTS.clear();
+    }
+
     public static void launch(ServerLevel level, MissileEntity e) {
         FLIGHTS.add(new Flight(e));
         level.addFreshEntity(e);
