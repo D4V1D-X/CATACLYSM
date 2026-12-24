@@ -24,15 +24,17 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = CataclysmMod.MODID, value = Dist.CLIENT)
 public final class ShowreelDirector {
     // shot:                     0     1     2     3     4     5     6     7     8     9    10    11    12
-    static final int[] PRE = {0, 0, 0, 27, 60, 66, 40, 0, 0, 0, 0, 0, 0};
+    static final int[] PRE = {0, 0, 0, 27, 60, 66, 30, 0, 0, 0, 0, 0, 0};
     static final float[] PRE_RATE = {0, 0, 0, 0.667f, 0.667f, 0.667f, 3f, 0, 0, 0, 0, 0, 0};
     static final int[] FRAMES = {95, 95, 95, 80, 80, 75, 80, 85, 85, 95, 110, 95, 170};
-    static final float[] RATE = {0.667f, 0.667f, 0.667f, 0.667f, 0.33f, 0.667f, 0.667f, 0.3f, 0.3f, 1.6f, 3f, 3f, 1.2f};
-    static final long[] TIME = {23300, 14500, 23700, 300, 900, 1500, 2500, 5000, 5500, 6000, 12250, 11300, 13250};
+    static final float[] RATE = {0.667f, 0.667f, 0.667f, 0.667f, 0.33f, 0.667f, 1.0f, 0.3f, 0.3f, 1.6f, 3f, 3f, 1.2f};
+    static final long[] TIME = {23300, 14500, 23700, 300, 900, 1500, 2500, 5000, 5500, 6000, 12250, 11300, 12550};
     /** nuclear cloud per shot: age at the first frame (-1 none) */
     static final int[] NUKE_AGE = {-1, -1, -1, -1, -1, -1, -1, 0, 9, 25, 480, 430, 700};
     private static final int[] WARM = {25000, 6000, 5000, 5000, 5000, 5000, 5000, 6000, 6000, 6000, 8000, 8000, 9000};
 
+    /** shots to film this run */
+    static final int[] ONLY = {4, 6, 10, 12};
     private static int shot = -1, frame, stage;
     private static long warmUntil;
     private static boolean finished;
@@ -99,6 +101,14 @@ public final class ShowreelDirector {
                 return;
             }
             shot++;
+            while (shot < FRAMES.length && java.util.Arrays.stream(ONLY).noneMatch(x -> x == shot)) shot++;
+            if (shot >= FRAMES.length) {
+                finished = true;
+                FxEngine.INSTANCE.clearNukes();
+                log("CATACLYSM TRAILER DONE");
+                mc.execute(mc::stop);
+                return;
+            }
             frame = 0;
             lookSm = null;
             int s = shot;
@@ -218,7 +228,7 @@ public final class ShowreelDirector {
             case 3, 4 -> { // ignition close, then lift-off from the ground in slow motion
                 MissileEntity m = middle(mc);
                 Vec3 mp = m != null ? m.posAt(m.age(partial)) : b.add(0, 1, 0);
-                pos = shot == 3 ? b.add(-7.5, 1.6, 8) : b.add(-11, 0.5, 9);
+                pos = shot == 3 ? b.add(-7.5, 1.6, 8) : b.add(-23, 3.2, 15);
                 look = mp.add(0, shot == 3 ? 3 : 4, 0);
                 fov = shot == 3 ? 62f : 56f;
             }
@@ -230,20 +240,14 @@ public final class ShowreelDirector {
                 look = new Vec3(b.x, Math.min(top, b.y + 70), b.z);
                 fov = 66f;
             }
-            case 6 -> { // above the clouds, alongside the missile as it pitches over
+            case 6 -> { // a long shot from the side: the missile curving over above the clouds
                 MissileEntity m = middle(mc);
-                if (m != null) {
-                    float age = m.age(partial);
-                    Vec3 mp = m.posAt(age), d = m.posAt(age + 1).subtract(mp);
-                    d = d.lengthSqr() < 1e-6 ? new Vec3(0, 1, 0) : d.normalize();
-                    Vec3 side = d.cross(new Vec3(0, 1, 0));
-                    side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
-                    pos = mp.add(side.scale(13)).subtract(d.scale(4)).add(0, -2, 0);
-                    look = mp.add(d.scale(3));
-                } else {
-                    pos = b.add(-10, 200, 0);
-                    look = b.add(0, 210, -20);
-                }
+                Vec3 mp = m != null ? m.posAt(m.age(partial)) : b.add(0, 220, -40);
+                pos = b.add(-185, 175, -120);
+                Vec3 tgt = mp.add(0, 0, -25);
+                lookSm = lookSm == null ? tgt : lookSm.add(tgt.subtract(lookSm).scale(0.12));
+                look = lookSm;
+                fov = 50f;
             }
             case 7 -> { // the flash, far off
                 pos = lerp(b.add(-12, 16, -22), b.add(-12, 16.5, -24), t);
@@ -266,8 +270,8 @@ public final class ShowreelDirector {
             }
             case 10 -> { // a towering cloud at sunset
                 pos = lerp(b.add(12, 22, 32), b.add(8, 23, 28), t);
-                look = (gz != null ? gz : b.add(-1138, 0, -1118)).add(0, 640, 0);
-                fov = 70f;
+                look = (gz != null ? gz : b.add(-1138, 0, -1118)).add(0, 560, 0);
+                fov = 44f;
             }
             case 11 -> { // its rings breaking up like smoke
                 pos = b.add(0, 30, -20);
@@ -278,9 +282,10 @@ public final class ShowreelDirector {
             }
             default -> { // the reactor glowing in the foreground, the cloud on the horizon
                 Vec3 r = reactor();
-                pos = lerp(r.add(1.5, -0.6, 9.5), r.add(1.0, 0.0, 8.0), t);
-                look = pos.add(-0.25, 2.4, -10);
-                fov = 70f;
+                // back and a little above the vessel: it sits low in the frame, the far cloud on the horizon over it
+                pos = lerp(r.add(3.0, 4.2, 24), r.add(2.4, 4.0, 21), t);
+                look = pos.add(-0.07, 0.95, -10);
+                fov = 62f;
             }
         }
         // a little smoothing on shots that track something moving
